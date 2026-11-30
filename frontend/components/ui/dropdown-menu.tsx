@@ -2,12 +2,11 @@
 
 import * as React from "react";
 import * as MenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { Check, Circle } from "lucide-react";
+import { Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const DropdownMenu = MenuPrimitive.Root;
 const DropdownMenuTrigger = MenuPrimitive.Trigger;
-const DropdownMenuGroup = MenuPrimitive.Group;
 const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup;
 
 const ITEM =
@@ -58,21 +57,6 @@ const DropdownMenuRadioItem = React.forwardRef<
 ));
 DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
 
-const DropdownMenuCheckboxItem = React.forwardRef<
-  React.ComponentRef<typeof MenuPrimitive.CheckboxItem>,
-  React.ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>
->(({ className, children, ...props }, ref) => (
-  <MenuPrimitive.CheckboxItem ref={ref} className={cn(ITEM, "pl-8", className)} {...props}>
-    <span className="absolute left-2.5 grid size-4 place-items-center">
-      <MenuPrimitive.ItemIndicator>
-        <Check aria-hidden className="text-primary!" />
-      </MenuPrimitive.ItemIndicator>
-    </span>
-    {children}
-  </MenuPrimitive.CheckboxItem>
-));
-DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
-
 const DropdownMenuLabel = React.forwardRef<
   React.ComponentRef<typeof MenuPrimitive.Label>,
   React.ComponentPropsWithoutRef<typeof MenuPrimitive.Label>
@@ -101,11 +85,9 @@ export {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuCheckboxItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
 };
