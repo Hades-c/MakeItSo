@@ -219,6 +219,39 @@ describe("ProfilePage", () => {
     expect(html).toContain("Turn on AI features");
   });
 
+  it("with the alumni directory off, names no alumni network and no cold-email drafts (the demo switches)", async () => {
+    vi.stubEnv("MAIL_PROVIDER", "none");
+    vi.stubEnv("AI_ALLOW_UNVERIFIED", "true");
+    vi.stubEnv("AI_PROVIDER", "mock");
+    vi.stubEnv("FEATURE_ALUMNI", "false");
+    await signIn();
+    const html = (await renderPage()).replace(/\s+/g, " ");
+    expect(html).not.toMatch(/cold-email|alumni/i);
+    // What is left is still said: the career AI features, and that AI works before verifying.
+    expect(html).toContain(
+      "with AI features on, plan suggestions, career plans and summer picks start from these",
+    );
+    expect(html).toContain("With AI features on, career plans and summer picks use these too.");
+    expect(html).toContain(
+      "plan suggestions, career plans, summer picks and finding the deadlines in a pasted syllabus",
+    );
+    expect(html).toContain(
+      "For now, AI features work before your @davidson.edu address is verified.",
+    );
+    expect(html).toContain("Not verified");
+
+    // The switch off again (AI needs a verified address): verifying opens AI, and only AI.
+    vi.stubEnv("AI_ALLOW_UNVERIFIED", "false");
+    vi.stubEnv("MAIL_PROVIDER", "mock");
+    expect(await renderPage()).toContain("A verified @davidson.edu address opens AI features.");
+
+    // Careers off as well: the career AI features are not named, and nothing is said to read the goals.
+    vi.stubEnv("FEATURE_CAREERS", "false");
+    const bare = (await renderPage()).replace(/\s+/g, " ");
+    expect(bare).toContain("with AI features on, plan suggestions start from these");
+    expect(bare).not.toMatch(/career plans|summer picks|use these too/);
+  });
+
   it("promises no AI before verifying while AI is off or not set up, switch or not", async () => {
     vi.stubEnv("MAIL_PROVIDER", "none");
     vi.stubEnv("AI_ALLOW_UNVERIFIED", "true");

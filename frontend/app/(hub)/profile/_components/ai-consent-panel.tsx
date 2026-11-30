@@ -19,8 +19,9 @@ import { describeFailure } from "../_lib/errors";
 
 /**
  * AI features are opt-in per student (PLAN §1 "AI"): this panel is the consent notice (what is sent, that it goes
- * to Anthropic, what is never sent: the same features and items as /privacy#ai lists with every switch on, see
- * server/ai/payloads.ts), the 18+ attestation (until the owner decides on minors) and the on/off switch,
+ * to Anthropic, what is never sent: the same features and items as /privacy#ai lists for the same switches, see
+ * server/ai/payloads.ts; the career features only while Careers is on, cold-email drafts and what they send only
+ * while the alumni directory is on), the 18+ attestation (until the owner decides on minors) and the on/off switch,
  * through W3's dedicated endpoint (PUT/DELETE /api/profile/ai-consent). Nothing is optimistic here: the state
  * shown is the server's answer. Any signed-in student may give consent; it alone does not open AI: the feature
  * must be on for MakeItSo and the account a verified @davidson.edu one (while the temporary AI_ALLOW_UNVERIFIED
@@ -33,7 +34,10 @@ const ATTEST_ID = "ai-adult-attest";
 const ATTEST_MESSAGE = "Confirm that you are 18 or older to turn on AI features.";
 /** An unverified @davidson.edu account while AI works without verifying (aiOpenWithoutVerifying). */
 const AI_OPEN_UNVERIFIED_NOTE =
-  "For now, AI features work before your @davidson.edu address is verified. Cold-email drafts and the alumni network still need a verified address.";
+  "For now, AI features work before your @davidson.edu address is verified.";
+/** Added while the alumni directory is on: what still needs a verified address. */
+const ALUMNI_STILL_VERIFIED_NOTE =
+  "Cold-email drafts and the alumni network still need a verified address.";
 
 export interface AiConsentPanelProps {
   aiConsentAt: string | null;
@@ -53,6 +57,10 @@ export interface AiConsentPanelProps {
   davidson: boolean;
   /** A mail provider is configured, so /verify can send a code. */
   mailAvailable: boolean;
+  /** The Careers section is on (FEATURE_CAREERS): career plans and summer picks exist. Default true. */
+  careersEnabled?: boolean;
+  /** The alumni directory is on (FEATURE_ALUMNI): cold-email drafts exist. Default true. */
+  alumniEnabled?: boolean;
   timeZone: string;
 }
 
@@ -67,6 +75,16 @@ export function AiConsentPanel(props: AiConsentPanelProps) {
   const toggle = useRef<HTMLButtonElement>(null);
   const focusToggle = useRef(false);
   const on = consentAt !== null;
+  const careers = props.careersEnabled ?? true;
+  const alumni = props.alumniEnabled ?? true;
+  // The features that also read the goals at Davidson, as /privacy#ai names them (careerAiNames).
+  const goalsUsedBy = careers
+    ? alumni
+      ? "career plans, summer picks and cold-email drafts"
+      : "career plans and summer picks"
+    : alumni
+      ? "cold-email drafts"
+      : null;
 
   // "Turn on" and "Turn off" are different buttons: after a switch, focus the one now shown.
   useEffect(() => {
@@ -147,7 +165,7 @@ export function AiConsentPanel(props: AiConsentPanelProps) {
         // with AI off or not set up, the panel states the rule and promises nothing.
         <FormAlert tone="info">
           {(props.aiVerified ?? false) && props.aiEnabled && (props.aiOpenWithoutVerifying ?? false)
-            ? AI_OPEN_UNVERIFIED_NOTE
+            ? `${AI_OPEN_UNVERIFIED_NOTE}${alumni ? ` ${ALUMNI_STILL_VERIFIED_NOTE}` : ""}`
             : verifiedOnlyMessage(props.allowUnverifiedAi ?? false)}{" "}
           {!props.davidson ? null : props.mailAvailable ? (
             <Link
@@ -167,22 +185,26 @@ export function AiConsentPanel(props: AiConsentPanelProps) {
           What turning them on means <AiChip />
         </h3>
         <p className="mt-2">
-          MakeItSo&apos;s AI features (course summaries, plan suggestions, career plans, summer
-          picks, cold-email drafts and finding the deadlines in a pasted syllabus) use{" "}
-          <b className="font-semibold text-fg">Claude, a model made by Anthropic</b>. When you use
-          one, MakeItSo sends Anthropic only what that feature needs:
+          MakeItSo&apos;s AI features (course summaries, plan suggestions
+          {careers ? ", career plans, summer picks" : null}
+          {alumni ? ", cold-email drafts" : null} and finding the deadlines in a pasted syllabus)
+          use <b className="font-semibold text-fg">Claude, a model made by Anthropic</b>. When you
+          use one, MakeItSo sends Anthropic only what that feature needs:
         </p>
         <ul className="mt-2 list-disc pl-5 [&>li+li]:mt-1">
           <li>course codes and public catalog information;</li>
           <li>
             the courses in your plan and the requirements they fill, your majors and minors,
-            graduation year, class year and career interests, and for career plans, summer picks and
-            cold-email drafts, the goals at Davidson you chose;
+            graduation year, class year and career interests
+            {goalsUsedBy ? `, and for ${goalsUsedBy}, the goals at Davidson you chose` : null};
           </li>
-          <li>
-            for a cold-email draft, what the alumni directory lists about the person you are writing
-            to: name, class year, majors, role, organization and the date that role was checked;
-          </li>
+          {alumni ? (
+            <li>
+              for a cold-email draft, what the alumni directory lists about the person you are
+              writing to: name, class year, majors, role, organization and the date that role was
+              checked;
+            </li>
+          ) : null}
           <li>the goal or question you type into that feature;</li>
           <li>
             on Syllabi, the syllabus text you paste with its course code and term, sent once and not

@@ -25,7 +25,17 @@ function sameSet(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((slug) => b.includes(slug));
 }
 
-export function GoalsPicker({ initial }: { initial: string[] }) {
+/** The AI features that read the goals with every switch on (server/ai/payloads.ts). */
+const USED_BY_ALL = "career plans, summer picks and cold-email drafts";
+
+export function GoalsPicker({
+  initial,
+  usedBy = USED_BY_ALL,
+}: {
+  initial: string[];
+  /** The AI features that read the goals with today's switches, as words; null when none does (nothing is said). */
+  usedBy?: string | null;
+}) {
   const goals = useSerialSave(initial.filter(isGoalSlug), saveGoals, sameSet);
   const chosen = goals.value;
   const failure = goals.status === "error" ? describeFailure(goals.error) : null;
@@ -45,8 +55,8 @@ export function GoalsPicker({ initial }: { initial: string[] }) {
           Goals at Davidson
         </h3>
         <p className="mt-0.5 text-sm text-fg-2">
-          Optional. What you hope to do while you are here. With AI features on, career plans,
-          summer picks and cold-email drafts use these too.
+          Optional. What you hope to do while you are here.
+          {usedBy ? ` With AI features on, ${usedBy} use these too.` : null}
         </p>
       </div>
       {failure ? (

@@ -520,6 +520,27 @@ function consent(patch: Partial<Parameters<typeof AiConsentPanel>[0]> = {}) {
   );
 }
 
+describe("GoalsPicker: which AI features use the goals", () => {
+  const hint = () =>
+    screen.getByRole("group", { name: "Goals at Davidson" }).querySelector("p")!.textContent!;
+
+  it("names the features the page passes, and says nothing when none reads the goals", () => {
+    const all = render(<GoalsPicker initial={[]} />);
+    expect(hint().replace(/\s+/g, " ")).toBe(
+      "Optional. What you hope to do while you are here. With AI features on, career plans, summer picks and cold-email drafts use these too.",
+    );
+    all.unmount();
+    // FEATURE_ALUMNI off.
+    const some = render(<GoalsPicker initial={[]} usedBy="career plans and summer picks" />);
+    expect(hint().replace(/\s+/g, " ")).toBe(
+      "Optional. What you hope to do while you are here. With AI features on, career plans and summer picks use these too.",
+    );
+    some.unmount();
+    render(<GoalsPicker initial={[]} usedBy={null} />);
+    expect(hint().trim()).toBe("Optional. What you hope to do while you are here.");
+  });
+});
+
 describe("AiConsentPanel", () => {
   it("states what is sent, to whom, and what never is", () => {
     consent();
@@ -546,6 +567,33 @@ describe("AiConsentPanel", () => {
       within(notice).getByRole("link", { name: "More in the privacy notice" }),
     ).toHaveAttribute("href", "/privacy#ai");
     expect(screen.getByTestId("ai-consent-state")).toHaveTextContent("Off");
+  });
+
+  it("names only the AI features the switches leave: no cold-email drafts or alumni directory while it is off", () => {
+    const noticeText = () =>
+      screen
+        .getByRole("heading", { name: /What turning them on means/ })
+        .parentElement!.textContent!.replace(/\s+/g, " ");
+    // FEATURE_ALUMNI off (as /privacy#ai says it for the same switches).
+    const { unmount } = consent({ alumniEnabled: false });
+    expect(noticeText()).toContain(
+      "AI features (course summaries, plan suggestions, career plans, summer picks and finding the deadlines in a pasted syllabus) use",
+    );
+    expect(noticeText()).toContain(
+      "class year and career interests, and for career plans and summer picks, the goals at Davidson you chose;",
+    );
+    expect(noticeText()).not.toMatch(/cold-email|alumni/i);
+    expect(noticeText()).toContain("the goal or question you type into that feature;");
+    unmount();
+    // Careers off too: the career features are not named either, and nothing reads the goals.
+    consent({ careersEnabled: false, alumniEnabled: false });
+    expect(noticeText()).toContain(
+      "AI features (course summaries, plan suggestions and finding the deadlines in a pasted syllabus) use",
+    );
+    expect(noticeText()).toContain("class year and career interests;");
+    expect(noticeText()).not.toMatch(
+      /cold-email|alumni|career plans|summer picks|goals at Davidson/i,
+    );
   });
 
   it("needs the 18+ attestation before anything is sent", async () => {
@@ -642,6 +690,23 @@ describe("AiConsentPanel", () => {
     expect(calls).toEqual([
       { url: "/api/profile/ai-consent", method: "PUT", body: { adultAttested: true } },
     ]);
+  });
+
+  it("AI_ALLOW_UNVERIFIED on with the alumni directory off: nothing is said to still need a verified address", () => {
+    consent({
+      verifiedDavidson: false,
+      aiVerified: true,
+      allowUnverifiedAi: true,
+      aiOpenWithoutVerifying: true,
+      mailAvailable: false,
+      alumniEnabled: false,
+    });
+    const note = screen.getByText(
+      /AI features work before your @davidson.edu address is verified\./,
+      { selector: "div" },
+    );
+    expect(note).not.toHaveTextContent(/cold-email|alumni/i);
+    expect(note).toHaveTextContent("Email verification is not available yet.");
   });
 
   it("AI_ALLOW_UNVERIFIED on but AI off or not set up: no promise that AI works, only the rule", () => {
