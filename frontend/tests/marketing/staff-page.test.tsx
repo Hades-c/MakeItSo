@@ -25,6 +25,7 @@ vi.mock("@/server/content/owner-statements", () => ({
 
 afterEach(() => {
   owners.statements = [];
+  vi.unstubAllEnvs();
 });
 
 const section = (id: string) =>
@@ -103,15 +104,62 @@ describe("/staff", () => {
     vi.stubEnv("FEATURE_EVENTS", "false");
     vi.stubEnv("FEATURE_CAREERS", "false");
     render(await StaffPage());
-    for (const id of ["staff-ratings", "staff-moodle", "staff-alumni", "staff-events"]) {
+    for (const id of [
+      "staff-ratings",
+      "staff-moodle",
+      "staff-alumni",
+      "staff-alumni-off",
+      "staff-events",
+    ]) {
       expect(screen.queryByTestId(id)).toBeNull();
     }
-    const text = (document.body.textContent ?? "").replace(/\s+/g, " ");
+    // The Moodle import off: nothing in the present tense, only what an earlier connection still holds (as the
+    // privacy notice says it).
+    const moodleOff = screen.getByTestId("staff-moodle-off");
+    expect(moodleOff).toHaveTextContent(
+      "Moodle calendar, only where a student connected it earlier: the import is switched off, so nobody can connect a Moodle calendar and MakeItSo reads none.",
+    );
+    expect(moodleOff).toHaveTextContent(
+      /saved earlier is still stored, encrypted, .* until the student disconnects it or deletes their account/,
+    );
+    const text = (document.body.textContent ?? "")
+      .replace(moodleOff.textContent ?? "", "")
+      .replace(/\s+/g, " ");
     expect(text).not.toMatch(/RateMyProfessors|Moodle|alumni directory|career paths/);
     expect(screen.getByTestId("staff-ai-off")).toHaveTextContent(
       "AI features are switched off right now. Nothing is sent to an AI provider.",
     );
     expect(text).not.toMatch(/Anthropic/);
+  });
+
+  it("with the alumni directory off and Careers on, says there is none and what career pages link instead", async () => {
+    vi.stubEnv("FEATURE_ALUMNI", "false");
+    render(await StaffPage());
+    expect(screen.queryByTestId("staff-alumni")).toBeNull();
+    expect(screen.getByTestId("staff-alumni-off")).toHaveTextContent(
+      "Alumni. MakeItSo shows no alumni directory and no information about any graduate. Its career pages link to Davidson’s own alumni channels instead.",
+    );
+    expect(section("corrections")).not.toMatch(/alumni directory/);
+  });
+
+  it("sends corrections and barrier reports to the published address when SUPPORT_EMAIL is set", async () => {
+    vi.stubEnv("SUPPORT_EMAIL", "help@makeitso.example");
+    render(await StaffPage());
+    const report = screen.getByTestId("report-correction");
+    expect(report).toHaveTextContent(
+      "To ask: Report a correction to help@makeitso.example: say which entry, what is wrong",
+    );
+    const barrier = screen.getByTestId("report-barrier");
+    expect(barrier).toHaveTextContent(
+      /report the barrier to help@makeitso\.example: say which page/,
+    );
+    for (const block of [report, barrier]) {
+      const link = within(block).getByRole("link");
+      expect(link).toHaveTextContent(/^help@makeitso\.example$/);
+      expect(link).toHaveAttribute("href", "mailto:help@makeitso.example");
+      expect(link).not.toHaveAttribute("target");
+    }
+    expect(document.body.textContent).not.toMatch(/GitHub|public issue/);
   });
 
   it("says how to ask for a correction or a removal", async () => {

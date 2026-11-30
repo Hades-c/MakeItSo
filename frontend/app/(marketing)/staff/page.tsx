@@ -2,17 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { InfoPage, InfoSection } from "@/app/(marketing)/_components/info-page";
-import {
-  ReportCorrection,
-  ReportCorrectionLink,
-} from "@/app/(marketing)/_components/report-correction";
+import { ReportCorrection, ReportTo } from "@/app/(marketing)/_components/report-correction";
 import { publicPages } from "@/app/(marketing)/_lib/pages";
 import { formatCheckedDate } from "@/app/(marketing)/sources/_lib/rows";
 import { NOT_TESTED, TESTED } from "@/app/(marketing)/staff/_lib/accessibility";
-import { SUPPORT_CONTACT } from "@/app/(auth)/_lib/support";
 import { routes } from "@/lib/routes";
 import { OWNER_STATEMENTS } from "@/server/content/owner-statements";
 import { featureEnabled, loadFlags } from "@/server/features";
+import { loadSupportContact } from "@/server/support";
 
 export const metadata: Metadata = {
   title: publicPages.staff.title,
@@ -30,7 +27,12 @@ export const metadata: Metadata = {
  * shorter, with a link to the notice for the full text. Change the words in the same commit as the behaviour.
  * - Nothing here says or implies that Davidson College runs, reviews, endorses or is connected to MakeItSo.
  * - A feature behind a flag is described only while it is on (ratings, the Moodle import, AI, the alumni
- *   directory, events); the page is rendered per request for that.
+ *   directory, events); the page is rendered per request for that. Two things are still said while their switch
+ *   is off, as the privacy notice says them: with the alumni directory off, that there is none and that career
+ *   pages link Davidson's own alumni channels; with the Moodle import off, that a calendar link saved earlier is
+ *   still stored until the student disconnects.
+ * - "Report a correction" and "report the barrier" go to the one support contact, read per request
+ *   (server/support.ts): the SUPPORT_EMAIL address when one is set, else the project's public GitHub page.
  * - The accessibility statement says only what the tests check and what has not been done (./_lib/accessibility.ts,
  *   each claim tied to its test by tests/marketing/accessibility-statement.test.ts). No conformance claim.
  * - Nothing about the project's future, its maintainers or a wind-down is written here. Those are the owners'
@@ -45,6 +47,7 @@ export default async function StaffPage() {
   const alumniOn = featureEnabled(flags, "alumni");
   const eventsOn = featureEnabled(flags, "events");
   const careersOn = featureEnabled(flags, "careers");
+  const contact = loadSupportContact();
 
   return (
     <InfoPage
@@ -128,6 +131,11 @@ export default async function StaffPage() {
                 says what is kept about each person.
               </p>
             </li>
+          ) : careersOn ? (
+            <li data-testid="staff-alumni-off">
+              <b>Alumni.</b> MakeItSo shows no alumni directory and no information about any
+              graduate. Its career pages link to Davidson’s own alumni channels instead.
+            </li>
           ) : null}
         </ul>
         <p>
@@ -164,7 +172,14 @@ export default async function StaffPage() {
               with the link the student pastes; it never asks for a Moodle password, and from each
               event it keeps only the title, the due date, Moodle’s id for it and the course code.
             </li>
-          ) : null}
+          ) : (
+            <li data-testid="staff-moodle-off">
+              <b>Moodle calendar, only where a student connected it earlier:</b> the import is
+              switched off, so nobody can connect a Moodle calendar and MakeItSo reads none. A
+              calendar link saved earlier is still stored, encrypted, with the due dates it brought
+              in, until the student disconnects it or deletes their account.
+            </li>
+          )}
         </ul>
         <p>
           There are no advertising or analytics trackers, and nothing is sold or shared for
@@ -221,7 +236,7 @@ export default async function StaffPage() {
           If MakeItSo says something wrong about your course, your office or you, or shows something
           you want taken down, tell the students who run it.
         </p>
-        <ReportCorrection what="To ask:" />
+        <ReportCorrection contact={contact} what="To ask:" />
         <ul>
           <li>
             <p>
@@ -285,9 +300,8 @@ export default async function StaffPage() {
         <h3 className="mt-2 font-semibold text-fg">Report a barrier</h3>
         <p data-testid="report-barrier">
           If something on MakeItSo is hard or impossible for you to use,{" "}
-          <ReportCorrectionLink>report the barrier</ReportCorrectionLink> through{" "}
-          {SUPPORT_CONTACT.label}: say which page, what you were trying to do, and the browser and
-          any assistive technology you use.
+          <ReportTo contact={contact}>report the barrier</ReportTo>: say which page, what you were
+          trying to do, and the browser and any assistive technology you use.
         </p>
       </InfoSection>
 

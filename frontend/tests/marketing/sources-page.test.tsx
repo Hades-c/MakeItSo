@@ -1,9 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import OfficeListingPage, {
-  generateMetadata,
-  generateStaticParams,
-} from "@/app/(marketing)/sources/[office]/page";
+import OfficeListingPage, { generateMetadata } from "@/app/(marketing)/sources/[office]/page";
 import SourcesPage from "@/app/(marketing)/sources/page";
 import { officeListing, officeListings } from "@/app/(marketing)/sources/_lib/offices";
 import { SUPPORT_CONTACT } from "@/app/(auth)/_lib/support";
@@ -42,6 +39,7 @@ vi.mock("@/server/sync", () => ({
 
 afterEach(() => {
   statuses.read = async () => [];
+  vi.unstubAllEnvs();
 });
 
 function row(id: string): HTMLElement {
@@ -213,8 +211,10 @@ describe("/sources", () => {
     const link = within(report).getByRole("link", { name: /^Report a correction/ });
     expect(link).toHaveAttribute("href", SUPPORT_CONTACT.url);
     expect(report).toHaveTextContent(SUPPORT_CONTACT.label);
-    // The address is spelled out for paper.
-    expect(report).toHaveTextContent(SUPPORT_CONTACT.url.replace(/^mailto:/, ""));
+    // The address is spelled out for paper, and a public page comes with the warning.
+    expect(report).toHaveTextContent(`(${SUPPORT_CONTACT.url})`);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(report).toHaveTextContent(/do not put private details in a public issue/);
 
     const notRead = document.getElementById("not-read")!.closest("section")!;
     expect(notRead).toHaveTextContent("never asks for a Davidson password");
@@ -236,6 +236,40 @@ describe("/sources", () => {
   });
 });
 
+describe("“Report a correction” with a published address (SUPPORT_EMAIL)", () => {
+  it("is a mailto whose text is the address, on /sources and on an office's listing, without the public-issue warning", async () => {
+    vi.stubEnv("SUPPORT_EMAIL", "help@makeitso.example");
+    for (const open of [
+      async () => SourcesPage(),
+      async () => OfficeListingPage({ params: Promise.resolve({ office: "matthews-center" }) }),
+    ]) {
+      render(await open());
+      const report = screen.getByTestId("report-correction");
+      expect(normal(report.textContent)).toMatch(
+        /Report a correction to help@makeitso\.example: say which entry, what is wrong, and the page that shows the right information\.$/,
+      );
+      const link = within(report).getByRole("link");
+      expect(link).toHaveTextContent(/^help@makeitso\.example$/);
+      expect(link).toHaveAttribute("href", "mailto:help@makeitso.example");
+      expect(link).not.toHaveAttribute("target");
+      expect(report).not.toHaveTextContent(/GitHub|public issue/);
+      cleanup();
+    }
+  });
+
+  it("falls back to the GitHub page when the address is malformed", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("SUPPORT_EMAIL", "call me maybe");
+    render(await SourcesPage());
+    expect(
+      within(screen.getByTestId("report-correction")).getByRole("link", {
+        name: /^Report a correction/,
+      }),
+    ).toHaveAttribute("href", SUPPORT_CONTACT.url);
+    log.mockRestore();
+  });
+});
+
 describe("office listings", () => {
   it("files every program under exactly one office", () => {
     const listings = officeListings();
@@ -251,10 +285,6 @@ describe("office listings", () => {
       expect(checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(officeListing("no-such-office")).toBeUndefined();
-  });
-
-  it("builds one page per office", () => {
-    expect(generateStaticParams()).toEqual(OFFICES.map((office) => ({ office: office.slug })));
   });
 });
 

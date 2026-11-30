@@ -15,6 +15,7 @@ import { now } from "@/server/clock";
 import { readEnv } from "@/server/env";
 import { featureEnabled, loadFlags } from "@/server/features";
 import { MissingFixtureError } from "@/server/http/fixtures";
+import { loadSupportContact } from "@/server/support";
 import { getSourceStatuses, type SourceStatus } from "@/server/sync";
 
 export const metadata: Metadata = {
@@ -34,7 +35,8 @@ export const metadata: Metadata = {
  *      is its own page (./[office]/page.tsx) so it prints alone.
  *   3. What MakeItSo does not read. Each line must stay true: change it with the behaviour.
  *
- * Rendered per request (flags and sync times are read now, never at build). The sync statuses are optional: when
+ * Rendered per request (flags, the support contact and sync times are read now, never at build): "Report a
+ * correction" goes to the SUPPORT_EMAIL address when one is set. The sync statuses are optional: when
  * they cannot be read the synced rows say "status unavailable" and the rest of the page is unchanged. No client
  * JavaScript of its own. Not a hub section: linked from the public footers and the privacy notice only.
  */
@@ -43,6 +45,7 @@ export default async function SourcesPage() {
   const at = now();
   const timeZone = readEnv("APP_TIMEZONE");
   const flags = loadFlags();
+  const contact = loadSupportContact();
   const careersOn = featureEnabled(flags, "careers");
   const rows = sourceRows(flags, await loadStatuses(at));
   const offices = officeListings();
@@ -87,7 +90,7 @@ export default async function SourcesPage() {
           named below with the page it links to and the day it was last checked. Choose an office to
           read its whole listing, word for word, on a page you can print.
         </p>
-        <ReportCorrection what="Is your office’s listing wrong or out of date?" />
+        <ReportCorrection contact={contact} what="Is your office’s listing wrong or out of date?" />
         <ul className="mt-2 flex flex-col gap-8" data-testid="office-listings">
           {offices.map(({ office, programs, source, checkedAt }) => (
             <li

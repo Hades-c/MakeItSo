@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { InfoPage } from "@/app/(marketing)/_components/info-page";
 import { ReportCorrection } from "@/app/(marketing)/_components/report-correction";
 import { OFFICES_SECTION_ID, publicPages } from "@/app/(marketing)/_lib/pages";
 import { ExternalLink } from "@/app/(marketing)/sources/_components/external-link";
-import {
-  addressWords,
-  officeListing,
-  officeListings,
-} from "@/app/(marketing)/sources/_lib/offices";
+import { addressWords, officeListing } from "@/app/(marketing)/sources/_lib/offices";
 import { formatCheckedDate } from "@/app/(marketing)/sources/_lib/rows";
 import { provenance, SourceLine } from "@/components/ui/source-tag";
 import { SOURCES } from "@/lib/sources";
 import type { Program } from "@/lib/types/content";
 import { SUMMER_OFFICE_PROGRAMS } from "@/server/content/career-activities";
+import { loadSupportContact } from "@/server/support";
 
 /**
  * /sources/<office> (public): everything MakeItSo says about one Davidson office, word for word, on a page of its
@@ -30,14 +28,10 @@ import { SUMMER_OFFICE_PROGRAMS } from "@/server/content/career-activities";
  * the programs whose description the AI summer picks may read as the model's one line about them
  * (SUMMER_OFFICE_PROGRAMS, server/ai/summer-catalog.ts: cut to 280 characters, never shown) say so.
  *
- * Static: the listing is curated content (server/content/offices.ts), one page per office, built with the app; an
- * unknown office is a 404. The link to report a correction is printed with its address.
+ * The listing is curated content (server/content/offices.ts), one page per office; an unknown office is a 404.
+ * Rendered per request, only for the support contact (server/support.ts: the SUPPORT_EMAIL address when one is
+ * set, never read at build time): "Report a correction" shows the address, on screen and on paper.
  */
-export const dynamicParams = false;
-
-export function generateStaticParams(): { office: string }[] {
-  return officeListings().map(({ office }) => ({ office: office.slug }));
-}
 
 type PageProps = { params: Promise<{ office: string }> };
 
@@ -143,6 +137,9 @@ function ProgramEntry({ program }: { program: Program }) {
 export default async function OfficeListingPage({ params }: PageProps) {
   const listing = officeListing((await params).office);
   if (!listing) notFound();
+  // Read per request, never at build time.
+  await connection();
+  const contact = loadSupportContact();
   const { office, programs, source, checkedAt } = listing;
   const count = programs.length === 1 ? "1 program" : `${programs.length} programs`;
 
@@ -174,6 +171,7 @@ export default async function OfficeListingPage({ params }: PageProps) {
             {formatCheckedDate(checkedAt)}
           </SourceLine>
           <ReportCorrection
+            contact={contact}
             what="Is something here wrong or out of date?"
             className="text-base text-fg-2"
           />
