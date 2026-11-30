@@ -12,14 +12,23 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 const require = createRequire(import.meta.url);
 const port = process.env.E2E_PORT ?? "3210";
 
+// The app's clock is pinned to the day the fixtures were recorded (FIXTURES_NOW), but MongoDB expires documents by
+// the real clock: feed items live 60 days after they end (server/feeds/store.ts), so from 2026-11-29 the recorded
+// events of 2026-09-30 were deleted about a minute after each sync stored them, and Today lost its campus events
+// in the middle of a run. The in-memory server therefore runs without the TTL monitor: nothing here waits for an
+// expiry (the monitor only wakes once a minute), and an outside E2E_MONGODB_URI is left as it is.
+const mongoArgs = ["--setParameter", "ttlMonitorEnabled=false"];
+
 let mongo;
 let mongoUri = process.env.E2E_MONGODB_URI;
 const mongoPort = Number(process.env.E2E_START_MONGO);
 if (mongoUri && Number.isInteger(mongoPort) && mongoPort > 0) {
-  mongo = await MongoMemoryServer.create({ instance: { ip: "127.0.0.1", port: mongoPort } });
+  mongo = await MongoMemoryServer.create({
+    instance: { ip: "127.0.0.1", port: mongoPort, args: mongoArgs },
+  });
   console.log(`[e2e] in-memory MongoDB at ${mongoUri}`);
 } else if (!mongoUri) {
-  mongo = await MongoMemoryServer.create();
+  mongo = await MongoMemoryServer.create({ instance: { args: mongoArgs } });
   mongoUri = mongo.getUri("makeitso-e2e");
   console.log(`[e2e] in-memory MongoDB at ${mongoUri}`);
 }
