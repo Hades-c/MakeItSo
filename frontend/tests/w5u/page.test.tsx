@@ -73,6 +73,19 @@ describe("/plan", () => {
     ).toBeInTheDocument();
   });
 
+  it("links the appointment prep sheet from the header, quietly, on every tab", async () => {
+    for (const tab of ["next", "four-year", "suggestions", "summer"]) {
+      const { unmount } = render(await PlanPage({ searchParams: Promise.resolve({ tab }) }));
+      const link = screen.getByRole("link", { name: "Prepare for an appointment" });
+      // A route of its own (/plan/prep), not a view of /plan: none of its code is in /plan's JavaScript.
+      expect(link).toHaveAttribute("href", "/plan/prep");
+      // A text link, not a second button; 44px tall on a phone.
+      expect(link).toHaveClass("link", "min-h-11");
+      expect(link.closest("header")).not.toBeNull();
+      unmount();
+    }
+  });
+
   it("an unknown tab falls back to Next semester", async () => {
     await renderPage({ tab: "grades" });
     expect(loaders.loadNextSemester).toHaveBeenCalled();
