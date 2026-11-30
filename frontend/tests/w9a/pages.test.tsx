@@ -156,6 +156,11 @@ describe("/careers/[slug]", () => {
       "/careers?cluster=business-and-finance",
     );
     expect(screen.getByText(career.summary)).toBeVisible();
+    // The appointment prep sheet in its Matthews Center version: a quiet text link in the header.
+    const prep = screen.getByRole("link", { name: "Prepare for an appointment" });
+    expect(prep).toHaveAttribute("href", "/plan/prep?for=career");
+    expect(prep).toHaveClass("link", "min-h-11");
+    expect(prep.closest("header")).not.toBeNull();
     expect(screen.getByTestId("career-pay")).toHaveTextContent(career.pay!.period);
     expect(screen.getByTestId("courses-slot")).toHaveTextContent("entrepreneurship");
     expect(screen.getByTestId("programs-slot")).toBeInTheDocument();

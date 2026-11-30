@@ -762,6 +762,30 @@ describe("Due for you", () => {
     vi.unstubAllEnvs();
   });
 
+  it("ends with the calendar file: a plain download link and what is in it", async () => {
+    await show(DueSoonPanel({ userId: USER, now: NOON }));
+    const block = screen.getByTestId("calendar-file");
+    const link = within(block).getByRole("link", { name: "Download as calendar (.ics)" });
+    // A plain link to the signed-in route: no script, and the browser saves the file.
+    expect(link).toHaveAttribute("href", "/api/plan/calendar");
+    expect(link).toHaveAttribute("download");
+    expect(link).not.toHaveAttribute("target");
+    expect(block).toHaveTextContent(
+      "Your deadlines and the Registrar’s dates for the next 60 days, to add to your own calendar. No class times.",
+    );
+    // After the list and the syllabi pointer, inside the card.
+    const card = block.closest("section");
+    expect(card).toHaveAccessibleName(/^Due for you/);
+    expect(card?.lastElementChild).toBe(block);
+  });
+
+  it("leaves the calendar file out while the plan it is made from cannot load", async () => {
+    state.plan = FAIL;
+    await show(DueSoonPanel({ userId: USER, now: NOON }));
+    expect(screen.queryByTestId("calendar-file")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Download as calendar/ })).not.toBeInTheDocument();
+  });
+
   it("degrades to a small error state when building the list throws", async () => {
     state.curatedThrows = true;
     const log = vi.spyOn(console, "error").mockImplementation(() => {});

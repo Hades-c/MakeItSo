@@ -1,0 +1,85 @@
+/*
+ * The appointment prep sheet on paper (/plan/prep). Loaded only by that page, and every rule is scoped to a page
+ * that contains [data-prep-sheet], so nothing here reaches another page even after client navigation. The shell
+ * is hidden by the WebTree print view's rules (../../_components/print.css: the sheet carries data-plan-print
+ * too); these rules lay the sheet itself out for one Letter page.
+ *
+ * - The page: Letter with half-inch margins, as a NAMED page that only a document containing the sheet uses (an
+ *   unnamed @page would also change how every other page of the app prints once this stylesheet is loaded). It
+ *   is set on the root element: on the sheet alone, the page name would change after it and the browser would
+ *   add a blank page. A browser without named pages prints with its own margins and paper, which the layout does
+ *   not depend on: nothing here has a fixed height.
+ * - The card becomes the paper: no border, padding, radius or shadow, and tighter gaps.
+ * - The two terms sit side by side whatever the screen's width was (paper is 7.5in wide between the margins,
+ *   right at the screen layout's two-column breakpoint).
+ * - A section is never split across pages, the student's facts lose their top rule, and the ruled lines are a
+ *   quarter inch apart (narrow ruled).
+ * - Dark theme: paper is black on white. A student who chose the dark theme would otherwise print the dark
+ *   theme's light text on white paper. The tokens the sheet uses are set to the system's own paper colours
+ *   (Canvas, CanvasText under `color-scheme: light`), so no colour value is written here (app/globals.css stays
+ *   the only place raw colours live). The light theme prints as it is.
+ */
+@media print {
+  @page prep-sheet {
+    size: letter;
+    margin: 0.5in;
+  }
+  html:has([data-prep-sheet]) {
+    page: prep-sheet;
+  }
+
+  [data-prep-sheet] {
+    max-width: none !important;
+    gap: 0.375rem !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  [data-prep-sheet] section {
+    break-inside: avoid;
+  }
+  [data-prep-sheet] [data-prep-facts] {
+    border-top-width: 0 !important;
+    padding-block: 0 0.25rem !important;
+  }
+  [data-prep-sheet] [data-prep-cols] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  [data-prep-sheet] [data-prep-lines] > div {
+    height: 0.25in !important;
+  }
+  /* The shell's full-screen minimum height would add an empty page after a full sheet. */
+  body:has([data-prep-sheet]) div:has([data-prep-sheet]) {
+    min-height: 0 !important;
+  }
+
+  html:root[data-theme="dark"]:has([data-prep-sheet]) {
+    color-scheme: light;
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-2: Canvas;
+    --fg: CanvasText;
+    --fg-2: CanvasText;
+    --fg-3: CanvasText;
+    --line: GrayText;
+    --line-strong: CanvasText;
+    --link: CanvasText;
+    --link-line: CanvasText;
+  }
+}
+@media print and (prefers-color-scheme: dark) {
+  html:root:not([data-theme="light"]):has([data-prep-sheet]) {
+    color-scheme: light;
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-2: Canvas;
+    --fg: CanvasText;
+    --fg-2: CanvasText;
+    --fg-3: CanvasText;
+    --line: GrayText;
+    --line-strong: CanvasText;
+    --link: CanvasText;
+    --link-line: CanvasText;
+  }
+}
