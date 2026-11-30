@@ -1,6 +1,7 @@
 import "server-only";
 import type { Flags } from "@/lib/flags";
 import { isPerStudentSource, isSyncedSourceId, SOURCE_IDS, type SourceId } from "@/lib/sources";
+import { MIN_RATINGS_FOR_SUMMARY } from "@/server/ai/config";
 import { curatedSourceVerifiedAt, type CuratedSourceId } from "@/server/content";
 import { HANDSHAKE, PORTAL_LINKS } from "@/server/content/links";
 import { latestVerifiedAt } from "@/server/content/define";
@@ -19,6 +20,13 @@ import type { SourceStatus } from "@/server/sync";
  *   student's own, and RateMyProfessors has no published API.
  * - `shownWhen` hides a source whose feature flag is off: it is not read, so it is not listed. A row is never
  *   shown for a feature that is switched off.
+ * - `when` rewords a row for a switch that changes what is read without hiding the source: with
+ *   RMP_SUMMARIES_ENABLED (and AI) on, review text is read from RateMyProfessors for one AI request, so the
+ *   RateMyProfessors and AI rows cannot say "no review text" without saying that (reviewSummariesOn).
+ * - A feed row says everything its source's channels read (server/feeds/config.ts FEED_SOURCES): a "news" or
+ *   "hours" channel that is read and stored is named even though no page shows it yet, and a fallback route is
+ *   named with the feed it stands in for. tests/marketing/source-rows.test.ts walks FEED_SOURCES and fails when
+ *   a channel is added that its row does not mention.
  * - Status: a synced source says its last successful sync (server/sync.ts getSourceStatuses); a hand-checked or
  *   link-only source says the date its content was last checked by hand (`verifiedAt`); Moodle syncs per student
  *   and has no shared time; what a student types and what AI writes have none. When the sync statuses cannot be
@@ -36,9 +44,25 @@ export interface SourceDescription {
   cadence: string;
   /** Shown only while this holds (a source behind a feature flag); always shown when absent. */
   shownWhen?: (flags: Flags) => boolean;
+  /** Answers that replace the ones above in a state of the switches that changes what is read. */
+  when?: (flags: Flags) => Partial<Pick<SourceDescription, "what" | "how" | "cadence">>;
 }
 
 const eventsOn = (flags: Flags) => flags.events;
+
+/**
+ * Whether AI summaries of an instructor's reviews are switched on (RMP_SUMMARIES_ENABLED, default off; it also
+ * needs RMP_ENABLED, which lib/flags.ts folds into `rmpSummaries`, and AI_ENABLED). On, the summary job
+ * (server/ai/features/professor-summary.ts) reads review text from RateMyProfessors and sends it to the AI
+ * provider; the text is never stored. Every page that says "no review text" follows this (here, /staff, the
+ * privacy notice).
+ */
+export function reviewSummariesOn(flags: Pick<Flags, "ai" | "rmpSummaries">): boolean {
+  return flags.ai && flags.rmpSummaries;
+}
+
+/** What the pages say about review text while reviewSummariesOn: read for one AI request, never stored. */
+export const REVIEW_SUMMARIES_SENTENCE = `While AI summaries of reviews are switched on, a job reads the review text of matched instructors with at least ${MIN_RATINGS_FOR_SUMMARY} ratings from RateMyProfessors and sends it to the AI provider to write a short summary. The review text is not stored.`;
 
 const DESCRIPTIONS = {
   // server/catalog: upstream.ts (api.davidson.edu), refresh.ts (15 minutes), cron.ts (nightly).
@@ -57,20 +81,30 @@ const DESCRIPTIONS = {
     cadence:
       "Once a week; a program’s page is also read again when a student opens it and the copy is more than a week old.",
   },
-  // server/rmp: roster.ts (one search of ratemyprofessors.com/graphql, no review text), cron.ts (weekly roster,
-  // daily tag counts).
+  // server/rmp: roster.ts (one search of ratemyprofessors.com/graphql for the school's teachers, no review
+  // text), tags.ts (a query MakeItSo composes, one alias per rated teacher, asking for `ratingTags` and the paging
+  // fields only, paged through each teacher's ratings), cron.ts (the roster when 6 or more days old, then tag
+  // counts every day for the rest of the job's time).
   ratemyprofessors: {
-    method: "Website search, not a published API",
+    method: "Website requests, not a published API",
     what: "For an instructor matched by full name: the overall rating, the number of ratings, difficulty, the share who would take the instructor again, tag counts and a link to the profile. No review text.",
-    how: "One search of ratemyprofessors.com for Davidson’s instructors, the request its own website makes. RateMyProfessors does not publish an API for this.",
+    how: "A weekly search of ratemyprofessors.com for Davidson’s instructors, and daily requests that read the tags on each rated instructor’s ratings (tags only, no review text). RateMyProfessors publishes no API; these are requests to the interface its website uses.",
     cadence: "The list of instructors once a week; tag counts once a day.",
     shownWhen: (flags) => flags.rmp,
+    when: (flags) =>
+      reviewSummariesOn(flags)
+        ? {
+            what: `For an instructor matched by full name: the overall rating, the number of ratings, difficulty, the share who would take the instructor again, tag counts and a link to the profile. No review text is stored or shown. ${REVIEW_SUMMARIES_SENTENCE}`,
+            how: "A weekly search of ratemyprofessors.com for Davidson’s instructors, daily requests that read the tags on each rated instructor’s ratings, and, for the AI summaries, requests that read review text. RateMyProfessors publishes no API; these are requests to the interface its website uses.",
+          }
+        : {},
   },
-  // server/feeds/config.ts FEED_SOURCES (URLs, freshness), app/api/cron/feeds (daily).
+  // server/feeds/config.ts FEED_SOURCES (URLs, channels, freshness), server/feeds/sync.ts (every channel of a
+  // source on every sync), app/api/cron/feeds (daily).
   wildcatsync: {
     method: "Public feed",
-    what: "Campus events: title, time, place, a short description and the link to the event.",
-    how: "WildcatSync’s public calendar feed (wildcatsync.davidson.edu).",
+    what: "Campus events: title, time, place, a short description and the link to the event. Headlines, short summaries and links from WildcatSync’s news feed are read and stored too, but no page shows them yet.",
+    how: "WildcatSync’s public calendar feed and its public news feed (wildcatsync.davidson.edu).",
     cadence:
       "Once a day, and when a student opens Today or Events and the copy is more than 30 minutes old.",
     shownWhen: eventsOn,
@@ -78,7 +112,7 @@ const DESCRIPTIONS = {
   "hurt-hub": {
     method: "Public feed",
     what: "Events at the Hurt Hub: title, time, place, a short description and the link to the event.",
-    how: "The public calendar feed of the Hurt Hub’s events page (hurthub.davidson.edu).",
+    how: "The public calendar feed of the Hurt Hub’s events page (hurthub.davidson.edu), or the site’s public events API when the calendar feed fails.",
     cadence:
       "Once a day, and when a student opens Today or Events and the copy is more than an hour old.",
     shownWhen: eventsOn,
@@ -179,6 +213,15 @@ const DESCRIPTIONS = {
     how: "Written on request by Claude, a model made by Anthropic, for a student who has turned AI features on. It is not information from Davidson.",
     cadence: "Only when a student asks.",
     shownWhen: (flags) => flags.ai,
+    // The one AI text no student asks for: the review-summary job (server/ai/features/professor-summary.ts).
+    when: (flags) =>
+      reviewSummariesOn(flags)
+        ? {
+            what: `Course summaries, plan and career suggestions, and the deadlines found in a syllabus a student pastes. Always marked “AI · verify with your advisor”. ${REVIEW_SUMMARIES_SENTENCE}`,
+            cadence:
+              "When a student asks; the summaries of reviews when their job runs, not at a student’s request.",
+          }
+        : {},
   },
 } as const satisfies Record<SourceId, SourceDescription>;
 
@@ -246,7 +289,7 @@ export function sourceRows(flags: Flags, statuses: readonly SourceStatus[] | nul
   return SOURCE_IDS.flatMap((id) => {
     const description: SourceDescription = DESCRIPTIONS[id];
     if (description.shownWhen && !description.shownWhen(flags)) return [];
-    return [{ id, ...description, status: statusOf(id, statuses) }];
+    return [{ id, ...description, ...description.when?.(flags), status: statusOf(id, statuses) }];
   });
 }
 

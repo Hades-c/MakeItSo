@@ -39,9 +39,27 @@ describe("/privacy", () => {
     // condition, the legacy profile fields, and what the export and deletion cover (server/account/erasers.ts:
     // the earlier version's plan, career goals and AI answers; not its name-keyed cold-email drafts).
     expect(text).toMatch(/three cookies/);
-    expect(text).toMatch(/Resend/);
-    expect(text).toMatch(/Once email verification is available/);
+    // With a mail provider (the test default is the console mailer): email is described in the present tense.
+    expect(screen.getByTestId("privacy-email")).toHaveTextContent(
+      /^Email: Verification and password-reset emails are sent through Resend/,
+    );
+    expect(text).toMatch(
+      /If a sign-up was emailed a code and is still not verified 24 hours later/,
+    );
     expect(text).toMatch(/never sent a code is never replaced/);
+    expect(text).not.toMatch(
+      /once email verification is|while email verification is being set up/i,
+    );
+    // What a plan holds, in full: every status a student can set, and the pass/fail choice.
+    expect(text.replace(/\s+/g, " ")).toMatch(
+      /a status you set yourself: planned, registered, in progress, completed, failed, dropped or withdrawn, and whether you chose pass\/fail\)/,
+    );
+    expect(text.replace(/\s+/g, " ")).toMatch(/No letter grades, GPA or transcripts\./);
+    // Davidson's four data classes: every one above Public is named.
+    expect(screen.getByTestId("privacy-college-data")).toHaveTextContent(
+      "MakeItSo is not a college-provided or approved tool: do not put Internal, Restricted or Confidential college data in it.",
+    );
+    expect(text).not.toMatch(/not an official/);
     expect(text).toMatch(/a short bio,\s+your year, career interests/);
     expect(text).toMatch(
       /career goals you entered there\s+and the AI answers it generated for you/,
@@ -53,8 +71,9 @@ describe("/privacy", () => {
     // (lib/types/plan-constants.ts), no deadline field to type into, the 30-day sign-in record, AI use counts
     // and reports, what deletion leaves, the alumnus fields of a cold-email draft, and where the list lives.
     expect(text).toMatch(/No letter grades\./);
-    expect(text).toMatch(/or dropped, withdrawn or failed if you record that/);
-    expect(text).toMatch(/We never store letter grades\./);
+    expect(text.replace(/\s+/g, " ")).toMatch(
+      /your WebTree list, the deadlines you keep from a syllabus, the summer activities you enter/,
+    );
     expect(text).not.toMatch(/No grades\.|never store grades|Deadlines you type in/);
     expect(text).toMatch(/A deadline you kept from a syllabus says “From your syllabus”/);
     expect(text).toMatch(/hash of the IP\s+address you signed in from is kept for 30 days/);
@@ -127,15 +146,84 @@ describe("/privacy", () => {
   it("names RateMyProfessors as a source only while ratings are on", async () => {
     const { unmount } = render(await PrivacyPage());
     expect(screen.getByTestId("privacy-sources")).toHaveTextContent(
-      /Course, catalog, rating and event information comes from public sources \(Davidson's public course schedule and catalog, RateMyProfessors, and public campus feeds\)/,
+      /^Course, catalog, rating and event information comes from public sources \(Davidson’s public course schedule, its online catalog, RateMyProfessors and public campus feeds\)\. Each says/,
     );
     unmount();
     vi.stubEnv("RMP_ENABLED", "false");
     render(await PrivacyPage());
     expect(screen.getByTestId("privacy-sources")).toHaveTextContent(
-      /Course, catalog and event information comes from public sources \(Davidson's public course schedule and catalog, and public campus feeds\)\. MakeItSo shows no professor ratings\./,
+      /^Course, catalog and event information comes from public sources \(Davidson’s public course schedule, its online catalog and public campus feeds\)\. MakeItSo shows no professor ratings\. Each says/,
     );
     expect(document.body.textContent).not.toMatch(/RateMyProfessors|\brating and\b/i);
+  });
+
+  it("names events and campus feeds as a source only while Events is on", async () => {
+    vi.stubEnv("FEATURE_EVENTS", "false");
+    render(await PrivacyPage());
+    // No feed is read while Events is off (app/api/cron/feeds): the notice does not name one.
+    expect(screen.getByTestId("privacy-sources")).toHaveTextContent(
+      /^Course, catalog and rating information comes from public sources \(Davidson’s public course schedule, its online catalog and RateMyProfessors\)\. Each says/,
+    );
+    expect(screen.getByTestId("privacy-sources")).not.toHaveTextContent(/event|campus feeds/);
+  });
+
+  it("says that no email is sent while there is no mail provider, in every sentence about email", async () => {
+    vi.stubEnv("MAIL_PROVIDER", "none");
+    const { unmount } = render(await PrivacyPage());
+    expect(screen.getByTestId("privacy-email")).toHaveTextContent(
+      "Email: MakeItSo sends no email right now, so an email address cannot be verified and a password cannot be reset by email. When they are sent, verification and password-reset emails go through Resend (opens in a new tab), an email delivery service, which receives your email address and the message (including its one-time code or reset link). MakeItSo sends no other email.",
+    );
+    const retention = document.getElementById("retention")!.closest("section")!;
+    expect(retention).toHaveTextContent(
+      "Only a sign-up that was emailed a code can be replaced: if it is still not verified 24 hours later, a new sign-up with the same address can replace it, and the old account's data is deleted. MakeItSo sends no codes right now, so a sign-up made now is never replaced.",
+    );
+    // AI_ALLOW_UNVERIFIED off and nobody can verify: the notice says what that means.
+    expect(screen.getByTestId("privacy-ai-account")).toHaveTextContent(
+      "a verified @davidson.edu account. MakeItSo sends no verification email right now, so an account whose address is not already verified cannot use them.",
+    );
+    expect(document.body.textContent).not.toMatch(
+      /emails are sent through|once email verification|being set up/i,
+    );
+    unmount();
+
+    // The switch on, still no mail: the address need not be verified, and the notice says why.
+    vi.stubEnv("AI_ALLOW_UNVERIFIED", "true");
+    render(await PrivacyPage());
+    expect(screen.getByTestId("privacy-ai-account")).toHaveTextContent(
+      "an @davidson.edu account. The address does not have to be verified while MakeItSo sends no verification email, except for cold-email drafts, which need a verified one.",
+    );
+  });
+
+  it("with a mail provider and the AI switch on, does not describe verification as still being set up", async () => {
+    vi.stubEnv("AI_ALLOW_UNVERIFIED", "true");
+    render(await PrivacyPage());
+    expect(screen.getByTestId("privacy-ai-account")).toHaveTextContent(
+      /^an @davidson\.edu account\. The address does not have to be verified, except for cold-email drafts, which need a verified one\.$/,
+    );
+    expect(document.body.textContent).not.toMatch(
+      /being set up|verified yet|sends no verification/,
+    );
+  });
+
+  it("says that review text is sent for AI summaries only while RMP_SUMMARIES_ENABLED is on", async () => {
+    const { unmount } = render(await PrivacyPage());
+    expect(screen.queryByTestId("privacy-review-summaries")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/review text/);
+    unmount();
+    vi.stubEnv("RMP_SUMMARIES_ENABLED", "true");
+    const on = render(await PrivacyPage());
+    expect(screen.getByTestId("privacy-review-summaries")).toHaveTextContent(
+      "One thing is sent that is not about you and that no student asks for. While AI summaries of reviews are switched on, a job reads the review text of matched instructors with at least 5 ratings from RateMyProfessors and sends it to the AI provider to write a short summary. The review text is not stored.",
+    );
+    on.unmount();
+    // Summaries need ratings and AI: with either off nothing is read, and nothing is said.
+    for (const off of ["RMP_ENABLED", "AI_ENABLED"]) {
+      vi.stubEnv(off, "false");
+      const view = render(await PrivacyPage());
+      expect(screen.queryByTestId("privacy-review-summaries")).toBeNull();
+      view.unmount();
+      vi.stubEnv(off, "true");
+    }
   });
 
   it("describes the alumni directory only while it is on, and cold-email drafts with it", async () => {
@@ -144,9 +232,13 @@ describe("/privacy", () => {
     render(await PrivacyPage());
     const alumni = document.getElementById("alumni")!.closest("section")!;
     expect(screen.getByTestId("privacy-alumni-off")).toHaveTextContent(
-      "MakeItSo shows no alumni directory. Its career pages link to Davidson’s own alumni channels instead, and no information about any graduate is shown on this site. If an earlier version of MakeItSo listed you and you have a question or want something removed, contact us (below).",
+      "MakeItSo shows no alumni directory. It shows no list of alumni and no alumni profiles. Its career pages link to the alumni channels Davidson’s own pages point to instead. If an earlier version of MakeItSo listed you and you have a question or want something removed, contact us (below).",
     );
-    expect(alumni).not.toHaveTextContent(/The alumni directory lists|LinkedIn|shown only to/);
+    // Never the absolute: program and fund names shown to students carry graduates' names and class years.
+    expect(document.body.textContent).not.toMatch(/no information about any graduate/i);
+    expect(alumni).not.toHaveTextContent(
+      /The alumni directory lists|LinkedIn|shown only to|visible only to/,
+    );
     // Cold-email drafts need the directory (server/ai/gate.ts): the AI section stops naming them too. (The
     // earlier version's saved drafts, under "What we store", are history and stay.)
     const ai = (document.getElementById("ai")!.closest("section")!.textContent ?? "").replace(
@@ -156,7 +248,7 @@ describe("/privacy", () => {
     expect(ai).not.toMatch(/cold-email/i);
     expect(ai).toMatch(/career plans, summer picks for a career path and finding the deadlines/);
     expect(ai).toMatch(/for career plans and summer picks, the goals at Davidson you chose;/);
-    expect(ai).toMatch(/does not have to be verified yet\. You can turn them off/);
+    expect(ai).toMatch(/The address does not have to be verified\. You can turn them off/);
   });
 
   it("names no career feature while Careers is off (Alumni is off with it)", async () => {
@@ -172,7 +264,7 @@ describe("/privacy", () => {
     expect(ai).toMatch(/class year and career interests ;|class year and career interests;/);
     expect(ai).not.toMatch(/career plans|summer picks|cold-email/);
     expect(screen.getByTestId("privacy-alumni-off")).toHaveTextContent(
-      "MakeItSo shows no alumni directory. No information about any graduate is shown on this site.",
+      "MakeItSo shows no alumni directory. It shows no list of alumni and no alumni profiles. If an earlier version",
     );
     expect(screen.queryByTestId("privacy-alumni-preview")).toBeNull();
   });
@@ -194,7 +286,7 @@ describe("/privacy", () => {
     const ai = document.getElementById("ai")!.closest("section")!;
     const text = (ai.textContent ?? "").replace(/\s+/g, " ");
     expect(text).toMatch(/they need an @davidson\.edu account/);
-    expect(text).toMatch(/does not have to be verified yet, except for cold-email drafts/);
+    expect(text).toMatch(/does not have to be verified, except for cold-email drafts/);
     expect(text).not.toMatch(/need a verified @davidson\.edu account\./);
     // The alumni directory is still for verified addresses only.
     expect(document.body.textContent).toMatch(
@@ -251,12 +343,14 @@ describe("/privacy", () => {
     expect(stored).not.toHaveTextContent(/via Moodle/);
   });
 
-  it("says the Davidson Connect preview is sample data and not connected, only while it is on", async () => {
+  it("says the alumni directory concept is sample data and not connected, only while it is on", async () => {
     const { unmount } = render(await PrivacyPage());
     const alumni = document.getElementById("alumni")!.closest("section")!;
     expect(screen.getByTestId("privacy-alumni-preview")).toHaveTextContent(
-      /preview with sample data.*fictional.*not real alumni.*not connected to Davidson\s+Connect/,
+      /^Alumni directory concept\. Careers also has a concept page with sample data.*fictional.*not real alumni.*not connected to Davidson\s+Connect/,
     );
+    // The page of fictional profiles no longer carries the platform's name.
+    expect(document.body.textContent).not.toMatch(/Davidson Connect preview/);
     expect(alumni).toContainElement(screen.getByTestId("privacy-alumni-preview"));
     unmount();
     vi.stubEnv("FEATURE_ALUMNI_PREVIEW", "false");
@@ -267,9 +361,12 @@ describe("/privacy", () => {
 
   it("shows a new date whenever the wording changes", async () => {
     // The notice's text in every state its switches give, with the date taken out: the defaults; then
-    // AI_ALLOW_UNVERIFIED on with the Moodle import and the Davidson Connect preview off; then ratings, the alumni
-    // directory and AI off with a contact address set; then Careers off. A change to the wording fails here:
-    // set LAST_UPDATED in app/(marketing)/privacy/page.tsx to the day of the change and add a line below.
+    // AI_ALLOW_UNVERIFIED on with the Moodle import and the alumni directory concept off; then ratings, the alumni
+    // directory and AI off with a contact address set; then Careers off; then no mail provider (as production
+    // runs until one is set up) with Events off; then no mail provider with AI_ALLOW_UNVERIFIED on; then AI
+    // summaries of reviews on. A change to the wording fails here: set LAST_UPDATED in
+    // app/(marketing)/privacy/page.tsx to the day of the change and add a line below (a wording that was never
+    // published, replaced on the day it was written, keeps its line and takes the new hash).
     const STATES: Record<string, string>[] = [
       {},
       {
@@ -284,6 +381,9 @@ describe("/privacy", () => {
         SUPPORT_EMAIL: "help@makeitso.example",
       },
       { FEATURE_CAREERS: "false" },
+      { MAIL_PROVIDER: "none", FEATURE_EVENTS: "false" },
+      { MAIL_PROVIDER: "none", AI_ALLOW_UNVERIFIED: "true" },
+      { RMP_SUMMARIES_ENABLED: "true" },
     ];
     const texts: string[] = [];
     for (const state of STATES) {
@@ -304,14 +404,15 @@ describe("/privacy", () => {
         sha256: "031d08341d3bcf15279a0d26b22c9ba0baef5d282e38e97e179ca8948a425ff5",
       },
       {
-        // Every sentence that names a feature or source follows its switch; the four states above. The link
-        // to /sources in "What we store", and the footer's links to /sources and /staff. Changed again the
-        // same day (one notice date, so one line): what the code stores and sends, said as it is (plan statuses and no
-        // letter grades, deadlines from a syllabus, the 30-day sign-in record, AI use counts and reports, what
-        // deletion leaves, the alumnus fields of a cold-email draft, the alumni list in the public source code,
-        // hosting on Vercel) and the footer's "not a Davidson College service".
+        // Every sentence that names a feature or source follows its switch, the mail provider and Events
+        // included; the seven states above. The link to /sources in "What we store", and the footer's links to
+        // /sources and /staff. Internal, Restricted and Confidential college data. What the code stores and
+        // sends, said as it is (every plan status and no letter grades, deadlines from a syllabus, the 30-day
+        // sign-in record, AI use counts and reports, what deletion leaves, the alumnus fields of a cold-email
+        // draft, the alumni list in the public source code, hosting on
+        // Vercel) and the footer's "not a Davidson College service". One notice date, so one line.
         date: "November 30, 2026",
-        sha256: "fa116c7cc5516153c3b1e99132ae75d118367805b8c83776de9a2e617de3ab9a",
+        sha256: "5510b306e57cb84eddd42daa8803b78dfb61eee960ab8a9d95ede39574b11179",
       },
     ];
     expect(new Set(WORDINGS.map((w) => w.date)).size).toBe(WORDINGS.length);

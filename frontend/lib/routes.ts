@@ -211,7 +211,7 @@ export const routes = {
     `/events${queryString({ sources: params.sources, kinds: params.kinds, q: params.q?.trim() })}`,
   alumni: (params: { career?: string } = {}) => `/alumni${queryString({ career: params.career })}`,
   /**
-   * The Davidson Connect preview (fictional sample profiles, never real alumni): /alumni/preview with the
+   * The alumni directory concept (fictional sample profiles, never real alumni): /alumni/preview with the
    * directory's filters (`career` slug, `year`, `industry` slug, `q`).
    */
   alumniPreview: (params: { career?: string; year?: number; industry?: string; q?: string } = {}) =>

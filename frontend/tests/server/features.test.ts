@@ -93,7 +93,7 @@ describe("featureEnabled", () => {
     expect(featureEnabled({ careers: true, events: true, alumni: false }, "alumni")).toBe(false);
   });
 
-  it("opens the Davidson Connect preview with its own flag and Careers, whatever Alumni says", () => {
+  it("opens the alumni directory concept with its own flag and Careers, whatever Alumni says", () => {
     expect(alumniPreviewEnabled({ careers: true, alumniPreview: true })).toBe(true);
     expect(alumniPreviewEnabled({ careers: false, alumniPreview: true })).toBe(false);
     expect(alumniPreviewEnabled({ careers: true, alumniPreview: false })).toBe(false);
@@ -104,7 +104,7 @@ describe("featureEnabled", () => {
     );
   });
 
-  it("keeps “With Davidson’s support” off until its own flag is on, whatever the sections say", () => {
+  it("keeps “What Davidson’s support would add” off until its own flag is on, whatever the sections say", () => {
     expect(roadmapEnabled(getFlags({}))).toBe(false);
     expect(roadmapEnabled(getFlags({ FEATURE_ROADMAP: "true" }))).toBe(true);
     // It needs no section: the page is words, and each row checks its own feature.
@@ -272,14 +272,14 @@ describe("flagged hub pages", () => {
       "/alumni/preview",
       "FEATURE_ALUMNI_PREVIEW",
       alumniPreviewPage,
-      "Davidson Connect preview · sample data",
+      "Alumni directory concept · sample data",
       () => alumniPreviewPage.default(),
     ],
     [
       "/alumni/preview",
       "FEATURE_CAREERS",
       alumniPreviewPage,
-      "Davidson Connect preview · sample data",
+      "Alumni directory concept · sample data",
       () => alumniPreviewPage.default(),
     ],
   ] as const)("%s answers 404 while %s is off", async (_route, name, page, title, render) => {
@@ -300,7 +300,7 @@ describe("flagged hub pages", () => {
     vi.stubEnv("FEATURE_ROADMAP", "true");
     await expect(roadmapPage.default()).resolves.toBeTruthy();
     await expect(roadmapPage.generateMetadata()).resolves.toEqual({
-      title: "With Davidson’s support",
+      title: "What Davidson’s support would add",
     });
   });
 

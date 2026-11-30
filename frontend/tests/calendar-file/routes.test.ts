@@ -167,6 +167,32 @@ describe("GET /api/plan/calendar", () => {
     expect(text).not.toMatch(/RRULE|RDATE|EXDATE/);
   });
 
+  it("answers 404, never an empty calendar, once the next 60 days hold nothing", async () => {
+    // After the curated academic calendar's last row (Aug 10, 2027), for a student with no deadlines.
+    setNow("2027-08-20T12:00:00-04:00");
+    const id = await student("nothing-ahead");
+    await signInAs(id);
+    const res = await get();
+    expect(res.status).toBe(404);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    expect(res.headers.get("content-disposition")).toBeNull();
+    const body = await res.text();
+    expect(body).not.toContain("VCALENDAR");
+    expect(JSON.parse(body)).toEqual({
+      error: {
+        code: "not_found",
+        message:
+          "Nothing to download: no deadlines of yours and no Registrar dates in the next 60 days.",
+      },
+    });
+
+    // A deadline of the student's own in the window brings the file back.
+    await addDeadline(id, { title: "Summer reading", dueAt: "2027-08-25T21:00:00.000Z" });
+    const again = await get();
+    expect(again.status).toBe(200);
+    expect(summaries(await again.text())).toEqual(["Summer reading"]);
+  });
+
   it("in exam week it carries the Exam Center sessions and the Reading Day", async () => {
     setNow("2026-11-30T12:00:00-05:00");
     const id = await student("exams");

@@ -3,7 +3,7 @@ import { FLAG_ENV_VARS, getFlags } from "@/lib/flags";
 import { EnvError } from "@/server/env";
 
 describe("getFlags (PLAN §4.1.14)", () => {
-  it("defaults everything on except “With Davidson’s support” and RMP summaries", () => {
+  it("defaults everything on except “What Davidson’s support would add” and RMP summaries", () => {
     expect(getFlags({})).toEqual({
       careers: true,
       events: true,

@@ -70,6 +70,19 @@ test("/sources: every source with how it is read and when that last worked", asy
   await expect(page.locator('li[data-source="handshake"]')).toContainText("Link only");
   // The status read worked here: nothing says it is unavailable.
   await expect(page.getByText("Status unavailable")).toHaveCount(0);
+  // Everything that is read is said, shown or not: WildcatSync's news feed, the Hurt Hub's fallback route, and
+  // how RateMyProfessors is really read (a weekly search and daily requests, never "one search").
+  await expect(page.locator('li[data-source="wildcatsync"]')).toContainText(
+    "Headlines, short summaries and links from WildcatSync’s news feed are read and stored too, but no page shows them yet.",
+  );
+  await expect(page.locator('li[data-source="hurt-hub"]')).toContainText(
+    "or the site’s public events API when the calendar feed fails",
+  );
+  const rmp = page.locator('li[data-source="ratemyprofessors"]');
+  await expect(rmp).toContainText(
+    "A weekly search of ratemyprofessors.com for Davidson’s instructors, and daily requests that read the tags on each rated instructor’s ratings (tags only, no review text).",
+  );
+  await expect(rmp).not.toContainText(/One search/i);
   // Moodle is named, never linked (content links no Moodle pages).
   await expect(page.locator('li[data-source="course-site"] a')).toHaveCount(0);
 
@@ -131,6 +144,22 @@ test("an office's listing is word for word, on a page of its own that prints alo
     "href",
     /^https:\/\/www\.davidson\.edu\/offices-and-services\/matthews-center-career-development\//,
   );
+  // What career pages add about this office in MakeItSo's own words is on the page too, named as MakeItSo's:
+  // without it the page could not say it is the whole listing.
+  await expect(page.getByTestId("office-lead")).toContainText(
+    /and the \d+ sentences of MakeItSo’s own that career pages add about them/,
+  );
+  await expect(page.getByTestId("office-lead")).not.toContainText("everything MakeItSo holds");
+  const sentences = page.getByTestId("career-sentences");
+  await expect(sentences).toContainText("MakeItSo wrote these; they are not the office’s words.");
+  const lockeWhite = sentences
+    .getByTestId("career-sentence")
+    .filter({ hasText: "Locke White Jr. Internship Fund" })
+    .first();
+  await expect(lockeWhite.getByTestId("career-sentence-text")).toHaveText(
+    "A Matthews Center grant for a summer internship, with preference for students headed for science, technology or medicine.",
+  );
+  await expect(lockeWhite).toContainText(/In “Summers” on the career pages? /);
   const report = await expectAllAttributed(page);
   expect(report.items).toBeGreaterThan(5);
 
@@ -176,7 +205,19 @@ test("/staff: what MakeItSo is and is not, corrections, and an accessibility sta
   const main = page.getByRole("main");
   await expect(main).toContainText("not a Davidson College service");
   await expect(main).toContainText("never asks for a Davidson password");
-  await expect(main).toContainText("stores no letter grades, transcripts or degree audits");
+  await expect(main).toContainText("stores no letter grades, GPA, transcripts or degree audits");
+  // What a plan holds, in full, and Davidson's three data classes above Public.
+  await expect(page.getByTestId("staff-records")).toContainText(
+    "planned, registered, in progress, completed, failed, dropped or withdrawn) and whether they chose pass/fail",
+  );
+  await expect(page.getByTestId("staff-college-data")).toContainText(
+    "do not put Internal, Restricted or Confidential college data in it",
+  );
+  // The footer in the pages' own words.
+  await expect(page.locator("footer")).toContainText(
+    "An independent student project, not a Davidson College service.",
+  );
+  await expect(page.locator("body")).not.toContainText("not an official");
   await expect(main).toContainText(
     "never sends a student’s name, email address, account id or any grades",
   );

@@ -36,8 +36,9 @@ export const metadata: Metadata = { title: "Profile" };
  * summer picks are named only while Careers is on, cold-email drafts and the alumni network only while the alumni
  * directory is on.
  *
- * While FEATURE_ROADMAP is on, one quiet line after the sections links to "With Davidson's support" (/proposed),
- * saying what it is in the same breath: proposed, not built. It is the only way in (the page is in no navigation).
+ * While FEATURE_ROADMAP is on, one quiet line after the sections links to "What Davidson's support would add"
+ * (/proposed), saying what it is in the same breath: proposed, not agreed. It is the only way in (the page is in
+ * no navigation).
  */
 
 const SECTIONS = [

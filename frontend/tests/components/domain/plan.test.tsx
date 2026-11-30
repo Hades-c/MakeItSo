@@ -302,7 +302,7 @@ describe("RequirementSlots", () => {
     render(<RequirementSlots slots={SLOTS} />);
     const scope = screen.getByTestId("requirements-scope");
     expect(scope).toHaveTextContent(
-      "Not a degree audit. MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the official audit.",
+      "Not a degree audit. MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the college’s degree audit.",
     );
     expect(scope).toHaveTextContent(`${REQUIREMENTS_SCOPE.lead} ${REQUIREMENTS_SCOPE.body}`);
     // Body size (14px), not the 12px of the quiet notes.

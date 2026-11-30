@@ -3,11 +3,17 @@ import {
   describeSource,
   formatCheckedDate,
   formatMoment,
+  REVIEW_SUMMARIES_SENTENCE,
+  reviewSummariesOn,
   sourceRows,
   statusWords,
 } from "@/app/(marketing)/sources/_lib/rows";
 import { getFlags, type Flags } from "@/lib/flags";
 import { SOURCE_IDS, SOURCES, SYNCED_SOURCE_IDS, type SourceId } from "@/lib/sources";
+import type { FeedSourceId } from "@/lib/types/feeds";
+import { FEED_SOURCES } from "@/server/feeds/config";
+import { ROSTER_INTERVAL_DAYS } from "@/server/rmp/cron";
+import { TAGS_QUERY_NAME } from "@/server/rmp/tags";
 import type { SourceStatus } from "@/server/sync";
 
 /** /sources, part 1 (app/(marketing)/sources/_lib/rows.ts): one truthful row per source whose feature is on. */
@@ -59,6 +65,88 @@ describe("sourceRows", () => {
     for (const id of ["handshake", "davidson-one", "athletics"] as const) {
       expect(describeSource(id).how).toMatch(/reads nothing/);
     }
+  });
+
+  it("says everything each feed source's channels read, shown or not, and names a fallback route", () => {
+    // server/feeds/sync.ts reads every channel of a source on every sync, so the row must name every one.
+    for (const [id, config] of Object.entries(FEED_SOURCES) as [
+      FeedSourceId,
+      (typeof FEED_SOURCES)[FeedSourceId],
+    ][]) {
+      const row = describeSource(id);
+      const kinds = new Set(config.channels.map((channel) => channel.channel));
+      if (kinds.has("events")) expect(row.what, `${id}: events`).toMatch(/\bevents\b/i);
+      if (kinds.has("news")) {
+        expect(`${row.what} ${row.how}`, `${id}: news`).toMatch(/\bnews\b|headlines/i);
+        // No page shows news items yet (server/feeds listNews has no caller in app/): the row says so.
+        expect(row.what, `${id}: news is not shown`).toMatch(
+          /read and stored(?: too)?, but no page shows them yet/i,
+        );
+      }
+      if (kinds.has("hours")) {
+        expect(row.what, `${id}: hours`).toMatch(
+          /hours are read and stored too, but no page shows/,
+        );
+      }
+      // A source read through more than one channel names more than one route.
+      if (config.channels.length > 1) expect(row.how, `${id}: every channel`).toMatch(/ and /);
+      for (const channel of config.channels) {
+        if (channel.fallback) {
+          expect(row.how, `${id}: fallback`).toMatch(
+            /or the site’s public events API when the calendar feed fails/,
+          );
+        }
+      }
+    }
+    // The two the review found missing.
+    expect(describeSource("wildcatsync").what).toBe(
+      "Campus events: title, time, place, a short description and the link to the event. Headlines, short summaries and links from WildcatSync’s news feed are read and stored too, but no page shows them yet.",
+    );
+    expect(describeSource("wildcatsync").how).toBe(
+      "WildcatSync’s public calendar feed and its public news feed (wildcatsync.davidson.edu).",
+    );
+    expect(describeSource("hurt-hub").how).toBe(
+      "The public calendar feed of the Hurt Hub’s events page (hurthub.davidson.edu), or the site’s public events API when the calendar feed fails.",
+    );
+  });
+
+  it("says how RateMyProfessors is really read: a weekly search and daily requests for tags", () => {
+    const row = describeSource("ratemyprofessors");
+    expect(row.how).toBe(
+      "A weekly search of ratemyprofessors.com for Davidson’s instructors, and daily requests that read the tags on each rated instructor’s ratings (tags only, no review text). RateMyProfessors publishes no API; these are requests to the interface its website uses.",
+    );
+    // Never "one search": the daily job pages through every rated instructor's ratings with its own query.
+    expect(`${row.method} ${row.how}`).not.toMatch(
+      /\bone search\b|the request its own website makes/i,
+    );
+    expect(TAGS_QUERY_NAME).toBe("DavidsonTeacherTags");
+    expect(ROSTER_INTERVAL_DAYS).toBeLessThanOrEqual(7);
+    expect(row.cadence).toBe("The list of instructors once a week; tag counts once a day.");
+  });
+
+  it("says “no review text” only as far as it is true: with AI summaries of reviews on, the rows say what is read", () => {
+    const row = (flags: Flags, id: SourceId) => sourceRows(flags, []).find((r) => r.id === id)!;
+    // Default (RMP_SUMMARIES_ENABLED off): no review text, said flatly.
+    expect(reviewSummariesOn(ALL_ON)).toBe(false);
+    expect(row(ALL_ON, "ratemyprofessors").what).toMatch(/No review text\.$/);
+    expect(row(ALL_ON, "ai").what).not.toMatch(/review/);
+
+    const on: Flags = { ...ALL_ON, rmpSummaries: true };
+    expect(reviewSummariesOn(on)).toBe(true);
+    expect(REVIEW_SUMMARIES_SENTENCE).toBe(
+      "While AI summaries of reviews are switched on, a job reads the review text of matched instructors with at least 5 ratings from RateMyProfessors and sends it to the AI provider to write a short summary. The review text is not stored.",
+    );
+    expect(row(on, "ratemyprofessors").what).toContain(
+      `No review text is stored or shown. ${REVIEW_SUMMARIES_SENTENCE}`,
+    );
+    expect(row(on, "ratemyprofessors").what).not.toMatch(/No review text\.$/);
+    expect(row(on, "ratemyprofessors").how).toMatch(/requests that read review text/);
+    expect(row(on, "ai").what).toContain(REVIEW_SUMMARIES_SENTENCE);
+    expect(row(on, "ai").cadence).toMatch(/not at a student’s request/);
+    // The summaries need AI: with AI off the job does nothing, and the ratings row is back to the flat sentence.
+    const aiOff: Flags = { ...on, ai: false };
+    expect(reviewSummariesOn(aiOff)).toBe(false);
+    expect(row(aiOff, "ratemyprofessors").what).toMatch(/No review text\.$/);
   });
 
   it("never lists a source whose feature flag is off", () => {

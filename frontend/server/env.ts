@@ -212,15 +212,15 @@ export const envSchema = z.object({
   FEATURE_EVENTS: flag(true),
   FEATURE_ALUMNI: flag(true),
   /**
-   * The Davidson Connect preview (/alumni/preview): fictional sample profiles that show how the college's alumni
-   * platform could look here if it were connected, for pitching. Holds no personal data. Default on; turn it off
-   * if a real integration ever lands.
+   * The alumni directory concept (/alumni/preview, "Alumni directory concept · sample data"): fictional sample
+   * profiles that show how an alumni directory could look here, for pitching. Holds no personal data. Default
+   * on; turn it off to show no fictional people, or if a real integration ever lands.
    */
   FEATURE_ALUMNI_PREVIEW: flag(true),
   /**
-   * "With Davidson's support" (/proposed): one signed-in page that sets what is live beside what is proposed and
-   * the smallest ask of each college office. Words only; nothing on it is built, connected or agreed. Default
-   * OFF: it names offices that may not have heard the ask yet, so the owners switch it on when they present it.
+   * "What Davidson's support would add" (/proposed): one signed-in page that sets what is live beside what is
+   * proposed and the smallest ask of each college office. Words only; nothing on it is agreed. Default OFF: it
+   * names offices that may not have heard the ask yet, so the owners switch it on when they present it.
    */
   FEATURE_ROADMAP: flag(false),
   /** Moodle calendar import on /syllabi (connect, sync, Today's Moodle deadlines). Default on. */

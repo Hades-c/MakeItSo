@@ -27,8 +27,8 @@ export const E2E_ALT_ORIGIN = `http://localhost:${
 
 /**
  * The "switched off" e2e server (playwright.config.ts, only when E2E_OFF_PORT is set): the same build and database
- * with RMP_ENABLED, FEATURE_ALUMNI and MOODLE_IMPORT_ENABLED off, no mail provider and a SUPPORT_EMAIL. Null while
- * the port is unset: switched-off.spec.ts, its only user, is skipped then.
+ * with RMP_ENABLED, FEATURE_ALUMNI and MOODLE_IMPORT_ENABLED off, no mail provider, a SUPPORT_EMAIL and
+ * FEATURE_ROADMAP on. Null while the port is unset: switched-off.spec.ts, its only user, is skipped then.
  */
 export const E2E_OFF_ORIGIN = process.env.E2E_OFF_PORT
   ? `http://localhost:${process.env.E2E_OFF_PORT}`

@@ -4,7 +4,11 @@ import { connection } from "next/server";
 import { InfoPage, InfoSection } from "@/app/(marketing)/_components/info-page";
 import { ReportCorrection, ReportTo } from "@/app/(marketing)/_components/report-correction";
 import { publicPages } from "@/app/(marketing)/_lib/pages";
-import { formatCheckedDate } from "@/app/(marketing)/sources/_lib/rows";
+import {
+  formatCheckedDate,
+  REVIEW_SUMMARIES_SENTENCE,
+  reviewSummariesOn,
+} from "@/app/(marketing)/sources/_lib/rows";
 import { NOT_TESTED, TESTED } from "@/app/(marketing)/staff/_lib/accessibility";
 import { routes } from "@/lib/routes";
 import { OWNER_STATEMENTS } from "@/server/content/owner-statements";
@@ -28,9 +32,17 @@ export const metadata: Metadata = {
  * - Nothing here says or implies that Davidson College runs, reviews, endorses or is connected to MakeItSo.
  * - A feature behind a flag is described only while it is on (ratings, the Moodle import, AI, the alumni
  *   directory, events); the page is rendered per request for that. Two things are still said while their switch
- *   is off, as the privacy notice says them: with the alumni directory off, that there is none and that career
- *   pages link Davidson's own alumni channels; with the Moodle import off, that a calendar link saved earlier is
- *   still stored until the student disconnects.
+ *   is off, as the privacy notice says them: with the alumni directory off, that no directory, list or profile
+ *   is shown and that career pages link the alumni channels Davidson's own pages point to; with the Moodle import
+ *   off, that a calendar link saved earlier is still stored until the student disconnects. "No review text" is
+ *   said only as far as it is true: with RMP_SUMMARIES_ENABLED (and AI) on, review text is read for one AI
+ *   request, and the ratings item and the AI section say so (reviewSummariesOn, ../sources/_lib/rows.ts).
+ * - What a student's plan holds is said in full: the statuses a student can set include failed, dropped and
+ *   withdrawn, and a pass/fail choice (lib/types/plan.ts). A registrar counts those as grade information, so the
+ *   page never says "no grades" without them: it says no letter grades, GPA or transcripts.
+ * - College data: Davidson's Artificial Intelligence Policy (read 2026-11-30) names four classes, Public,
+ *   Internal, Restricted and Confidential, and allows the last three only on a college-provided platform or
+ *   after review. MakeItSo is neither provided nor reviewed, so the page names all three.
  * - "Report a correction" and "report the barrier" go to the one support contact, read per request
  *   (server/support.ts): the SUPPORT_EMAIL address when one is set, else the project's public GitHub page.
  * - The accessibility statement says only what the tests check and what has not been done (./_lib/accessibility.ts,
@@ -47,6 +59,7 @@ export default async function StaffPage() {
   const alumniOn = featureEnabled(flags, "alumni");
   const eventsOn = featureEnabled(flags, "events");
   const careersOn = featureEnabled(flags, "careers");
+  const reviewSummaries = reviewSummariesOn(flags);
   const contact = loadSupportContact();
 
   return (
@@ -75,21 +88,23 @@ export default async function StaffPage() {
             <b>No Davidson passwords.</b> MakeItSo has accounts of its own and never asks for a
             Davidson password.
           </li>
-          <li>
-            <b>No letter grades and no college records.</b> It is not connected to Banner, Degree
-            Works or WebTree, and it stores no letter grades, transcripts or degree audits. A
-            student’s plan is what that student typed in.
+          <li data-testid="staff-records">
+            <b>No college records.</b> It is not connected to Banner, Degree Works or WebTree, and
+            it stores no letter grades, GPA, transcripts or degree audits. A student’s plan is what
+            that student typed in, including a status the student sets for each course (planned,
+            registered, in progress, completed, failed, dropped or withdrawn) and whether they chose
+            pass/fail.
           </li>
-          <li>
-            <b>Not the official word.</b> Its requirement tracker is not a degree audit, and says
-            “Unofficial — verify in Degree Works” wherever it appears. When MakeItSo and the
-            Registrar, Degree Works or an office’s own page differ, MakeItSo is the one that is
-            wrong.
+          <li data-testid="staff-unofficial">
+            <b>Not the official word.</b> Its requirement tracker is not a degree audit. In a
+            student’s plan and on the appointment prep sheet a student may bring to you, it says
+            that it is unofficial and to verify in Degree Works. When MakeItSo and the Registrar,
+            Degree Works or an office’s own page differ, MakeItSo is the one that is wrong.
           </li>
-          <li>
-            <b>Not approved for college data.</b> MakeItSo is not an approved Davidson tool for
-            Internal or Restricted college data, and it asks students not to paste college records
-            into it.
+          <li data-testid="staff-college-data">
+            <b>Not approved for college data.</b> MakeItSo is not a college-provided or approved
+            tool: do not put Internal, Restricted or Confidential college data in it. It asks
+            students not to paste college records into it.
           </li>
         </ul>
       </InfoSection>
@@ -105,8 +120,11 @@ export default async function StaffPage() {
               <b>Professor ratings.</b> Beside an instructor on a course page, MakeItSo shows that
               instructor’s RateMyProfessors rating: the overall score, the number of ratings,
               difficulty, the share who would take the instructor again, tag counts and a link to
-              the profile. It copies no review text, and it shows nothing when a name cannot be
-              matched with confidence.
+              the profile. It stores and shows no review text, and it shows nothing when a name
+              cannot be matched with confidence.
+              {reviewSummaries ? (
+                <span data-testid="staff-review-summaries"> {REVIEW_SUMMARIES_SENTENCE}</span>
+              ) : null}
             </li>
           ) : null}
           <li>
@@ -133,8 +151,9 @@ export default async function StaffPage() {
             </li>
           ) : careersOn ? (
             <li data-testid="staff-alumni-off">
-              <b>Alumni.</b> MakeItSo shows no alumni directory and no information about any
-              graduate. Its career pages link to Davidson’s own alumni channels instead.
+              <b>Alumni.</b> MakeItSo shows no alumni directory, no list of alumni and no alumni
+              profiles. Its career pages link to the alumni channels Davidson’s own pages point to
+              instead.
             </li>
           ) : null}
         </ul>
@@ -158,10 +177,10 @@ export default async function StaffPage() {
             student chooses.
           </li>
           <li>
-            <b>Plan:</b> the courses the student adds, each with the status the student gives it
-            (planned to completed, or dropped, withdrawn or failed) and whether they marked it
-            pass/fail, their WebTree list, the deadlines they keep from a syllabus and the summer
-            activities they enter. Never letter grades.
+            <b>Plan:</b> the courses the student adds, each with a status the student sets
+            themselves (planned, registered, in progress, completed, failed, dropped or withdrawn)
+            and whether they chose pass/fail, their WebTree list, the deadlines they keep from a
+            syllabus and the summer activities they enter. No letter grades, GPA or transcripts.
           </li>
           <li>
             <b>Syllabi:</b> the deadlines found in a syllabus the student pastes, not the pasted
@@ -178,8 +197,9 @@ export default async function StaffPage() {
             <li data-testid="staff-moodle-off">
               <b>Moodle calendar, only where a student connected it earlier:</b> the import is
               switched off, so nobody can connect a Moodle calendar and MakeItSo reads none. A
-              calendar link saved earlier is still stored, encrypted, with the due dates it brought
-              in, until the student disconnects it or deletes their account.
+              calendar link saved earlier is still stored, encrypted, until the student disconnects
+              it or deletes their account, and the due dates it brought in stay in that student’s
+              plan.
             </li>
           )}
         </ul>
@@ -223,6 +243,11 @@ export default async function StaffPage() {
                 kept.
               </li>
             </ul>
+            {reviewSummaries ? (
+              <p data-testid="staff-ai-review-summaries">
+                One thing is sent that no student asks for. {REVIEW_SUMMARIES_SENTENCE}
+              </p>
+            ) : null}
             <p>
               It <b>never sends a student’s name, email address, account id or any grades</b>.
               Everything AI writes is marked “AI · verify with your advisor”. The details are in the{" "}

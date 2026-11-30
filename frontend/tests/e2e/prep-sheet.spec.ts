@@ -170,7 +170,7 @@ test("a new account: from My plan to a sheet that reads well, in both versions",
   const scope = article.getByTestId("prep-scope");
   await expect(scope).toContainText("Unofficial. The student typed everything on this sheet");
   await expect(scope).toContainText("general graduation requirements only");
-  await expect(scope).toContainText("Degree Works is the official audit.");
+  await expect(scope).toContainText("Degree Works is the college’s degree audit.");
   expect(
     await scope.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
   ).toBeGreaterThanOrEqual(15);
@@ -197,7 +197,7 @@ test("a new account: from My plan to a sheet that reads well, in both versions",
   const dates = article.getByTestId("prep-dates");
   await expect(dates.getByRole("listitem")).toHaveCount(4);
   await expect(article.getByTestId("prep-requirements")).toContainText(
-    "Unofficial. Not checked: major, minor, GPA, waivers, substitutions.",
+    "Unofficial. Verify in Degree Works. Not checked: major, minor, GPA, waivers, substitutions.",
   );
   await expect(dates).toContainText("From the Registrar’s academic calendar");
   await expect(dates).toContainText("checked by MakeItSo on Sep 30, 2026");
@@ -223,7 +223,16 @@ test("a new account: from My plan to a sheet that reads well, in both versions",
     "https://davidson.joinhandshake.com/appointments",
   );
   await expect(appointment).toContainText("davidson.joinhandshake.com/appointments");
-  await expect(appointment).toContainText("The Matthews Center publishes this link");
+  // The page that publishes the link today, by its own name, and the day it was read there.
+  await expect(appointment).toContainText(
+    "The Matthews Center publishes this link on its Student Career Advising page (opens in a new tab); MakeItSo checked it on Nov 30, 2026.",
+  );
+  await expect(
+    appointment.getByRole("link", { name: /its Student Career Advising page/ }),
+  ).toHaveAttribute(
+    "href",
+    "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
+  );
   const careerReport = await checkPage(page, "new account, Matthews Center");
   expect(careerReport.NOTE).toBeGreaterThanOrEqual(1);
   await attachScreenshot(page, testInfo, "new-account-career");
@@ -333,6 +342,225 @@ test("a student with a plan: both versions, light and dark, and one Letter page 
     expect(facts, `${audience}: PDF`).toEqual({ pages: 1, mediaBoxes: ["0 0 612 792"] });
   }
   expect(errors).toEqual([]);
+});
+
+/** This term's and next term's courses of a student with nothing completed: [term, course, status, CRN]. */
+const FIRST_YEAR_PLAN = PLAN.filter(([term]) => term === "202601" || term === "202602");
+
+async function addCourses(page: Page, plan: readonly (typeof PLAN)[number][]): Promise<void> {
+  for (const [termCode, courseCode, status, crn] of plan) {
+    const res = await page.request.post("/api/plan/items", {
+      data: { termCode, courseCode, status, ...(crn ? { crn } : {}) },
+      headers: SAME_ORIGIN,
+    });
+    expect(res.status(), `${termCode} ${courseCode}: ${await res.text()}`).toBe(201);
+  }
+}
+
+async function addSummers(page: Page): Promise<void> {
+  for (const summer of [
+    {
+      termCode: "202603",
+      title: "Software engineering internship",
+      kind: "internship",
+      organization: "A regional bank in Charlotte",
+    },
+    { termCode: "202703", title: "Summer research with the CS department", kind: "research" },
+  ]) {
+    const res = await page.request.post("/api/plan/summer", { data: summer, headers: SAME_ORIGIN });
+    expect(res.status(), await res.text()).toBe(201);
+  }
+}
+
+/**
+ * The students the typical junior above does not stand for. Her seven completed courses shorten the list of open
+ * requirements; a first-year has none, so every requirement is listed, and a double major with two minors, five
+ * paths and every goal fills the lines above it. Both versions of both sheets must still be one Letter page.
+ */
+const ONE_PAGE_STUDENTS = [
+  {
+    key: "first-year",
+    name: "Fern Firstyear",
+    profile: {
+      majors: ["Computer Science"],
+      graduationYear: 2030,
+      interests: ["software-engineering", "data-science", "management-consulting"],
+      goals: ["internship", "research", "build-network"],
+    },
+    plan: FIRST_YEAR_PLAN,
+  },
+  {
+    key: "double-major",
+    name: "Devon Doublemajor",
+    profile: {
+      majors: ["Computer Science", "Mathematics"],
+      minors: ["Economics", "Interdisciplinary Minor in Data Science"],
+      graduationYear: 2028,
+      interests: [
+        "software-engineering",
+        "data-science",
+        "management-consulting",
+        "investment-banking",
+        "law",
+      ],
+      goals: ["internship", "research", "build-network"],
+    },
+    plan: PLAN,
+  },
+] as const;
+
+for (const student of ONE_PAGE_STUDENTS) {
+  test(`one Letter page each, both versions: ${student.key}`, async ({
+    page,
+    request,
+  }, testInfo) => {
+    test.skip(isMobile(page), "paper is the same from any window: printed once, from the desktop");
+    test.setTimeout(120_000);
+    await newSignedInAccount(page, request, `e2e-prep-${student.key}`, {
+      name: student.name,
+      password: PASSWORD,
+    });
+    const profile = await page.request.patch("/api/profile", {
+      data: student.profile,
+      headers: SAME_ORIGIN,
+    });
+    expect(profile.status(), await profile.text()).toBe(200);
+    await addCourses(page, student.plan);
+    await addSummers(page);
+
+    for (const [audience, path] of [
+      ["adviser", "/plan/prep"],
+      ["career", "/plan/prep?for=career"],
+    ] as const) {
+      await page.goto(path);
+      const article = sheet(page);
+      await expect(article.getByTestId("prep-student")).toContainText(student.name);
+      if (student.key === "first-year") {
+        // Nothing completed: all twelve requirements are listed, none only counted.
+        const requirements = article.getByTestId("prep-requirements");
+        await expect(requirements).toContainText("Unofficial count: 0 of 32 credits done");
+        await expect(requirements).not.toContainText("that a course typed as completed is tagged");
+        expect(await requirements.locator("dd li").count()).toBe(12);
+      } else {
+        await expect(article.getByTestId("prep-student")).toContainText("Mathematics");
+        await expect(article.getByTestId("prep-careers").getByRole("listitem")).toHaveCount(5);
+      }
+      if (audience === "career") await expect(article.getByTestId("prep-summer")).toHaveCount(2);
+      const facts = await printToPdf(
+        page,
+        testInfo,
+        `prep-sheet-${student.key}-${audience}-${testInfo.project.name}`,
+      );
+      expect(facts, `${student.key}, ${audience}: PDF`).toEqual({
+        pages: 1,
+        mediaBoxes: ["0 0 612 792"],
+      });
+      // On paper the type is one size down (a 14px root for the screen's 16px); the ruled lines keep their
+      // quarter inch.
+      const sizes = () =>
+        article.evaluate((el) => ({
+          root: parseFloat(getComputedStyle(document.documentElement).fontSize),
+          scope: parseFloat(
+            getComputedStyle(el.querySelector('[data-testid="prep-scope"]')!).fontSize,
+          ),
+          row: parseFloat(getComputedStyle(el.querySelector("h3")!).fontSize),
+          line: el.querySelector("[data-prep-lines] > div")!.getBoundingClientRect().height,
+        }));
+      const screen = await sizes();
+      await page.emulateMedia({ media: "print" });
+      const paper = await sizes();
+      expect(screen.root).toBe(16);
+      expect(paper.root).toBe(14);
+      expect(paper.scope).toBeCloseTo((screen.scope * 14) / 16, 1);
+      expect(paper.row).toBeCloseTo((screen.row * 14) / 16, 1);
+      // The scope line stays the larger type, and the section rows stay at 9pt (12px) or more.
+      expect(paper.scope).toBeGreaterThan(paper.row);
+      expect(paper.row).toBeGreaterThanOrEqual(12);
+      expect(paper.line).toBeCloseTo(24, 0);
+      await page.emulateMedia({ media: "screen" });
+    }
+  });
+}
+
+test("text a student typed with no place to break never widens the sheet or the page", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(120_000);
+  await newSignedInAccount(page, request, "e2e-prep-unbroken", {
+    // A name with one very long unbroken part.
+    name: `Maximilian ${"Wolfeschlegelstein".repeat(3)}`,
+    password: PASSWORD,
+  });
+  // A manual course whose title is a pasted link: 60 characters with nowhere to break.
+  const unbroken = "Independent-study/https://www.example.org/course/view.php?id=12345";
+  const manual = await page.request.post("/api/plan/items", {
+    data: {
+      termCode: "202601",
+      courseCode: "IND 399",
+      source: "manual",
+      manualTitle: unbroken,
+      manualCredits: 1,
+      status: "in-progress",
+    },
+    headers: SAME_ORIGIN,
+  });
+  expect(manual.status(), await manual.text()).toBe(201);
+  const summer = await page.request.post("/api/plan/summer", {
+    data: {
+      termCode: "202603",
+      title: `Internship-${"with-a-very-long-unbroken-title-".repeat(3)}end`,
+      kind: "internship",
+      organization: "Organization".repeat(8),
+    },
+    headers: SAME_ORIGIN,
+  });
+  expect(summer.status(), await summer.text()).toBe(201);
+
+  for (const path of ["/plan/prep", "/plan/prep?for=career"]) {
+    await page.goto(path);
+    const article = sheet(page);
+    await expect(article.getByTestId("prep-this-term")).toContainText(unbroken);
+    expect(await horizontalOverflow(page), `${path}: horizontal overflow`).toBeLessThanOrEqual(0);
+    // The title wraps inside its row: it never runs under the status beside it or out of the sheet.
+    const boxes = await article.evaluate((el) => {
+      const row = [...el.querySelectorAll('[data-testid="prep-this-term"] li')].find((li) =>
+        (li.textContent ?? "").includes("IND 399"),
+      )!;
+      const [code, title, status] = [...row.children].map((child) => child.getBoundingClientRect());
+      const sheetBox = el.getBoundingClientRect();
+      return {
+        titleRight: title!.right,
+        statusLeft: status!.left,
+        codeRight: code!.right,
+        titleLeft: title!.left,
+        widest: Math.max(
+          ...[...el.querySelectorAll("*")].map((n) => n.getBoundingClientRect().right),
+        ),
+        sheetRight: sheetBox.right,
+      };
+    });
+    expect(boxes.titleRight, `${path}: title under the status`).toBeLessThanOrEqual(
+      boxes.statusLeft + 0.5,
+    );
+    expect(boxes.titleLeft, `${path}: title over the code`).toBeGreaterThanOrEqual(
+      boxes.codeRight - 0.5,
+    );
+    expect(boxes.widest, `${path}: something wider than the sheet`).toBeLessThanOrEqual(
+      boxes.sheetRight + 0.5,
+    );
+  }
+
+  // The narrowest width a page must reflow at (320px): the printed appointment address has to break too.
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const path of ["/plan/prep", "/plan/prep?for=career"]) {
+    await page.goto(path);
+    await expect(sheet(page)).toBeVisible();
+    expect(await horizontalOverflow(page), `${path} at 320px`).toBeLessThanOrEqual(0);
+  }
+  await expect(sheet(page).getByTestId("prep-appointment")).toContainText(
+    "davidson.joinhandshake.com/appointments",
+  );
 });
 
 test("paper is black on white for a student who uses the dark theme", async ({

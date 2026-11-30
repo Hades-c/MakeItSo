@@ -224,7 +224,7 @@ describe("Next semester tab", () => {
     expect(screen.getByText(/YOUR PLAN/)).toBeInTheDocument();
     // On paper too: the sheet is not a degree audit, and says what MakeItSo does and does not check.
     expect(screen.getByTestId("print-scope")).toHaveTextContent(
-      "Not a degree audit. MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the official audit.",
+      "Not a degree audit. MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the college’s degree audit.",
     );
     expect(screen.getByTestId("print-scope").closest("[data-print-hide]")).toBeNull();
     expect(

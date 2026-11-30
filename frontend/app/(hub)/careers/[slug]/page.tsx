@@ -42,7 +42,7 @@ type Params = Promise<{ slug: string }>;
  *   resources and office programs (amounts and deadlines as published, tagged) · Handshake (base URL + search words)
  *   · summers (office programs by slug, outside programs) and student organizations on campus (WildcatSync), each
  *   card left out when the path has none · the AI summer picks (signed-in students, AI on) · verified alumni
- *   (verified @davidson.edu + FEATURE_ALUMNI only) · the Davidson Connect preview link (sample profiles,
+ *   (verified @davidson.edu + FEATURE_ALUMNI only) · the alumni directory concept link (sample profiles,
  *   FEATURE_ALUMNI_PREVIEW) · outside resources. The header links the appointment prep sheet for the Matthews
  *   Center ("Prepare for an appointment", /plan/prep?for=career).
  *
@@ -165,7 +165,7 @@ export default async function CareerPage({ params }: { params: Params }) {
         <Suspense fallback={<CardSkeleton className="h-48" />}>
           <CareerAlumni career={career} />
         </Suspense>
-        {/* The Davidson Connect preview (fictional sample profiles), apart from the verified alumni above. */}
+        {/* The alumni directory concept (fictional sample profiles), apart from the verified alumni above. */}
         <CareerAlumniPreview career={career} />
 
         {/* AI career plan + cold e-mail (W9a-ai): signed-in students only, gated per AI_ENABLED and the account. */}

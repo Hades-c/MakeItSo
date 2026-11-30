@@ -19,10 +19,11 @@ import { defineContent, defineContentObject, latestVerifiedAt } from "@/server/c
  *   articles describe search through the in-app search bar only, and /job-search sits behind a Cloudflare
  *   challenge), so `HANDSHAKE.jobSearchUrlTemplate` is null and handshakeUrl() returns the base URL. The one
  *   other Handshake URL, /appointments (career advising), is the deep link the Matthews Center publishes on its
- *   "Student Career Advising" page (student-career-advising; until the College renamed it in fall 2026,
- *   student-career-planning-roadmap, which redirects there), not a constructed one (HANDSHAKE_DOCUMENTED_PATHS;
- *   orchestrator to confirm, see the W4b report). The "Davidson Student Login" SAML path is not linked: it embeds an id Davidson
- *   has not published as a link.
+ *   "Student Career Advising" page, not a constructed one (HANDSHAKE_DOCUMENTED_PATHS). That page was read again
+ *   on 2026-11-30: the address it had on 2026-09-30, .../student-career-planning-roadmap, now answers 301 to
+ *   .../student-career-advising, which still says "Students can request an advising appointment with a Matthews
+ *   Center adviser through Handshake (login required)" and links /appointments. The "Davidson Student Login" SAML
+ *   path is not linked: it embeds an id Davidson has not published as a link.
  * - Banner Self-Service and WebTree were verified to their redirects (their :8443 hosts are campus-only);
  *   Degree Works has no URL of its own, so it links Banner.
  * - No Moodle URLs: Moodle is out of scope until T&I approves (PLAN §1, §8). Texts may name Moodle (Davidson One
@@ -111,15 +112,20 @@ const LINK_RECORDS = [
     slug: "handshake-appointments",
     name: "Career Advising Appointments (Handshake)",
     url: "https://davidson.joinhandshake.com/appointments",
+    // The Matthews Center's "Student Career Advising" page, read 2026-11-30: "sessions with our career advisers,
+    // available from 8:30 a.m. to 5 p.m., Monday-Friday. Drop-ins are held at the Matthews Center."; "we offer
+    // resources and advising for students interested in pursuing law school or medical school after Davidson.
+    // Students can request an advising appointment with a Matthews Center adviser through Handshake (login
+    // required)."
     description:
-      "Book a one-on-one appointment with a Matthews Center career adviser, including prelaw and premed advising, through Handshake. Appointments run 8:30 a.m. to 5 p.m., Monday to Friday. Drop-in advising is held in the Matthews Center lobby when classes are in session. Redirects to the Handshake login when you're signed out.",
+      "Request a one-on-one advising appointment with a Matthews Center adviser through Handshake; the center also advises students interested in law school or medical school. Career advisers are available 8:30 a.m. to 5 p.m., Monday to Friday, and drop-ins are held at the Matthews Center. Redirects to the Handshake login when you're signed out.",
     requiresLogin: true,
     category: "career",
     source: "handshake",
     sources: [
       "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
     ],
-    verifiedAt: "2026-09-30",
+    verifiedAt: "2026-11-30",
   },
   {
     slug: "matthews-center",

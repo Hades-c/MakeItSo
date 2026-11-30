@@ -17,7 +17,9 @@ import "./print-light.css";
  * - `InfoSection`: one titled part, with the same text styles as the notice's own sections (`b` is the emphasis,
  *   `ul` a bulleted list unless `plainLists`). The privacy notice uses it too.
  *
- * The footer says what every public page says: an independent student project, not a Davidson College service.
+ * The footer says what every public page says, in the same words as the pages' own text: an independent student
+ * project, not a Davidson College service. Never "not an official Davidson College service", which can be read
+ * as an unofficial one.
  */
 export function InfoPage({
   eyebrow,

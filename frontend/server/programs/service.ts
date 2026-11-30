@@ -119,6 +119,8 @@ export const catalogRowsForRequest = cache(() => catalogRows());
 /** Every program of the catalog, sorted by name (see the module comment for where each part comes from). */
 export async function catalogRows(): Promise<CatalogRow[]> {
   await getDb();
+  // ROW_PROJECTION leaves the long text fields out; from mongoose 9.11 the query's type says so, and the rows
+  // are still handled as ProgramLean (nothing here reads the fields that were left out).
   const docs = (await Program.find(
     { catalogId: ACALOG_CATALOG.id },
     ROW_PROJECTION,

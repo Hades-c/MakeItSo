@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { StudentDeadline } from "@/lib/types/plan";
 import {
   buildCalendarFile,
+  calendarFileEvents,
   CALENDAR_FILE_DAYS,
   CALENDAR_FILE_NAME,
   calendarFileRange,
@@ -11,7 +12,11 @@ import {
   studentDeadlineEvents,
 } from "@/server/calendar-file";
 import type { IcsEvent } from "@/server/calendar-file/ics";
-import { ACADEMIC_CALENDAR, getCalendarEvent } from "@/server/content/academic-calendar";
+import {
+  ACADEMIC_CALENDAR,
+  eventEndDay,
+  getCalendarEvent,
+} from "@/server/content/academic-calendar";
 import { parseIcs } from "@/server/feeds/ics";
 
 /**
@@ -189,8 +194,15 @@ describe("registrarEvents", () => {
   });
 });
 
+/** The file for a window that holds something (the helper fails the test when there is none). */
+function built(input: Parameters<typeof buildCalendarFile>[0]) {
+  const file = buildCalendarFile(input);
+  if (!file) throw new Error("expected a calendar file, got none");
+  return file;
+}
+
 describe("buildCalendarFile", () => {
-  const file = buildCalendarFile({ now: NOW, studentDeadlines: DEADLINES });
+  const file = built({ now: NOW, studentDeadlines: DEADLINES });
 
   it("names the file after the day and the calendar after what it is", () => {
     expect(file.filename).toBe("makeitso-deadlines-2026-11-30.ics");
@@ -220,7 +232,7 @@ describe("buildCalendarFile", () => {
   });
 
   it("keeps UIDs stable from one download to the next (only DTSTAMP moves)", () => {
-    const later = buildCalendarFile({
+    const later = built({
       now: new Date("2026-12-01T09:00:00-05:00"),
       studentDeadlines: DEADLINES,
     });
@@ -241,10 +253,34 @@ describe("buildCalendarFile", () => {
     expect(file.text).not.toMatch(/UID:[^\r]*davidson\.edu/i);
   });
 
-  it("with no deadlines and no rows it is an empty, valid calendar", () => {
-    const empty = buildCalendarFile({ now: NOW, studentDeadlines: [], calendar: [] });
-    expect(empty.events).toEqual([]);
-    expect(new ICAL.Component(ICAL.parse(empty.text)).getAllSubcomponents("vevent")).toEqual([]);
+  it("with no deadlines and no rows there is no file: a calendar with no event is not valid iCalendar", () => {
+    // RFC 5545 section 3.6: "at least one calendar component".
+    expect(calendarFileEvents({ now: NOW, studentDeadlines: [], calendar: [] })).toEqual([]);
+    expect(buildCalendarFile({ now: NOW, studentDeadlines: [], calendar: [] })).toBeNull();
+  });
+
+  it("the day after the curated calendar's last row, a student with no deadlines gets no file", () => {
+    const lastDay = ACADEMIC_CALENDAR.filter((event) => event.source === "registrar")
+      .map((event) => eventEndDay(event))
+      .sort()
+      .at(-1);
+    expect(lastDay).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const dayAfter = new Date(Date.parse(`${lastDay}T12:00:00-04:00`) + 2 * 86_400_000);
+    expect(buildCalendarFile({ now: dayAfter, studentDeadlines: [] })).toBeNull();
+    // One deadline of the student's own in the window is enough for a valid file.
+    const withOne = built({
+      now: dayAfter,
+      studentDeadlines: [
+        deadline("b1", {
+          title: "Summer reading",
+          dueAt: new Date(dayAfter.getTime() + 3 * 86_400_000).toISOString(),
+        }),
+      ],
+    });
+    expect(withOne.events.map((event) => event.summary)).toEqual(["Summer reading"]);
+    expect(new ICAL.Component(ICAL.parse(withOne.text)).getAllSubcomponents("vevent")).toHaveLength(
+      1,
+    );
   });
 
   it("round-trips through the feed parser: same titles, instants, all-day days and ids", () => {
@@ -304,13 +340,14 @@ describe("buildCalendarFile", () => {
 
   it("covers every calendar row the same way on any day of the year (no row breaks the writer)", () => {
     for (const start of ["2026-08-15", "2026-10-15", "2026-12-15", "2027-02-15", "2027-04-15"]) {
-      const built = buildCalendarFile({
+      const made = built({
         now: new Date(`${start}T12:00:00Z`),
         studentDeadlines: [],
         calendar: ACADEMIC_CALENDAR,
       });
-      const root = new ICAL.Component(ICAL.parse(built.text));
-      expect(root.getAllSubcomponents("vevent")).toHaveLength(built.events.length);
+      const root = new ICAL.Component(ICAL.parse(made.text));
+      expect(made.events.length).toBeGreaterThan(0);
+      expect(root.getAllSubcomponents("vevent")).toHaveLength(made.events.length);
     }
   });
 });

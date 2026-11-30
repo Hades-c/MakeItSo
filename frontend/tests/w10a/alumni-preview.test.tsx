@@ -10,7 +10,7 @@ import { SAMPLE_ALUMNI, sampleAlumniCountForCareer } from "@/server/content/alum
 import { getCareer } from "@/server/content/careers";
 
 /**
- * The Davidson Connect preview (/alumni/preview) and its ways in: the page's non-dismissable notice, a "Sample"
+ * The alumni directory concept (/alumni/preview) and its ways in: the page's non-dismissable notice, a "Sample"
  * badge and disabled Connect/Message on every card, URL filters, the Careers header link and the career page's
  * preview card, each only while FEATURE_ALUMNI_PREVIEW is on. No verified alumnus appears anywhere in it.
  */
@@ -53,7 +53,7 @@ describe("/alumni/preview", () => {
   it("opens with the notice, then every sample profile, each badged Sample", async () => {
     render(await previewPage.default(search({})));
     expect(
-      screen.getByRole("heading", { level: 1, name: "Davidson Connect preview" }),
+      screen.getByRole("heading", { level: 1, name: "Alumni directory concept" }),
     ).toBeVisible();
     const notice = screen.getByRole("note", { name: PREVIEW_NOTICE_TITLE });
     expect(notice).toHaveTextContent(SAMPLE_PROFILES_SENTENCE);
@@ -178,7 +178,7 @@ describe("/alumni/preview", () => {
     "answers 404 (page and title) while %s is off",
     async (flag) => {
       await expect(previewPage.generateMetadata()).resolves.toEqual({
-        title: "Davidson Connect preview · sample data",
+        title: "Alumni directory concept · sample data",
       });
       vi.stubEnv(flag, "false");
       await expect(previewPage.default(search({}))).rejects.toMatchObject(NOT_FOUND);
@@ -215,7 +215,7 @@ describe("CareerAlumniPreview (career pages)", () => {
 
   it("is a separate, labelled card that links to this path's sample profiles", () => {
     render(<CareerAlumniPreview career={law} />);
-    const region = screen.getByRole("region", { name: /Davidson Connect preview\s*Sample data/ });
+    const region = screen.getByRole("region", { name: /Alumni directory concept\s*Sample data/ });
     expect(region).toHaveTextContent(SAMPLE_PROFILES_SENTENCE);
     const count = sampleAlumniCountForCareer("law");
     expect(within(region).getByRole("link")).toHaveAttribute("href", "/alumni/preview?career=law");

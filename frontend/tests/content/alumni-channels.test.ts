@@ -47,7 +47,7 @@ describe("alumni channels", () => {
       expectCheckedDay(record.verifiedAt, record.slug);
     }
     expectCheckedDay(ALUMNI_CHANNELS_CHECKED_AT, "ALUMNI_CHANNELS_CHECKED_AT");
-    // The same page the Davidson Connect preview already cites for what Davidson Connect is.
+    // The same page the alumni directory concept already cites for what Davidson Connect is.
     expect(channel("davidson-connect").sources).toContain(
       "https://www.davidson.edu/alumni-and-families/alumni-careers-networking",
     );

@@ -15,7 +15,7 @@ import {
 import { foldText } from "@/server/content/define";
 
 /**
- * The Davidson Connect preview's filters, like the verified directory's (app/(hub)/alumni/_lib/directory.ts):
+ * The alumni directory concept's filters, like the verified directory's (app/(hub)/alumni/_lib/directory.ts):
  * `?career=<slug>&year=<class year>&industry=<industry slug>&q=<text>` in the URL (PLAN §7 "State"); unknown values
  * are ignored. "Industry" here is the sample card's own industry field (Davidson Connect profiles carry one); the
  * verified directory derives it from career clusters because its records store none.

@@ -11,7 +11,7 @@ import {
 } from "./helpers";
 
 /**
- * The Davidson Connect preview (/alumni/preview): fictional sample profiles for pitching, reached from the Careers
+ * The alumni directory concept (/alumni/preview): fictional sample profiles for pitching, reached from the Careers
  * header and from each career page. Any signed-in student (here an unverified one: the preview holds no personal
  * data). Checks the notice, the Sample badge and disabled actions on every card, the URL filters, axe in light and
  * dark, and no sideways scroll at 390px. Runs at desktop 1440 and phone 390.
@@ -19,7 +19,7 @@ import {
  * Screenshots (1440/390 light, 1440 dark) when ALUMNI_SHOTS_DIR is set.
  */
 
-const NOTICE = "Davidson Connect preview · sample data";
+const NOTICE = "Alumni directory concept · sample data";
 
 async function shot(page: Page, name: string): Promise<void> {
   const dir = process.env.ALUMNI_SHOTS_DIR;
@@ -60,10 +60,10 @@ test("Careers opens the preview: notice first, Sample on every card, nothing sen
     "href",
     "/alumni",
   );
-  await tap(page, header.getByRole("link", { name: "Davidson Connect preview · sample data" }));
+  await tap(page, header.getByRole("link", { name: "Alumni directory concept · sample data" }));
   await expect(page).toHaveURL(/\/alumni\/preview$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Davidson Connect preview" }),
+    page.getByRole("heading", { level: 1, name: "Alumni directory concept" }),
   ).toBeVisible();
 
   // Careers is the current section (sidebar or tab bar), never the verified Alumni directory.
@@ -140,7 +140,7 @@ test("a career page opens its path's sample profiles, apart from the verified al
   await newSignedInAccount(page, request, "e2e-alumni-preview-career");
 
   await page.goto("/careers/law");
-  const card = page.getByRole("region", { name: /Davidson Connect preview/ });
+  const card = page.getByRole("region", { name: /Alumni directory concept/ });
   await expect(card).toContainText("Sample data");
   await expect(card).toContainText("They are not real alumni.");
   // The preview card shows no profile itself.

@@ -8,17 +8,18 @@ import { readEnv } from "@/server/env";
  * Every R2 surface is built behind these so either release can ship without rework (PLAN §0). A flag only switches
  * a surface off: AI additionally needs configuration + consent + a verified @davidson.edu account at request time
  * (server/ai/access.ts; the temporary AI_ALLOW_UNVERIFIED switch, read there and not a flag here, relaxes the last
- * for everything but cold e-mail), and alumni need a verified account. The Davidson Connect preview (/alumni/preview,
- * fictional sample profiles, server/content/alumni-sample.ts) needs only a signed-in student and Careers. "With
- * Davidson's support" (/proposed, server/content/roadmap.ts) needs only a signed-in student.
+ * for everything but cold e-mail), and alumni need a verified account. The alumni directory concept
+ * (/alumni/preview, fictional sample profiles, server/content/alumni-sample.ts) needs only a signed-in student
+ * and Careers. "What Davidson's support would add" (/proposed, server/content/roadmap.ts) needs only a signed-in
+ * student.
  *
  *   careers       FEATURE_CAREERS        default on
  *   events        FEATURE_EVENTS         default on
  *   alumni        FEATURE_ALUMNI         default on
- *   alumniPreview FEATURE_ALUMNI_PREVIEW default on  (the Davidson Connect preview with sample data; off if a
+ *   alumniPreview FEATURE_ALUMNI_PREVIEW default on  (the alumni directory concept with sample data; off if a
  *                                                     real integration ever lands)
- *   roadmap       FEATURE_ROADMAP        default off ("With Davidson's support": what is live beside what is
- *                                                     proposed; words only, nothing on it is built or agreed)
+ *   roadmap       FEATURE_ROADMAP        default off ("What Davidson's support would add": what is live beside
+ *                                                     what is proposed; words only, nothing on it is agreed)
  *   ai            AI_ENABLED             default on
  *   moodle        MOODLE_IMPORT_ENABLED  default on  (Moodle calendar import on /syllabi; turning it off stops
  *                                                     syncing, already imported deadlines stay in the plan)

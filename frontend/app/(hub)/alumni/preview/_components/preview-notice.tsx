@@ -4,15 +4,22 @@ import { formatContentDate } from "@/app/(hub)/careers/_lib/format";
 import { cn } from "@/lib/utils";
 import { DAVIDSON_CONNECT } from "@/server/content/alumni-sample";
 
-/** The notice's first words: what the page is, said before anything else on it. */
-export const PREVIEW_NOTICE_TITLE = "Davidson Connect preview · sample data";
+/**
+ * The page's name: its h1 and the career pages' card. It does not carry Davidson Connect's name: a page of
+ * fictional people titled after the college's alumni platform reads as that platform's own preview, and MakeItSo
+ * has no connection to it. (Until 2026-11-30 it was "Davidson Connect preview".)
+ */
+export const PREVIEW_NAME = "Alumni directory concept";
+
+/** The notice's first words, the tab's title and the Careers header's link: the name, and that it is sample data. */
+export const PREVIEW_NOTICE_TITLE = `${PREVIEW_NAME} · sample data`;
 
 /** What every sample profile is, in words (the notice, the career pages' link, the cards' screen-reader label). */
 export const SAMPLE_PROFILES_SENTENCE =
-  "These are fictional profiles that show how the Davidson Connect directory could look here if it were connected. They are not real alumni.";
+  "These are fictional profiles that show how an alumni directory could look here. They are not real alumni.";
 
 /**
- * The Davidson Connect preview's notice (owner's request: sample data for pitching). Always shown, at the top of the
+ * The alumni directory concept's notice (owner's request: sample data for pitching). Always shown, at the top of the
  * page, above the filters and every card; it has no close button and no state, so it cannot be dismissed. It is the
  * page's provenance line too: the sample profiles come from nowhere (server/content/alumni-sample.ts), and the one
  * real fact on the page, what Davidson Connect is, names its source and when it was checked.

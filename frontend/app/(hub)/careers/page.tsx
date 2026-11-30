@@ -33,7 +33,7 @@ import { loadYourPaths } from "./_lib/your-paths";
  * Behind FEATURE_CAREERS (404 while it is off; the shell hides Careers then): featureMetadata() is the
  * generateMetadata and requireFeature() the page's first line. Alumni is nested under Careers in the sidebar, which
  * the 720-1179px rail has no room to show, so the header links to it (while the Alumni section is on). The header
- * also opens the Davidson Connect preview (fictional sample profiles, /alumni/preview) while FEATURE_ALUMNI_PREVIEW
+ * also opens the alumni directory concept (fictional sample profiles, /alumni/preview) while FEATURE_ALUMNI_PREVIEW
  * is on, named and marked as such, so the sample data is never taken for the verified directory.
  *
  * "Your paths": when the student chose career interests (onboarding's last step, or Profile > Interests), those
@@ -170,7 +170,7 @@ export default async function CareersPage({
 
 /**
  * The header's links into the alumni views, each while it is on: the verified directory ("Alumni", its one label
- * everywhere, like the sidebar's) and the Davidson Connect preview, named and marked as the sample-data preview so
+ * everywhere, like the sidebar's) and the alumni directory concept, named and marked as the sample-data preview so
  * the two never read as one.
  */
 function HeaderLinks({ alumni, preview }: { alumni: boolean; preview: boolean }) {
