@@ -135,6 +135,11 @@ describe("listEvents / listNews over the synced fixtures", () => {
     expect(bySummary.map((i) => i.title)).toEqual(["Fall 2026 Neuro Night"]);
     expect(await listEvents({ q: "(.*" })).toEqual([]);
     expect(await listEvents({ q: "voter nomatchword" })).toEqual([]);
+    // A NUL (a crafted ?q=%00) is read as a space: MongoDB rejects a regular expression that contains one.
+    expect((await listEvents({ q: "voter\u0000registration" })).map((i) => i.title)).toEqual(
+      voter.map((i) => i.title),
+    );
+    expect(await listEvents({ q: "\u0000" })).toEqual(await listEvents({}));
   });
 
   it("rejects invalid input with 400 validation_failed", async () => {
