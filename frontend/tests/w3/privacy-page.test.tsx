@@ -63,6 +63,16 @@ describe("/privacy", () => {
     expect(ai).toMatch(
       /for career plans, summer picks and cold-email drafts, the goals at Davidson/,
     );
+    // The notice points to the page that lists every source, and its footer to both information pages.
+    expect(
+      within(document.getElementById("what-we-store")!.closest("section")!).getByRole("link", {
+        name: "Where MakeItSo’s information comes from",
+      }),
+    ).toHaveAttribute("href", "/sources");
+    const about = screen.getByRole("navigation", { name: "About MakeItSo" });
+    expect(
+      within(about).getByRole("link", { name: "For Davidson faculty and staff" }),
+    ).toHaveAttribute("href", "/staff");
     // No SUPPORT_EMAIL (the default): the only published contact is the project's GitHub page, with the warning.
     const contact = screen.getByRole("link", { name: /MakeItSo project on GitHub/ });
     expect(contact).toHaveAttribute("rel", "noopener noreferrer");
@@ -274,9 +284,10 @@ describe("/privacy", () => {
         sha256: "031d08341d3bcf15279a0d26b22c9ba0baef5d282e38e97e179ca8948a425ff5",
       },
       {
-        // Every sentence that names a feature or source follows its switch; the four states above.
+        // Every sentence that names a feature or source follows its switch; the four states above. The link
+        // to /sources in "What we store", and the footer's links to /sources and /staff.
         date: "November 30, 2026",
-        sha256: "596e8bb31b9e49e650175d85b48d7787f94d62dfd9d39680fb923368a4ab3ac2",
+        sha256: "46e5ec8cb82b322f1bba6c3a5341952b0059b521aa140cfc24314973c6a37245",
       },
     ];
     expect(new Set(WORDINGS.map((w) => w.date)).size).toBe(WORDINGS.length);

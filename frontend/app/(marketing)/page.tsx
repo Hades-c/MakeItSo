@@ -8,6 +8,7 @@ import {
   Map as MapIcon,
   type LucideIcon,
 } from "lucide-react";
+import { FooterLinks } from "@/app/(marketing)/_components/footer-links";
 import { Wordmark } from "@/components/app/wordmark";
 import { AiChip } from "@/components/ui/ai-chip";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,8 @@ import { joinWords, loadLandingClaims, type LandingClaims } from "./_lib/claims"
 // computed per request and left out when they cannot be computed. Sections behind a feature flag (careers, alumni,
 // events, AI, ratings) are described only while a visitor could use them (./_lib/claims.ts). Signed-out visitors
 // see the page below; signed-in students get "Go to Today" in place of the sign-in and sign-up buttons, streamed
-// in without holding the page up (./_components/account-actions.tsx).
+// in without holding the page up (./_components/account-actions.tsx). The footer links the privacy notice and the
+// information pages (./_components/footer-links.tsx).
 
 interface Feature {
   icon: LucideIcon;
@@ -196,6 +198,7 @@ export default async function HomePage() {
           </span>
           <span>Always confirm requirements with your advisor and in Degree Works.</span>
         </div>
+        <FooterLinks className="mx-auto max-w-6xl px-4 pb-6 text-xs text-fg-3 md:px-6" />
       </footer>
     </div>
   );

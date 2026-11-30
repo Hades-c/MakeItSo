@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import type * as React from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { SupportLink } from "@/app/(auth)/_components/support-link";
+import { FooterLinks } from "@/app/(marketing)/_components/footer-links";
+import { InfoSection as Section } from "@/app/(marketing)/_components/info-page";
 import { joinWords } from "@/app/(marketing)/_lib/claims";
+import { publicPages } from "@/app/(marketing)/_lib/pages";
 import { Wordmark } from "@/components/app/wordmark";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
@@ -54,28 +56,10 @@ const LAST_UPDATED = "November 30, 2026";
  *   - SUPPORT_EMAIL: the Contact section prints the address as a mailto link; without it, the project's public
  *     GitHub page with the warning not to post private details there.
  * tests/w3/privacy-page.test.tsx pins the text of every state.
+ *
+ * The sections are InfoSection (../_components/info-page.tsx), shared with the information pages the notice and
+ * its footer link: /sources (every source, and each office's listing) and /staff (for Davidson faculty and staff).
  */
-
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="border-t border-line pt-6">
-      <h2 id={id} className="font-display text-lg font-strong tracking-title text-fg md:text-xl">
-        {title}
-      </h2>
-      <div className="mt-3 flex flex-col gap-3 text-base text-fg-2 [&_b]:font-semibold [&_b]:text-fg [&_li]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-5">
-        {children}
-      </div>
-    </section>
-  );
-}
 
 function Retention({ what, how }: { what: string; how: string }) {
   return (
@@ -256,7 +240,12 @@ export default async function PrivacyPage() {
               sources (&ldquo;via Registrar&rdquo;
               {moodleOn ? <>, &ldquo;via Moodle&rdquo;</> : null}
               ). Deadlines you type in are yours and carry no label, and anything an AI wrote or
-              read carries the AI mark.
+              read carries the AI mark. Every source, how often it is read and when that last worked
+              is listed on{" "}
+              <Link href={publicPages.sources.href} className="font-semibold link">
+                {publicPages.sources.title}
+              </Link>
+              .
             </p>
           </Section>
 
@@ -490,8 +479,9 @@ export default async function PrivacyPage() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto max-w-3xl px-4 py-6 text-xs text-fg-3 md:px-6">
-          An independent student project, not an official Davidson College service.
+        <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-6 text-xs text-fg-3 md:px-6">
+          <span>An independent student project, not an official Davidson College service.</span>
+          <FooterLinks />
         </div>
       </footer>
     </div>

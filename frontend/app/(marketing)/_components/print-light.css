@@ -1,0 +1,26 @@
+/*
+ * Paper is white. A page that contains [data-print-light] (the information pages, ./info-page.tsx) prints in the
+ * light look whichever theme the reader has on: browsers leave backgrounds out when printing, so the dark theme's
+ * pale text would land on white paper. Every rule is scoped to such a page and to print, so nothing here reaches
+ * the screen or another page. System colours only (raw colours live in app/globals.css alone): with the page's
+ * colour scheme forced to light, Canvas is white and CanvasText is black.
+ */
+@media print {
+  html:root:has([data-print-light]) {
+    color-scheme: only light;
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-2: Canvas;
+    --fg: CanvasText;
+    --fg-2: CanvasText;
+    --fg-3: CanvasText;
+    --link: CanvasText;
+    --link-line: CanvasText;
+    --line: GrayText;
+    --line-strong: GrayText;
+  }
+  html:root:has([data-print-light]) body {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
