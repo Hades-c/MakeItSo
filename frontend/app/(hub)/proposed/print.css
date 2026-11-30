@@ -56,13 +56,15 @@
     margin-bottom: 0.625rem !important;
     padding: 0.5rem 0.75rem !important;
   }
+  /* The gap and the rows' own padding are what lets three rows share the first Letter page: since two rows carry
+     a second "Live today" line (the prep sheet), 0.5rem for either sent the last row to a third page. */
   [data-roadmap] > div:has(> [data-roadmap-row]) {
-    gap: 0.5rem !important;
+    gap: 0.375rem !important;
   }
   /* A row is never cut in two by a page break. */
   [data-roadmap-row] {
     break-inside: avoid;
-    padding: 0.5rem 0.75rem !important;
+    padding: 0.375rem 0.75rem !important;
   }
   [data-roadmap-row] > p {
     margin-top: 0.375rem !important;
