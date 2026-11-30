@@ -649,8 +649,8 @@ async function syncOnce(deps: ProgramsDeps, startedMs: number): Promise<ProgramS
 /**
  * The weekly refresh (PLAN §6.1 W1b): read the program list; on any failure keep everything as it is and record
  * the error. Otherwise store the list (programs that left it stop being listed) and read every page we have not
- * stored yet plus the stored pages whose `modified` stamp moved, a few at a time within a time budget (51 pages at
- * 4 in parallel fit the 40 s budget; the rest are read on the next run). Exactly one recordSync("catalog", …) per run, also when something unexpected throws.
+ * stored yet plus the stored pages whose `modified` stamp moved, one at a time within a time budget (catalog-info.ts
+ * SYNC_DETAIL_CONCURRENCY: about 30 pages fit the 40 s budget; the rest are read on the next run or on demand). Exactly one recordSync("catalog", …) per run, also when something unexpected throws.
  */
 export async function runProgramSync(deps: ProgramsDeps): Promise<ProgramSyncResult> {
   const startedMs = performance.now();

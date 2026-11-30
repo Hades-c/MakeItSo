@@ -44,9 +44,21 @@ export const PROGRAM_DETAIL_TTL_MS = 7 * 24 * 60 * 60_000;
  */
 export const PROGRAM_DETAIL_RETRY_MS = 30 * 60_000;
 
-/** The weekly sync refreshes changed program pages with this much parallelism... */
-export const SYNC_DETAIL_CONCURRENCY = 4;
-/** ...and starts no new page fetch after this long (the rest load lazily or on the next run). */
+/**
+ * The weekly sync reads changed program pages one at a time, never in parallel. catalog.davidson.edu/robots.txt
+ * asks every crawler for `crawl-delay: 120` (fetched 2026-11-30); the widget API is not disallowed. One request at
+ * a time is the gentlest this job can be inside one 60 s function: the full 120 s delay needs a different design
+ * (a queue across runs) and the Registrar's word on an acceptable rate, which the owners have not asked for yet.
+ *
+ * The run's time limit does not depend on this number (tests/programs/sync.test.ts): no page read starts after
+ * SYNC_DETAIL_BUDGET_MS and each read ends within fetchExternal's 8 s timeout, so a run ends by 40 s + 8 s, inside
+ * the route's 60 s (app/api/cron/programs/route.ts maxDuration). What it changes is how many pages one run reads:
+ * at about 1.3 s a page (one page timed on 2026-11-30) roughly 30 of the 51, so the first read of a new catalog
+ * takes two weekly runs, or the pages are read when a student first opens them (getProgram). A normal week has
+ * only the few pages whose `modified` stamp moved.
+ */
+export const SYNC_DETAIL_CONCURRENCY = 1;
+/** The sync starts no new page fetch after this long (the rest load lazily or on the next run). */
 export const SYNC_DETAIL_BUDGET_MS = 40_000;
 
 export function programListUrl(page?: number): string {
