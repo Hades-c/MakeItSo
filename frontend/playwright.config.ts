@@ -39,7 +39,8 @@ import { defineConfig, devices } from "@playwright/test";
  * the same build and database with the switches off that an owner can turn off, RMP_ENABLED, FEATURE_ALUMNI and
  * MOODLE_IMPORT_ENABLED, no mail provider (MAIL_PROVIDER=none, as production runs until one is set up) and a
  * SUPPORT_EMAIL. switched-off.spec.ts (through helpers.ts E2E_OFF_ORIGIN) checks what those states show: the
- * sign-up hint, the privacy notice, the career pages' "Find Davidson alumni" card, no trace of ratings.
+ * sign-up hint, the privacy notice, the career pages' "Find Davidson alumni" card, no trace of ratings, the
+ * information pages' contact, and (FEATURE_ROADMAP is on here too) what "With Davidson's support" says is live.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3210);
 const ALT_PORT = Number(process.env.E2E_ALT_PORT ?? PORT + 2);
@@ -163,6 +164,8 @@ export default defineConfig({
               MAIL_PROVIDER: "none",
               // A reserved example domain: nothing is ever sent to it.
               SUPPORT_EMAIL: "help@makeitso.example",
+              // "With Davidson's support" must stay true in exactly this state: it is the one it is presented in.
+              FEATURE_ROADMAP: "true",
             },
           },
         ]),

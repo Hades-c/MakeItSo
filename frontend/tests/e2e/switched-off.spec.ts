@@ -16,7 +16,9 @@ import {
  * FEATURE_ALUMNI=false, MOODLE_IMPORT_ENABLED=false, no mail provider (MAIL_PROVIDER=none) and a SUPPORT_EMAIL.
  * Every page must say what is true in that state: no promise of a verification code, a privacy notice that
  * names neither RateMyProfessors nor an alumni directory and reads Moodle as not available, career pages that
- * link Davidson's own alumni channels instead of an empty space, and no trace of ratings on a course page.
+ * link Davidson's own alumni channels instead of an empty space, and no trace of ratings on a course page. The
+ * public information pages (/sources, an office's listing, /staff) send corrections to the published address and
+ * describe the same state, and "With Davidson's support" (FEATURE_ROADMAP is on here) says what is live in it.
  */
 
 test.skip(
@@ -164,4 +166,86 @@ test("a course page shows no trace of ratings", async ({ page }) => {
   expect(answer.enabled).toBe(false);
   expect(answer.ratings.every((rating) => rating.status === "disabled")).toBe(true);
   expect(JSON.stringify(answer)).not.toMatch(/ratemyprofessors/i);
+});
+
+test("the information pages send corrections to the published address and describe the same state", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  for (const path of ["/sources", "/sources/matthews-center", "/staff"]) {
+    await page.goto(path);
+    const report = page.getByTestId("report-correction");
+    await expect(report).toContainText(`Report a correction to ${SUPPORT_EMAIL}: say which entry`);
+    await expect(report.getByRole("link", { name: SUPPORT_EMAIL })).toHaveAttribute(
+      "href",
+      `mailto:${SUPPORT_EMAIL}`,
+    );
+    await expect(page.locator("main")).not.toContainText(/GitHub|public issue/);
+    await checkPage(page);
+  }
+
+  // /staff: the barrier report goes to the same address; what is switched off is said the privacy notice's way.
+  await expect(page.getByTestId("report-barrier")).toContainText(
+    `report the barrier to ${SUPPORT_EMAIL}: say which page`,
+  );
+  await expect(page.getByTestId("staff-ratings")).toHaveCount(0);
+  await expect(page.getByTestId("staff-alumni-off")).toContainText(
+    "MakeItSo shows no alumni directory and no information about any graduate.",
+  );
+  await expect(page.getByTestId("staff-moodle-off")).toContainText(
+    "the import is switched off, so nobody can connect a Moodle calendar and MakeItSo reads none.",
+  );
+  await expect(page.locator("main")).not.toContainText("RateMyProfessors");
+
+  // /sources lists no source whose switch is off.
+  await page.goto("/sources");
+  const rows = page.getByTestId("source-rows");
+  await expect(rows.locator('> [data-source="course-schedule"]')).toHaveCount(1);
+  await expect(rows.locator('> [data-source="ratemyprofessors"]')).toHaveCount(0);
+  await expect(rows.locator('> [data-source="course-site"]')).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("RateMyProfessors");
+});
+
+test("“With Davidson’s support” says what is live with the switches off", async ({ page }) => {
+  test.setTimeout(90_000);
+  await student(page, "e2e-off-roadmap");
+  await page.goto("/proposed");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "With Davidson’s support" }),
+  ).toBeVisible();
+  await expect(page.getByRole("note", { name: "Proposed, not built" })).toBeVisible();
+
+  // Alumni: no directory, so the row names the card career pages show instead, and that card is there.
+  const alumni = page.locator('[data-roadmap-row="davidson-connect"]').getByTestId("roadmap-live");
+  await expect(alumni).toContainText(
+    "MakeItSo lists no alumni. Each career page has “Find Davidson alumni”",
+  );
+  await expect(alumni).not.toContainText("confirmed from public sources");
+  await expect(alumni.getByRole("link", { name: "Open Careers" })).toHaveAttribute(
+    "href",
+    "/careers",
+  );
+
+  // The Moodle import: built and switched off, with no link into it.
+  const moodle = page.locator('[data-roadmap-row="moodle-deadlines"]').getByTestId("roadmap-live");
+  await expect(moodle).toContainText("The Moodle calendar import is built and switched off.");
+  await expect(moodle.getByRole("link")).toHaveCount(0);
+
+  // The appointment prep sheet is behind no switch: both versions are linked and open.
+  const prep = page.getByTestId("roadmap-prep").getByRole("link");
+  await expect(prep).toHaveText(["Prepare for an appointment", "Prepare for an appointment"]);
+  await checkPage(page);
+  await expectAllAttributed(page);
+
+  await prep.first().click();
+  await expect(page).toHaveURL(/\/plan\/prep\?for=career$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Prepare for an appointment" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "For the Matthews Center" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await page.goto("/careers/law");
+  await expect(page.getByRole("region", { name: "Find Davidson alumni" })).toBeVisible();
 });
