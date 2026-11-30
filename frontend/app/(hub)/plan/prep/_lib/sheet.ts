@@ -225,7 +225,7 @@ export function prepRequirements(
     creditsLine: `Unofficial count: ${formatNumber(progress.creditsDone)} of ${progress.required} credits done, ${formatNumber(progress.creditsPlanned)} with courses in progress and planned.`,
     rulesNote: progress.rulesExact
       ? `Rules of the ${progress.catalogYear} Academic Regulations.`
-      : `The student’s catalog year has no verified rules in MakeItSo yet; the ${progress.catalogYear} rules are used.`,
+      : `MakeItSo has not checked the rules for the student’s catalog year; the ${progress.catalogYear} rules are shown.`,
   };
 }
 

@@ -138,7 +138,7 @@ export function FourYearTab({ loaded }: { loaded: Loaded<FourYearData> }) {
             note={
               progress.rulesExact
                 ? `Rules of the ${progress.catalogYear} Academic Regulations.`
-                : `Your catalog year has no verified rules yet; the ${progress.catalogYear} rules are used.`
+                : `MakeItSo has not checked the rules for your catalog year; the ${progress.catalogYear} rules are shown.`
             }
           />
           <div className="mt-4 border-t border-line pt-4">

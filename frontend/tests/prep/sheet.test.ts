@@ -215,7 +215,7 @@ describe("prepRequirements", () => {
     const older = evaluateRequirements({ items, manual: MANUAL, firstTerm: "201901", now: NOW });
     expect(older.rulesExact).toBe(false);
     expect(prepRequirements(older, items, slotLabels()).rulesNote).toBe(
-      `The student’s catalog year has no verified rules in MakeItSo yet; the ${older.catalogYear} rules are used.`,
+      `MakeItSo has not checked the rules for the student’s catalog year; the ${older.catalogYear} rules are shown.`,
     );
   });
 
