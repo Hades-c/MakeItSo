@@ -2,24 +2,28 @@ import type { Metadata } from "next";
 import type * as React from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { SUPPORT_CONTACT } from "@/app/(auth)/_lib/support";
+import { SupportLink } from "@/app/(auth)/_components/support-link";
+import { joinWords } from "@/app/(marketing)/_lib/claims";
 import { Wordmark } from "@/components/app/wordmark";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import { MAX_SYLLABUS_CHARS } from "@/lib/syllabus-text";
 import { loadAiAllowsUnverified } from "@/server/ai/access";
-import { alumniPreviewEnabled, loadFlags } from "@/server/features";
+import { alumniPreviewEnabled, featureEnabled, loadFlags } from "@/server/features";
+import { loadSupportContact } from "@/server/support";
 
 const SYLLABUS_LIMIT = MAX_SYLLABUS_CHARS.toLocaleString("en-US");
 
 export const metadata: Metadata = {
   title: "Privacy",
+  // Names no feature a switch can turn off (the Moodle import, the alumni directory): the notice itself says
+  // which of them are on.
   description:
-    "What MakeItSo stores, what its optional AI features send to Anthropic, what the optional Moodle import reads, where alumni data comes from, how long anything is kept, and how to export or delete your data.",
+    "What MakeItSo stores, what its optional AI features send to Anthropic, where its information comes from, how long anything is kept, and how to export or delete your data.",
 };
 
 /** When this notice last changed (update it with every change to the text). */
-const LAST_UPDATED = "November 2, 2026";
+const LAST_UPDATED = "November 30, 2026";
 
 /**
  * /privacy (PLAN §3, §6.1 W3): the Lakeside privacy notice. Rendered per request only because of the owner's
@@ -32,8 +36,24 @@ const LAST_UPDATED = "November 2, 2026";
  * covered), the cookies NextAuth sets, the mail adapter (server/auth/mailer.ts: Resend), pasted syllabi
  * (lib/syllabus-text.ts limit, server/syllabi: the text is sent once and never stored) and the Moodle import
  * (server/moodle: the encrypted feed URL, what is read from each event, the 6-hour sync). Change the text in the
- * same commit as the behaviour. The Moodle section follows MOODLE_IMPORT_ENABLED, the Davidson Connect preview
- * paragraph FEATURE_ALUMNI_PREVIEW (sample profiles only: no real person's data, nothing sent).
+ * same commit as the behaviour.
+ *
+ * Every sentence that names a feature or a data source follows that feature's switch, so the notice never
+ * describes as current something that is turned off:
+ *   - RMP_ENABLED: RateMyProfessors is named as a source only while ratings are on. Off, the notice says that no
+ *     professor ratings are shown (nothing about what is or is not stored: that is the owner's to state);
+ *   - FEATURE_ALUMNI (with Careers): the alumni directory's paragraphs, and "the alumni network" among the things
+ *     cold-email drafts use. Off, the section says there is no alumni directory and that career pages only link
+ *     Davidson's own channels (server/content/alumni-channels.ts), and still says how a person listed earlier asks
+ *     for removal;
+ *   - MOODLE_IMPORT_ENABLED: on, how the import works, in the present tense; off, that it is not available, what
+ *     an earlier connection still holds, and how to remove it. The "what we store" and retention rows about the
+ *     saved link stay in both states, because a link saved earlier is still stored until the student disconnects;
+ *   - FEATURE_ALUMNI_PREVIEW: the Davidson Connect preview paragraph (sample profiles only: no real person's data,
+ *     nothing sent);
+ *   - SUPPORT_EMAIL: the Contact section prints the address as a mailto link; without it, the project's public
+ *     GitHub page with the warning not to post private details there.
+ * tests/w3/privacy-page.test.tsx pins the text of every state.
  */
 
 function Section({
@@ -72,7 +92,25 @@ export default async function PrivacyPage() {
   const aiWithoutVerifying = loadAiAllowsUnverified();
   const flags = loadFlags();
   const moodleOn = flags.moodle;
+  const ratingsOn = flags.rmp;
+  const alumniOn = featureEnabled(flags, "alumni");
   const alumniPreviewOn = alumniPreviewEnabled(flags);
+  const contact = loadSupportContact();
+  // The AI features a student could use with these switches (server/ai/gate.ts aiFeatureEnabled): the career ones
+  // need Careers, cold-email drafts the alumni directory.
+  const careersOn = featureEnabled(flags, "careers");
+  const aiOn = flags.ai;
+  const careerAiNames = [
+    ...(careersOn ? ["career plans", "summer picks"] : []),
+    ...(alumniOn ? ["cold-email drafts"] : []),
+  ];
+  const aiFeatureNames = [
+    "course summaries",
+    "plan suggestions",
+    ...(careersOn ? ["career plans", "summer picks for a career path"] : []),
+    ...(alumniOn ? ["cold-email drafts"] : []),
+    "finding the deadlines in a pasted syllabus",
+  ];
   return (
     <div className="min-h-dvh bg-bg">
       <header className="border-b border-line bg-surface">
@@ -147,9 +185,14 @@ export default async function PrivacyPage() {
                 deadlines you choose to keep are part of your plan.
               </li>
               <li>
-                <b>Moodle calendar (if you connect it):</b> your Moodle calendar link, encrypted,
-                when you connected it and when it last synced, and the due dates it brought in,
-                which are part of your plan (see Moodle calendar import).
+                {moodleOn ? (
+                  <b>Moodle calendar (if you connect it):</b>
+                ) : (
+                  <b>Moodle calendar (only if you connected it earlier):</b>
+                )}{" "}
+                your Moodle calendar link, encrypted, when you connected it and when it last synced,
+                and the due dates it brought in, which are part of your plan (see Moodle calendar
+                import).
               </li>
               <li>
                 <b>Security records:</b> one-time email codes and password-reset links (stored only
@@ -194,29 +237,45 @@ export default async function PrivacyPage() {
               Please do not paste Degree Works reports, grades or other college records into it: the
               Syllabi page is for a course syllabus, the kind of schedule your instructor hands out.
             </p>
-            <p>
-              Course, catalog, rating and event information comes from public sources
-              (Davidson&apos;s public course schedule and catalog, RateMyProfessors, and public
-              campus feeds). Each says where it came from: once for a list from one source
-              (&ldquo;Course schedule &middot; seats as of &hellip;&rdquo;), or on the item itself
-              where a list mixes sources (&ldquo;via Registrar&rdquo;, &ldquo;via Moodle&rdquo;).
-              Deadlines you type in are yours and carry no label, and anything an AI wrote or read
-              carries the AI mark.
+            <p data-testid="privacy-sources">
+              {ratingsOn ? (
+                <>
+                  Course, catalog, rating and event information comes from public sources
+                  (Davidson&apos;s public course schedule and catalog, RateMyProfessors, and public
+                  campus feeds).
+                </>
+              ) : (
+                <>
+                  Course, catalog and event information comes from public sources (Davidson&apos;s
+                  public course schedule and catalog, and public campus feeds). MakeItSo shows no
+                  professor ratings.
+                </>
+              )}{" "}
+              Each says where it came from: once for a list from one source (&ldquo;Course schedule
+              &middot; seats as of &hellip;&rdquo;), or on the item itself where a list mixes
+              sources (&ldquo;via Registrar&rdquo;
+              {moodleOn ? <>, &ldquo;via Moodle&rdquo;</> : null}
+              ). Deadlines you type in are yours and carry no label, and anything an AI wrote or
+              read carries the AI mark.
             </p>
           </Section>
 
           <Section id="ai" title="AI features (optional)">
+            {aiOn ? null : (
+              <p data-testid="privacy-ai-off">
+                <b>AI features are turned off right now.</b> Nothing is sent to Anthropic while they
+                are off. The rest of this section says how they work when they are on.
+              </p>
+            )}
             <p>
-              MakeItSo&apos;s AI features (course summaries, plan suggestions, career plans, summer
-              picks for a career path, cold-email drafts and finding the deadlines in a pasted
-              syllabus) use <b>Claude, a model made by Anthropic</b>. They are{" "}
-              <b>off until you turn them on</b> in your profile, which asks you to confirm that you
-              are 18 or older, and they need{" "}
+              MakeItSo&apos;s AI features ({joinWords(aiFeatureNames)}) use{" "}
+              <b>Claude, a model made by Anthropic</b>. They are <b>off until you turn them on</b>{" "}
+              in your profile, which asks you to confirm that you are 18 or older, and they need{" "}
               {aiWithoutVerifying ? (
                 <>
                   an @davidson.edu account. For now, while email verification is being set up, the
-                  address does not have to be verified yet, except for cold-email drafts, which need
-                  a verified one.
+                  address does not have to be verified yet
+                  {alumniOn ? ", except for cold-email drafts, which need a verified one" : null}.
                 </>
               ) : (
                 "a verified @davidson.edu account."
@@ -230,8 +289,11 @@ export default async function PrivacyPage() {
               <li>course codes and public catalog information;</li>
               <li>
                 the courses in your plan and which requirements they fill, your majors and minors,
-                graduation year, class year and career interests, and for career plans, summer picks
-                and cold-email drafts, the goals at Davidson you chose;
+                graduation year, class year and career interests
+                {careerAiNames.length > 0
+                  ? `, and for ${joinWords(careerAiNames)}, the goals at Davidson you chose`
+                  : null}
+                ;
               </li>
               <li>the goal or question you type into that feature;</li>
               <li>
@@ -242,10 +304,11 @@ export default async function PrivacyPage() {
               </li>
             </ul>
             <p>
-              It <b>never sends your name, your email address, your account id or any grades</b>.
-              Cold-email drafts use a placeholder that your browser fills in with your name after
-              the draft comes back. Anthropic handles these requests under its commercial API terms
-              and{" "}
+              It <b>never sends your name, your email address, your account id or any grades</b>.{" "}
+              {alumniOn
+                ? "Cold-email drafts use a placeholder that your browser fills in with your name after the draft comes back. "
+                : null}
+              Anthropic handles these requests under its commercial API terms and{" "}
               <a
                 href="https://www.anthropic.com/legal/privacy"
                 className="font-semibold link"
@@ -258,54 +321,87 @@ export default async function PrivacyPage() {
             </p>
           </Section>
 
-          <Section id="moodle" title="Moodle calendar import (optional)">
-            {moodleOn ? null : (
-              <p>
-                <b>Moodle import is turned off right now.</b> If you connected it earlier, you can
-                still disconnect on the Syllabi page, and your saved link is deleted with your
-                account.
-              </p>
+          <Section
+            id="moodle"
+            title={
+              moodleOn
+                ? "Moodle calendar import (optional)"
+                : "Moodle calendar import (not available)"
+            }
+          >
+            {moodleOn ? (
+              <>
+                <p>
+                  On the Syllabi page you can connect your Moodle calendar by pasting the calendar
+                  link Moodle gives you (Calendar, Import or export calendars, Export calendar, Get
+                  calendar URL). That link works without a password, so anyone who has it can read
+                  your Moodle calendar: MakeItSo <b>stores it encrypted</b>, never shows it again,
+                  never logs it, and leaves it out of your data download. MakeItSo never asks for
+                  your Moodle or Davidson password.
+                </p>
+                <p>
+                  MakeItSo reads the calendar when you connect, when you choose Sync now, and when
+                  you open Today or Syllabi more than six hours after the last sync. From each event
+                  it keeps only the <b>title</b>, the <b>due date and time</b> (or the date alone),{" "}
+                  <b>Moodle&apos;s id for the event</b> (so a later sync can update or remove it)
+                  and, when the course name names a Davidson course, <b>that course&apos;s code</b>.
+                  Descriptions, locations, course names and everything else Moodle sends are
+                  dropped. The due dates become deadlines in your plan, marked Moodle, and are
+                  updated or removed when Moodle changes them. Nothing is sent to Anthropic or
+                  anyone else.
+                </p>
+                <p>
+                  <b>Disconnect</b> on the Syllabi page deletes the saved link right away, and can
+                  also remove the deadlines it brought in. Deleting your account deletes both.
+                </p>
+              </>
+            ) : (
+              <>
+                <p data-testid="privacy-moodle-off">
+                  <b>Moodle calendar import is not available right now.</b> Nobody can connect a
+                  Moodle calendar, and MakeItSo reads no Moodle calendar while it is off.
+                </p>
+                <p>
+                  If you connected yours earlier, MakeItSo still stores your calendar link,
+                  encrypted, and the due dates it brought in are still in your plan. MakeItSo never
+                  shows the link again, never logs it and leaves it out of your data download.{" "}
+                  <b>Disconnect</b> on the Syllabi page deletes the saved link right away, and can
+                  also remove those deadlines. Deleting your account deletes both.
+                </p>
+              </>
             )}
-            <p>
-              On the Syllabi page you can connect your Moodle calendar by pasting the calendar link
-              Moodle gives you (Calendar, Import or export calendars, Export calendar, Get calendar
-              URL). That link works without a password, so anyone who has it can read your Moodle
-              calendar: MakeItSo <b>stores it encrypted</b>, never shows it again, never logs it,
-              and leaves it out of your data download. MakeItSo never asks for your Moodle or
-              Davidson password.
-            </p>
-            <p>
-              MakeItSo reads the calendar when you connect, when you choose Sync now, and when you
-              open Today or Syllabi more than six hours after the last sync. From each event it
-              keeps only the <b>title</b>, the <b>due date and time</b> (or the date alone),{" "}
-              <b>Moodle&apos;s id for the event</b> (so a later sync can update or remove it) and,
-              when the course name names a Davidson course, <b>that course&apos;s code</b>.
-              Descriptions, locations, course names and everything else Moodle sends are dropped.
-              The due dates become deadlines in your plan, marked Moodle, and are updated or removed
-              when Moodle changes them. Nothing is sent to Anthropic or anyone else.
-            </p>
-            <p>
-              <b>Disconnect</b> on the Syllabi page deletes the saved link right away, and can also
-              remove the deadlines it brought in. Deleting your account deletes both.
-            </p>
           </Section>
 
           <Section id="alumni" title="Alumni information">
-            <p>
-              The alumni directory lists only people confirmed as Davidson alumni from public
-              sources, such as Davidson College publications and news, and employer or organization
-              websites. Each fact shown (class year, major, role, organization) has at least one
-              source other than LinkedIn; a LinkedIn profile address is typed in by hand and never
-              fetched by MakeItSo. We keep only name, class year, majors, role, organization, the
-              date that role was checked, the LinkedIn address, related career paths, whether a cold
-              email is appropriate, and the sources. No location, biography or contact details.
-            </p>
-            <p>
-              The directory is visible only to signed-in students with a verified @davidson.edu
-              address. Every entry says where it came from and when it was checked.{" "}
-              <b>If you are listed and want to be removed or corrected</b>, contact us (below) and
-              we will remove or fix the entry.
-            </p>
+            {alumniOn ? (
+              <>
+                <p>
+                  The alumni directory lists only people confirmed as Davidson alumni from public
+                  sources, such as Davidson College publications and news, and employer or
+                  organization websites. Each fact shown (class year, major, role, organization) has
+                  at least one source other than LinkedIn; a LinkedIn profile address is typed in by
+                  hand and never fetched by MakeItSo. We keep only name, class year, majors, role,
+                  organization, the date that role was checked, the LinkedIn address, related career
+                  paths, whether a cold email is appropriate, and the sources. No location,
+                  biography or contact details.
+                </p>
+                <p>
+                  The directory is visible only to signed-in students with a verified @davidson.edu
+                  address. Every entry says where it came from and when it was checked.{" "}
+                  <b>If you are listed and want to be removed or corrected</b>, contact us (below)
+                  and we will remove or fix the entry.
+                </p>
+              </>
+            ) : (
+              <p data-testid="privacy-alumni-off">
+                <b>MakeItSo shows no alumni directory.</b>{" "}
+                {careersOn
+                  ? "Its career pages link to Davidson’s own alumni channels instead, and no information about any graduate is shown on this site. "
+                  : "No information about any graduate is shown on this site. "}
+                If an earlier version of MakeItSo listed you and you have a question or want
+                something removed, contact us (below).
+              </p>
+            )}
             {alumniPreviewOn ? (
               <p data-testid="privacy-alumni-preview">
                 <b>Davidson Connect preview.</b> Careers also has a preview with sample data of how
@@ -376,20 +472,19 @@ export default async function PrivacyPage() {
           </Section>
 
           <Section id="contact" title="Contact">
-            <p>
-              Questions, removal or correction requests: reach the people who run MakeItSo through{" "}
-              <a
-                href={SUPPORT_CONTACT.url}
-                className="font-semibold link"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {SUPPORT_CONTACT.label}
-                <span className="sr-only">&nbsp;(opens in a new tab)</span>
-              </a>
-              . Please do not post your password, email address or other private details in a public
-              issue: ask for a private way to get in touch instead.
-            </p>
+            {contact.kind === "email" ? (
+              <p>
+                Questions, removal or correction requests: write to the people who run MakeItSo at{" "}
+                <SupportLink contact={contact} />. Please never send your password.
+              </p>
+            ) : (
+              <p>
+                Questions, removal or correction requests: reach the people who run MakeItSo through{" "}
+                <SupportLink contact={contact} />. Please do not post your password, email address
+                or other private details in a public issue: ask for a private way to get in touch
+                instead.
+              </p>
+            )}
           </Section>
         </div>
       </main>
