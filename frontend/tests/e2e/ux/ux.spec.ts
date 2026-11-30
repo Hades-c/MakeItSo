@@ -12,6 +12,7 @@ import {
   primaryFills,
   SAME_ORIGIN,
   seriousViolations,
+  setColorScheme,
   smallTapTargets,
   verifyMailbox,
 } from "../helpers";
@@ -376,7 +377,7 @@ test.describe("UI budgets", () => {
             expect(await seriousViolations(page), `${target.name} @${width} light: axe`).toEqual(
               [],
             );
-            await page.emulateMedia({ colorScheme: "dark" });
+            await setColorScheme(page, "dark");
             expect(await seriousViolations(page), `${target.name} @${width} dark: axe`).toEqual([]);
           }
         } finally {
