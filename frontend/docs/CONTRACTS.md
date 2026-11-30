@@ -113,7 +113,9 @@ The frozen interfaces every workstream codes against. They change only through t
   that sets what is live beside what is proposed, for presenting to college staff and leaving behind on paper. Six
   rows (Handshake External Feeds, Davidson Connect, WildcatSync, Davidson sign-in, Moodle deadlines, Degree
   Works), three columns each: "Live today" (one line and a link to the real feature; while that feature's flag is
-  off the row says "switched off" and shows no link), "With Davidson's support" (always prefixed "Proposed", always
+  off the row says "switched off" and shows no link; the Alumni row follows `FEATURE_ALUMNI` too and names "Find
+  Davidson alumni" while the directory is off; the Matthews Center and Degree Works rows add the appointment prep
+  sheet with its link, which no flag switches off), "With Davidson's support" (always prefixed "Proposed", always
   followed by "Not connected. Not built."; Degree Works is "long term, not today's ask") and "The ask" (the
   smallest request and the office to ask). Rules: words only (no sample data, mock screens, logos or sign-in
   buttons); nothing says or implies that the college or an office runs, reviewed, approved or endorsed MakeItSo or
@@ -128,6 +130,29 @@ The frozen interfaces every workstream codes against. They change only through t
   `interests` come first under that heading, with an "Edit" link to `/profile#interests`; they obey the URL filters
   and stay in their clusters below too (the pinned card carries `data-your-path`, the cluster card `data-career`).
   Nothing is rendered when none are chosen or the profile cannot be read. A lookup of stored slugs: no AI.
+- "Find Davidson alumni" (`server/content/alumni-channels.ts`, `careers/_components/career-alumni-channels.tsx`):
+  what a career page shows in place of "Alumni on this path" while `FEATURE_ALUMNI` is off. Plain links to
+  Davidson's own channels, each with the Davidson page that publishes it and `verifiedAt`; no person, no AI, and
+  the card says MakeItSo lists no alumni and is not connected to those sites.
+- Appointment prep sheet (`/plan/prep`, `lib/prep.ts`; "Prepare for an appointment" on My plan and each career
+  page): one printable page in two versions, "For your advisor" (the default) and "For the Matthews Center"
+  (`?for=career`). Built on the server from what the student typed and the curated content; nothing stored, no AI.
+  It is not a degree audit and never says met, on track or cleared: the scope line comes first at body size. Its
+  link builder is `prepHref()` in `lib/prep.ts`, not `lib/routes.ts` (client JS budget).
+- Calendar file (`GET /api/plan/calendar`, `lib/api/calendar-file.ts`, `server/calendar-file`; "Download as
+  calendar (.ics)" on Today's "Due for you"): the student's deadlines and the Registrar's rows for the next 60
+  days as a one-off download. No recurrence rules, no class times, no address to subscribe to.
+- Public information pages (`app/(marketing)`, names and hrefs in `_lib/pages.ts`, linked from the public footers
+  and the privacy notice, never from the hub navigation): `/sources` ("Where MakeItSo's information comes from":
+  one row per source of `lib/sources.ts` whose flag is on, then every office and program; `/sources/<office>` is
+  one office's listing word for word) and `/staff` ("For Davidson faculty and staff", with the accessibility
+  statement of `staff/_lib/accessibility.ts`). They say the privacy notice's facts and follow the same switches.
+  Promises about the project's future go only in `server/content/owner-statements.ts`, which the owners fill.
+- One support contact (`server/support.ts` `loadSupportContact()`, read per request; `app/(auth)/_lib/support.ts`):
+  the `SUPPORT_EMAIL` address as a mailto whose text is the address, else the project's public GitHub page with
+  the warning to keep private details out of a public issue. Every contact link uses it: forgot password, sign-up,
+  the privacy notice, the alumni removal line, and "Report a correction" / "report the barrier" on `/sources`,
+  `/sources/<office>` and `/staff` (`app/(marketing)/_components/report-correction.tsx`).
 
 ## Syllabi and Moodle (`server/syllabi`, `server/moodle`, /syllabi)
 

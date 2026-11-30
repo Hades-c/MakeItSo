@@ -43,8 +43,9 @@ MakeItSo/
     │   │                      is read; each Davidson office's listing at /sources/<office>), /staff (for
     │   │                      Davidson faculty and staff)
     │   ├── (hub)/             signed-in pages in the AppShell (layout requires a session): /today,
-    │   │                      /courses, /courses/[term]/[code], /plan, /careers, /careers/[slug], /events,
-    │   │                      /alumni, /profile
+    │   │                      /courses, /courses/[term]/[code], /plan, /plan/prep (the appointment prep
+    │   │                      sheet), /careers, /careers/[slug], /events, /alumni, /profile, /proposed
+    │   │                      ("With Davidson's support", behind FEATURE_ROADMAP)
     │   ├── globals.css        design tokens (the only place raw colours live)
     │   └── api/               route handlers, all built with defineRoute (auth, register, profile, search)
     ├── server/                server-only modules
@@ -180,7 +181,7 @@ Set these in `frontend/.env.local` locally, or in the Vercel project settings. N
 | `FEATURE_EVENTS`         | no           | Events page and feeds on/off. Default `true`                                                              |
 | `FEATURE_ALUMNI`         | no           | Alumni directory on/off. Default `true` (off: career pages link Davidson's own alumni channels)           |
 | `FEATURE_ALUMNI_PREVIEW` | no           | Davidson Connect preview (fictional sample profiles, `/alumni/preview`) on/off. Default `true`            |
-| `FEATURE_ROADMAP`        | no           | "With Davidson's support" (`/proposed`: live beside proposed, words only) on/off. Default `false`          |
+| `FEATURE_ROADMAP`        | no           | "With Davidson's support" (`/proposed`: live beside proposed, words only) on/off. Default `false`         |
 | `APP_TIMEZONE`           | no           | IANA time zone for "today" logic. Default `America/New_York`                                              |
 | `RMP_ENABLED`            | no           | RateMyProfessors ratings on/off. Default `true`                                                           |
 | `RMP_SUMMARIES_ENABLED`  | no           | AI summaries of RateMyProfessors reviews on/off. Default `false` (owner opt-in)                           |
