@@ -146,8 +146,8 @@ export default async function SourcesPage() {
           </li>
           <li>
             <b>Banner, Degree Works and WebTree.</b> MakeItSo is not connected to them and holds no
-            grades, transcripts or degree audits. It links to them, and a plan is what the student
-            typed in.
+            letter grades, transcripts or degree audits. It links to them, and a plan is what the
+            student typed in.
           </li>
           <li>
             <b>Handshake and Davidson Connect.</b> MakeItSo links to Handshake and reads nothing

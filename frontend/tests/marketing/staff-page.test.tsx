@@ -44,7 +44,7 @@ describe("/staff", () => {
     expect(is).toMatch(/No Davidson office is responsible for it/);
     expect(is).toMatch(/never asks for a Davidson password/);
     expect(is).toMatch(/not connected to Banner, Degree Works or WebTree/);
-    expect(is).toMatch(/stores no grades, transcripts or degree audits/);
+    expect(is).toMatch(/stores no letter grades, transcripts or degree audits/);
     expect(is).toMatch(/not a degree audit/);
     expect(is).toMatch(/MakeItSo is the one that is wrong/);
     expect(is).toMatch(/not an approved Davidson tool for Internal or Restricted college data/);
@@ -68,7 +68,13 @@ describe("/staff", () => {
     render(await StaffPage());
     const stored = section("what-it-stores");
     expect(stored).toMatch(/one-way hash of the password/);
-    expect(stored).toMatch(/Never grades/);
+    // As the privacy notice says it: the outcomes a student records are stored, a letter grade never is, and
+    // no page has a field to type a deadline into.
+    expect(stored).toMatch(
+      /or dropped, withdrawn or failed\) and whether they marked it pass\/fail/,
+    );
+    expect(stored).toMatch(/the deadlines they keep from a syllabus/);
+    expect(stored).toMatch(/Never letter grades/);
     expect(stored).toMatch(/not the pasted text/);
     expect(stored).toMatch(/stored encrypted/);
     expect(stored).toMatch(/no advertising or analytics trackers/);
@@ -80,6 +86,10 @@ describe("/staff", () => {
     );
     expect(ai).toMatch(/never sends a student’s name, email address, account id or any grades/);
     expect(ai).toMatch(/sent once to find its deadlines and not kept/);
+    // A cold-email draft names the person it is addressed to (server/ai/payloads.ts alumnusPayload).
+    expect(ai).toMatch(
+      /for a cold-email draft, what the alumni directory lists about the person it is addressed to;/,
+    );
     const privacyLinks = screen
       .getAllByRole("link", { name: "privacy notice" })
       .map((a) => a.getAttribute("href"));

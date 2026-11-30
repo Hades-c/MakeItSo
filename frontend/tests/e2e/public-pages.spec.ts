@@ -176,7 +176,7 @@ test("/staff: what MakeItSo is and is not, corrections, and an accessibility sta
   const main = page.getByRole("main");
   await expect(main).toContainText("not a Davidson College service");
   await expect(main).toContainText("never asks for a Davidson password");
-  await expect(main).toContainText("stores no grades, transcripts or degree audits");
+  await expect(main).toContainText("stores no letter grades, transcripts or degree audits");
   await expect(main).toContainText(
     "never sends a student’s name, email address, account id or any grades",
   );

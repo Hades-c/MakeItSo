@@ -218,7 +218,7 @@ describe("/sources", () => {
 
     const notRead = document.getElementById("not-read")!.closest("section")!;
     expect(notRead).toHaveTextContent("never asks for a Davidson password");
-    expect(notRead).toHaveTextContent("holds no grades, transcripts or degree audits");
+    expect(notRead).toHaveTextContent("holds no letter grades, transcripts or degree audits");
     expect(notRead).toHaveTextContent("reads nothing from it");
     expect(notRead).toHaveTextContent("never fetches LinkedIn pages");
 
