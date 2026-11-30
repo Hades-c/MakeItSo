@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PREP_LINK_LABEL, prepHref } from "@/lib/prep";
 import { routes } from "@/lib/routes";
+import { now } from "@/server/clock";
+import { davidsonDay } from "@/server/content/define";
 import { HANDSHAKE } from "@/server/content/links";
 import { OFFICES, PROGRAMS } from "@/server/content/offices";
 import { getCareer } from "@/server/content/careers";
@@ -82,8 +84,10 @@ export default async function CareerPage({ params }: { params: Params }) {
   const career = getCareer(slug);
   if (!career) notFound();
 
-  const resources = resolveResources(career.davidsonResources, OFFICES, PROGRAMS);
-  const summers = resolveSummers(career.summer, PROGRAMS, OFFICES);
+  // The Davidson day of this request: a program whose pinned deadline days are all behind it reads "Passed".
+  const today = davidsonDay(now());
+  const resources = resolveResources(career.davidsonResources, OFFICES, PROGRAMS, today);
+  const summers = resolveSummers(career.summer, PROGRAMS, OFFICES, today);
   const onCampus = career.onCampus ?? [];
 
   return (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  deadlinesPassed,
   nameKey,
   namesProgram,
   normalizeUrl,
@@ -333,6 +334,32 @@ describe("resolveResources", () => {
       name: "Nonprofit Leadership Fellows",
       amount: "$3,500 stipend + housing",
     });
+  });
+
+  it("marks a program's deadline as passed only once every day it pins is behind today", () => {
+    const pins = (...dates: string[]) => ({
+      deadlines: dates.map((date) => ({ label: "Application deadline", date })),
+    });
+    // The day itself is not "passed" (the text may give an hour); the day after is.
+    expect(deadlinesPassed(pins("2026-11-06"), "2026-11-06")).toBe(false);
+    expect(deadlinesPassed(pins("2026-11-06"), "2026-11-07")).toBe(true);
+    // A later round still ahead, or no pinned day at all ("Rolling", "late February"): never marked.
+    expect(deadlinesPassed(pins("2026-10-01", "2027-02-01"), "2026-12-03")).toBe(false);
+    expect(deadlinesPassed(pins(), "2026-12-03")).toBe(false);
+
+    // On the real content, as the medicine page resolves it: the Nov 1 evaluation deadline on Dec 3, on Sep 30
+    // (FIXTURES_NOW), and with no day given (the AI summer catalog, which shows no cue).
+    const medicine = CAREERS.find((c) => c.slug === "medicine")!.davidsonResources;
+    const pac = (today?: string) =>
+      resolveResources(medicine, OFFICES, PROGRAMS, today).find(
+        (r) => r.program?.slug === "premedical-prehealth-advisory-committee-pac-evaluation",
+      )?.program;
+    expect(pac("2026-12-03")).toMatchObject({
+      deadlineText: "11:59 p.m. ET on Nov. 1, 2026",
+      deadlinePassed: true,
+    });
+    expect(pac("2026-09-30")?.deadlinePassed).toBe(false);
+    expect(pac()?.deadlinePassed).toBe(false);
   });
 
   it("on the real content: every unsourced resource is a department or institute page on davidson.edu", () => {

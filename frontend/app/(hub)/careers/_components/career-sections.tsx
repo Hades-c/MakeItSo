@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/ui/section-card";
 import { runHeads, SourceNote, viaLabel } from "@/components/ui/source-tag";
@@ -81,7 +82,17 @@ function ResourceFacts({
         {program.deadlineText !== null ? (
           <div className="flex flex-wrap gap-x-2">
             <dt className="font-semibold text-fg">Deadlines</dt>
-            <dd className="text-fg-2">{program.deadlineText}</dd>
+            <dd className="text-fg-2">
+              {program.deadlineText}
+              {program.deadlinePassed ? (
+                <>
+                  {" "}
+                  <Badge variant="neutral" data-testid="deadline-passed">
+                    Passed
+                  </Badge>
+                </>
+              ) : null}
+            </dd>
           </div>
         ) : null}
       </dl>
