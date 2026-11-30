@@ -19,7 +19,8 @@ import { describeFailure } from "../_lib/errors";
 
 /**
  * AI features are opt-in per student (PLAN §1 "AI"): this panel is the consent notice (what is sent, that it goes
- * to Anthropic, what is never sent), the 18+ attestation (until the owner decides on minors) and the on/off switch,
+ * to Anthropic, what is never sent: the same features and items as /privacy#ai lists with every switch on, see
+ * server/ai/payloads.ts), the 18+ attestation (until the owner decides on minors) and the on/off switch,
  * through W3's dedicated endpoint (PUT/DELETE /api/profile/ai-consent). Nothing is optimistic here: the state
  * shown is the server's answer. Any signed-in student may give consent; it alone does not open AI: the feature
  * must be on for MakeItSo and the account a verified @davidson.edu one (while the temporary AI_ALLOW_UNVERIFIED
@@ -167,7 +168,7 @@ export function AiConsentPanel(props: AiConsentPanelProps) {
         </h3>
         <p className="mt-2">
           MakeItSo&apos;s AI features (course summaries, plan suggestions, career plans, summer
-          picks and cold-email drafts) use{" "}
+          picks, cold-email drafts and finding the deadlines in a pasted syllabus) use{" "}
           <b className="font-semibold text-fg">Claude, a model made by Anthropic</b>. When you use
           one, MakeItSo sends Anthropic only what that feature needs:
         </p>
@@ -178,7 +179,15 @@ export function AiConsentPanel(props: AiConsentPanelProps) {
             graduation year, class year and career interests, and for career plans, summer picks and
             cold-email drafts, the goals at Davidson you chose;
           </li>
-          <li>the goal or question you type into that feature.</li>
+          <li>
+            for a cold-email draft, what the alumni directory lists about the person you are writing
+            to: name, class year, majors, role, organization and the date that role was checked;
+          </li>
+          <li>the goal or question you type into that feature;</li>
+          <li>
+            on Syllabi, the syllabus text you paste with its course code and term, sent once and not
+            kept.
+          </li>
         </ul>
         <p className="mt-2">
           It{" "}

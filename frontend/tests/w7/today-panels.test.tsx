@@ -261,7 +261,7 @@ describe("the header", () => {
     await show(header());
     const line = screen.getByTestId("due-for-you-line");
     expect(line).toHaveTextContent(/^\d+ due for you in the next two weeks$/);
-    expect(line).toHaveAttribute("href", "#due-soon");
+    expect(line).toHaveAttribute("href", "#due-soon-title");
     expect(screen.queryByTestId("webtree-window")).toBeNull();
   });
 

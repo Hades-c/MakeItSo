@@ -162,7 +162,7 @@ describe("offices and programs", () => {
         // "we don't use WildcatSync to advertise our events and programs because we use Handshake"
         "https://wildcatsync.davidson.edu/organization/careerdevelopment",
         // "roadmap page: 8:30 a.m.-5 p.m., Monday-Friday"
-        "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
+        "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
       ]),
     );
   });

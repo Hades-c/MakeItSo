@@ -76,9 +76,9 @@ export default async function StaffPage() {
             Davidson password.
           </li>
           <li>
-            <b>No grades and no college records.</b> It is not connected to Banner, Degree Works or
-            WebTree, and it stores no grades, transcripts or degree audits. A student’s plan is what
-            that student typed in.
+            <b>No letter grades and no college records.</b> It is not connected to Banner, Degree
+            Works or WebTree, and it stores no letter grades, transcripts or degree audits. A
+            student’s plan is what that student typed in.
           </li>
           <li>
             <b>Not the official word.</b> Its requirement tracker is not a degree audit, and says
@@ -123,8 +123,8 @@ export default async function StaffPage() {
             <li data-testid="staff-alumni">
               <p>
                 <b>Alumni.</b> A directory of people confirmed as Davidson alumni from public
-                sources, visible only to signed-in students with a verified @davidson.edu address.
-                The{" "}
+                sources, shown on this site only to signed-in students with a verified @davidson.edu
+                address. The{" "}
                 <Link href={`${routes.privacy()}#alumni`} className="font-semibold link">
                   privacy notice
                 </Link>{" "}
@@ -158,8 +158,10 @@ export default async function StaffPage() {
             student chooses.
           </li>
           <li>
-            <b>Plan:</b> the courses the student adds, with a status such as planned or completed,
-            their WebTree list, and the deadlines and summer activities they enter. Never grades.
+            <b>Plan:</b> the courses the student adds, each with the status the student gives it
+            (planned to completed, or dropped, withdrawn or failed) and whether they marked it
+            pass/fail, their WebTree list, the deadlines they keep from a syllabus and the summer
+            activities they enter. Never letter grades.
           </li>
           <li>
             <b>Syllabi:</b> the deadlines found in a syllabus the student pastes, not the pasted
@@ -209,6 +211,12 @@ export default async function StaffPage() {
                 the courses in the student’s plan and the requirements they fill, their majors and
                 minors, graduation year, class year, career interests and chosen goals;
               </li>
+              {alumniOn ? (
+                <li>
+                  for a cold-email draft, what the alumni directory lists about the person it is
+                  addressed to;
+                </li>
+              ) : null}
               <li>the goal or question the student types into that feature;</li>
               <li>
                 the text of a syllabus the student pastes, sent once to find its deadlines and not

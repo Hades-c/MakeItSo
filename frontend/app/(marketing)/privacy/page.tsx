@@ -32,7 +32,13 @@ const LAST_UPDATED = "November 30, 2026";
  * temporary AI_ALLOW_UNVERIFIED switch (server/ai/access.ts), which changes who may use AI: the notice says which
  * accounts the AI features need in either state. Every statement here must stay true: the
  * retention periods match the models (verification codes valid 15 min and deleted after 24 h, per-user AI cache
- * 30 days, feed items 60 days, rate limits by window), the AI payload allow-list (server/ai/payloads.ts), the
+ * 30 days, feed items 60 days, rate limits by window, the "signed in from this IP before" record 30 days
+ * (server/auth/rate-limits.ts KNOWN_SIGN_IN_MS), AI usage counts 90 days under a pseudonym and the daily quota
+ * counters about two days under a keyed hash of the mailbox, which deletion does not erase (server/ai/usage.ts,
+ * server/ai/account-data.ts), reports with their shared answer, a hidden one up to a year (server/ai/reports.ts)),
+ * the plan statuses and the pass/fail flag (lib/types/plan-constants.ts: outcomes the student records, never a
+ * letter grade), the AI payload allow-list (server/ai/payloads.ts, the alumnus fields of a cold-email draft
+ * included), that the alumni list is part of the public source code (server/content/alumni.ts), the
  * account data registry (server/account/erasers.ts: the built-in legacy erasers cover `courseplans`,
  * `careergoals` and the personal `aicaches` rows; legacy cold-email rows are keyed by name only and are not
  * covered), the cookies NextAuth sets, the mail adapter (server/auth/mailer.ts: Resend), pasted syllabi
@@ -134,7 +140,9 @@ export default async function PrivacyPage() {
             The short version
           </h2>
           <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm text-fg md:text-base">
-            <li>We store your account, your profile and your plan so the app works. No grades.</li>
+            <li>
+              We store your account, your profile and your plan so the app works. No letter grades.
+            </li>
             <li>
               AI features are off until you turn them on. When on, they send course and plan details
               to Anthropic, never your name, email or grades.
@@ -159,14 +167,25 @@ export default async function PrivacyPage() {
                 and when you turned AI features on and confirmed you are 18 or older.
               </li>
               <li>
-                <b>Your plan:</b> the courses you add (term, course, credits and a status such as
-                planned or completed), your WebTree list, the deadlines and summer activities you
-                enter, and plan suggestions you asked for. We never store grades.
+                <b>Your plan:</b> the courses you add (term, course, credits, whether you marked it
+                pass/fail, and the status you give it: planned, registered, in progress or
+                completed, or dropped, withdrawn or failed if you record that), your WebTree list,
+                the deadlines you keep from a syllabus, the summer activities you enter, and plan
+                suggestions you asked for. We never store letter grades.
               </li>
               <li>
                 <b>Syllabi:</b> for each syllabus you paste, its course, term, when you added it and
                 the deadlines MakeItSo found in it. Not the text you pasted (see AI features). The
                 deadlines you choose to keep are part of your plan.
+              </li>
+              <li>
+                <b>AI use (if you turn AI features on):</b> the AI results made for you, and daily
+                counts of your AI requests (how many, for which feature, and how much text was
+                processed), which enforce the daily limits. The counts are kept under a pseudonym
+                made from your account id, not under your name or email address. If you report a
+                shared AI answer (&ldquo;Report this summary&rdquo;), your account id, a keyed hash
+                of your email address, the time and the reason, if you give one, are stored with
+                that answer.
               </li>
               <li>
                 {moodleOn ? (
@@ -181,7 +200,10 @@ export default async function PrivacyPage() {
               <li>
                 <b>Security records:</b> one-time email codes and password-reset links (stored only
                 as a hash), and short-lived counters that limit sign-in and sign-up attempts. Those
-                counters hold your IP address or a hash of your email address.
+                counters hold your IP address or a hash of your email address. After a successful
+                sign-in, a record that pairs a hash of your email address with a hash of the IP
+                address you signed in from is kept for 30 days, so your own sign-ins keep working
+                while someone else is guessing at your password.
               </li>
               <li>
                 <b>From the earlier version of MakeItSo:</b> if you used the hackathon version, the
@@ -239,9 +261,9 @@ export default async function PrivacyPage() {
               &middot; seats as of &hellip;&rdquo;), or on the item itself where a list mixes
               sources (&ldquo;via Registrar&rdquo;
               {moodleOn ? <>, &ldquo;via Moodle&rdquo;</> : null}
-              ). Deadlines you type in are yours and carry no label, and anything an AI wrote or
-              read carries the AI mark. Every source, how often it is read and when that last worked
-              is listed on{" "}
+              ). A deadline you kept from a syllabus says &ldquo;From your syllabus&rdquo;, and
+              anything an AI wrote or read carries the AI mark. Every source, how often it is read
+              and when that last worked is listed on{" "}
               <Link href={publicPages.sources.href} className="font-semibold link">
                 {publicPages.sources.title}
               </Link>
@@ -284,6 +306,13 @@ export default async function PrivacyPage() {
                   : null}
                 ;
               </li>
+              {alumniOn ? (
+                <li>
+                  for a cold-email draft, what the alumni directory lists about the person you are
+                  writing to: name, class year, majors, role, organization and the date that role
+                  was checked;
+                </li>
+              ) : null}
               <li>the goal or question you type into that feature;</li>
               <li>
                 on Syllabi, the syllabus text you paste (up to {SYLLABUS_LIMIT} characters) with its
@@ -375,8 +404,10 @@ export default async function PrivacyPage() {
                   biography or contact details.
                 </p>
                 <p>
-                  The directory is visible only to signed-in students with a verified @davidson.edu
-                  address. Every entry says where it came from and when it was checked.{" "}
+                  On this site the directory is shown only to signed-in students with a verified
+                  @davidson.edu address. The list itself, compiled from those public sources, is
+                  part of MakeItSo&apos;s source code, which is public on GitHub. Every entry says
+                  where it came from and when it was checked.{" "}
                   <b>If you are listed and want to be removed or corrected</b>, contact us (below)
                   and we will remove or fix the entry.
                 </p>
@@ -418,6 +449,14 @@ export default async function PrivacyPage() {
                 how="Saved for you for 30 days, then deleted. Shared course summaries contain no personal information."
               />
               <Retention
+                what="AI use counts"
+                how="The daily counts are kept for 90 days under a pseudonym, then deleted. The counter behind the daily AI limit is kept for up to about two days, under a keyed hash of your email address."
+              />
+              <Retention
+                what="Reports on AI answers"
+                how="Kept with the answer you reported for as long as MakeItSo keeps that answer; an answer hidden after reports is kept for up to a year. Removed when you delete your account."
+              />
+              <Retention
                 what="Email codes and reset links"
                 how="Work for 15 minutes (a reset link once). The record (only a hash of the code and link) is deleted automatically 24 hours after it was sent."
               />
@@ -427,14 +466,17 @@ export default async function PrivacyPage() {
               />
               <Retention
                 what="Rate-limit counters"
-                how="Only for their time window: 15 minutes to one day. A streak of failed sign-ins is forgotten 24 hours after the last failure."
+                how="Only for their time window: 15 minutes to one day. A streak of failed sign-ins is forgotten 24 hours after the last failure. The record of an IP address you signed in from before is kept for 30 days."
               />
               <Retention
                 what="Campus feed items"
                 how="Public events and news are kept for 60 days."
               />
             </dl>
-            <p>Our hosting provider keeps short-lived technical request logs to run the service.</p>
+            <p>
+              MakeItSo is hosted on Vercel, which keeps short-lived technical request logs to run
+              the service.
+            </p>
           </Section>
 
           <Section id="your-data" title="Export or delete your data">
@@ -452,7 +494,11 @@ export default async function PrivacyPage() {
                 <b>Delete account</b> asks for your password, then immediately deletes your account
                 and everything tied to it: profile, plan, syllabi, Moodle connection, AI results,
                 codes and counters, and the earlier version&apos;s plan, career goals and AI answers
-                (for its cold-email drafts, ask us). This cannot be undone.
+                (for its cold-email drafts, ask us). This cannot be undone. Two things are not tied
+                to your account and stay: the counter behind the daily AI limit, kept for up to
+                about two days under a keyed hash of your email address so that deleting and
+                re-creating an account cannot reset the limit, and your AI use counts, which are
+                folded into daily totals that name no one.
               </li>
               <li>
                 <b>Turn off AI features</b> and <b>sign out everywhere</b> are on your profile too.
@@ -480,7 +526,7 @@ export default async function PrivacyPage() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-6 text-xs text-fg-3 md:px-6">
-          <span>An independent student project, not an official Davidson College service.</span>
+          <span>An independent student project, not a Davidson College service.</span>
           <FooterLinks />
         </div>
       </footer>

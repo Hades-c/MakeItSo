@@ -49,6 +49,24 @@ describe("/privacy", () => {
     expect(text).toMatch(/cold-email drafts under your name only/);
     expect(text).not.toMatch(/not yet part of the download/);
     expect(text).not.toMatch(/one session cookie/);
+    // What the code stores and sends, said as it is (the audit of 2026-11-30): the statuses a plan can hold
+    // (lib/types/plan-constants.ts), no deadline field to type into, the 30-day sign-in record, AI use counts
+    // and reports, what deletion leaves, the alumnus fields of a cold-email draft, and where the list lives.
+    expect(text).toMatch(/No letter grades\./);
+    expect(text).toMatch(/or dropped, withdrawn or failed if you record that/);
+    expect(text).toMatch(/We never store letter grades\./);
+    expect(text).not.toMatch(/No grades\.|never store grades|Deadlines you type in/);
+    expect(text).toMatch(/A deadline you kept from a syllabus says “From your syllabus”/);
+    expect(text).toMatch(/hash of the IP\s+address you signed in from is kept for 30 days/);
+    expect(text).toMatch(/kept for 90 days under a pseudonym/);
+    expect(text).toMatch(/an answer hidden after reports is kept for up to a year/);
+    expect(text).toMatch(/deleting and\s+re-creating an account cannot reset the limit/);
+    expect(text).toMatch(
+      /for a cold-email draft, what the alumni directory lists about the person you are\s+writing to: name, class year, majors, role, organization and the date that role\s+was checked/,
+    );
+    expect(text).toMatch(/part of MakeItSo's source code, which is public on GitHub/);
+    expect(text).toMatch(/MakeItSo is hosted on Vercel/);
+    expect(text).not.toMatch(/not an official/);
     for (const id of ["what-we-store", "ai", "alumni", "retention", "your-data", "contact"]) {
       expect(document.getElementById(id)).not.toBeNull();
     }
@@ -128,7 +146,7 @@ describe("/privacy", () => {
     expect(screen.getByTestId("privacy-alumni-off")).toHaveTextContent(
       "MakeItSo shows no alumni directory. Its career pages link to Davidson’s own alumni channels instead, and no information about any graduate is shown on this site. If an earlier version of MakeItSo listed you and you have a question or want something removed, contact us (below).",
     );
-    expect(alumni).not.toHaveTextContent(/The alumni directory lists|LinkedIn|visible only to/);
+    expect(alumni).not.toHaveTextContent(/The alumni directory lists|LinkedIn|shown only to/);
     // Cold-email drafts need the directory (server/ai/gate.ts): the AI section stops naming them too. (The
     // earlier version's saved drafts, under "What we store", are history and stay.)
     const ai = (document.getElementById("ai")!.closest("section")!.textContent ?? "").replace(
@@ -179,7 +197,9 @@ describe("/privacy", () => {
     expect(text).toMatch(/does not have to be verified yet, except for cold-email drafts/);
     expect(text).not.toMatch(/need a verified @davidson\.edu account\./);
     // The alumni directory is still for verified addresses only.
-    expect(document.body.textContent).toMatch(/visible only to signed-in students with a verified/);
+    expect(document.body.textContent).toMatch(
+      /On this site the directory is shown only to signed-in students with a verified/,
+    );
   });
 
   it("says what a pasted syllabus sends to Anthropic, and what the Moodle import reads and stores", async () => {
@@ -285,9 +305,13 @@ describe("/privacy", () => {
       },
       {
         // Every sentence that names a feature or source follows its switch; the four states above. The link
-        // to /sources in "What we store", and the footer's links to /sources and /staff.
+        // to /sources in "What we store", and the footer's links to /sources and /staff. Changed again the
+        // same day (one notice date, so one line): what the code stores and sends, said as it is (plan statuses and no
+        // letter grades, deadlines from a syllabus, the 30-day sign-in record, AI use counts and reports, what
+        // deletion leaves, the alumnus fields of a cold-email draft, the alumni list in the public source code,
+        // hosting on Vercel) and the footer's "not a Davidson College service".
         date: "November 30, 2026",
-        sha256: "46e5ec8cb82b322f1bba6c3a5341952b0059b521aa140cfc24314973c6a37245",
+        sha256: "fa116c7cc5516153c3b1e99132ae75d118367805b8c83776de9a2e617de3ab9a",
       },
     ];
     expect(new Set(WORDINGS.map((w) => w.date)).size).toBe(WORDINGS.length);

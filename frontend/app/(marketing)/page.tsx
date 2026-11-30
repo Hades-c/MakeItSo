@@ -193,8 +193,8 @@ export default async function HomePage() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-fg-3 md:flex-row md:justify-between md:px-6">
           <span>
-            An independent student project, not an official Davidson College service. Started at
-            hack@DAVIDSON 2026.
+            An independent student project, not a Davidson College service. Started at hack@DAVIDSON
+            2026.
           </span>
           <span>Always confirm requirements with your advisor and in Degree Works.</span>
         </div>

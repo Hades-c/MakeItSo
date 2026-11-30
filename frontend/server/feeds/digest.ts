@@ -21,9 +21,11 @@ import { pickItemUrl, safeItemUrl, urlDedupeKey } from "@/server/feeds/urls";
  * Every listed event becomes an "event" item (source events-digest, link to Davidson's own event page, start in
  * America/New_York, no end time given). Issues older than 60 days before the newest are skipped (stale), the same
  * event listed in several issues is kept once (newest issue wins), and events that ended before today are
- * dropped. An issue with no dated entry (headings such as "Quick Links" do not count) is kept as a "news" item on
- * channel "issues", and when that is the newest issue normalizeDigest returns a `warning` (the sync records the
- * source as failing), so a Mailchimp layout or date-format change never silently empties the source.
+ * dropped. An event page a newer issue lists is never taken from an older issue: when an event is moved or
+ * retitled, the older issues still carry the withdrawn time, and it must not show beside the current one. An
+ * issue with no dated entry (headings such as "Quick Links" do not count) is kept as a "news" item on channel
+ * "issues", and when that is the newest issue normalizeDigest returns a `warning` (the sync records the source as
+ * failing), so a Mailchimp layout or date-format change never silently empties the source.
  */
 
 /** Only the start of the text after an entry's heading is read for its date (it follows the heading). */
@@ -112,6 +114,9 @@ export function normalizeDigest(channel: RssChannel, context: ParseContext): Dig
   const { kept: issues, stale, future } = dropStaleItems(channel.items, { now });
   const items: NormalizedFeedItem[] = [];
   const seen = new Set<string>();
+  // Event pages the newer issues list (issues are newest first, see dropStaleItems): the newest listing of an
+  // event stands, so an older issue's entry for the same page (an earlier time or title) is superseded.
+  const listedByNewer = new Set<string>();
   let skipped = future;
   let warning: string | undefined;
 
@@ -119,6 +124,13 @@ export function normalizeDigest(channel: RssChannel, context: ParseContext): Dig
     const issueUrl = pickItemUrl(source, [issue.link, issue.guid], channel.link ?? undefined);
     const html = issue.description ?? issue.content ?? "";
     const dated = extractDigestEntries(html, timeZone).filter((entry) => entry.date);
+    // This issue's own event pages (never the issue-link fallback), read before any entry is dropped as past,
+    // so a newer issue that moved an event to an earlier time still supersedes the old listing.
+    const listedHere = new Set<string>();
+    for (const entry of dated) {
+      const own = safeItemUrl(source, entry.href);
+      if (own) listedHere.add(urlDedupeKey(own));
+    }
     if (dated.length === 0) {
       const title = cleanLine(issue.title, TITLE_MAX);
       if (index === 0) {
@@ -146,11 +158,13 @@ export function normalizeDigest(channel: RssChannel, context: ParseContext): Dig
     for (const entry of dated) {
       // entry.title is already plain one-line text: cut it, do not decode it again.
       const title = truncateText(entry.title, TITLE_MAX);
-      const url = safeItemUrl(source, entry.href) ?? issueUrl;
+      const own = safeItemUrl(source, entry.href);
+      const url = own ?? issueUrl;
       if (!title || !url || !entry.date) {
         skipped++;
         continue;
       }
+      if (own && listedByNewer.has(urlDedupeKey(own))) continue;
       const { startsAt, allDay } = entry.date;
       const endsAt = allDay
         ? startOfDayInZone(addDaysToKey(dateKeyInZone(startsAt, timeZone), 1), timeZone)
@@ -174,6 +188,7 @@ export function normalizeDigest(channel: RssChannel, context: ParseContext): Dig
         summaryText: null,
       });
     }
+    for (const key of listedHere) listedByNewer.add(key);
   }
   items.sort((a, b) => (a.startsAt?.getTime() ?? 0) - (b.startsAt?.getTime() ?? 0));
   return warning ? { items, stale, skipped, warning } : { items, stale, skipped };

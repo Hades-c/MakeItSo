@@ -110,7 +110,7 @@ export async function TodayHeader({
             </Link>
           </span>
         ) : dueForYou !== null ? (
-          <a href="#due-soon" className={TEXT_LINK} data-testid="due-for-you-line">
+          <a href="#due-soon-title" className={TEXT_LINK} data-testid="due-for-you-line">
             {dueForYou === 0
               ? "Nothing due for you in the next two weeks"
               : `${dueForYou} due for you in the next two weeks`}

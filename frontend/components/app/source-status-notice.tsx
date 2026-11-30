@@ -27,7 +27,8 @@ export function sourceProblemText(problem: SourceProblem, now: Date, timeZone: s
 /**
  * The shell's one freshness line (the sidebar's Sources panel is gone, so a failed sync has to show somewhere):
  * a warning above the page naming each source that is out of date or failing, in words. Renders nothing while
- * every source is current, which is nearly always.
+ * every source is current: a source is out of date only once it is older than its server/sync SYNC_MAX_AGE_MS
+ * (more than a day for the ones the daily cron refreshes), and a failed sync shows at once.
  */
 export function SourceStatusNotice({
   problems,

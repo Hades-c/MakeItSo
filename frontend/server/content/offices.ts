@@ -32,7 +32,7 @@ const PROGRAM_RECORDS = [
     slug: "summer-internship-grants-common-application",
     officeSlug: "matthews-center",
     name: "Summer Internship Grants (common application)",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants",
     description:
       "Grants for select students in unpaid or low-paying summer internships (income equivalent or less than $4,000), meant to cover cost of living, not wage replacement. Submit ONE common application through Handshake and designate the named grant(s) you want; if not selected for a named grant you are automatically considered for the Career Development Summer Internship Grant. Materials: online application, one-page resume, prospective budget, internship description. Not eligible if you intend to receive academic credit for Explorer 099 or an independent study. 75 students received over $289,000 for summer 2025. Notifications March 31 (round 1) and April 30 (round 2).",
     amount: null,
@@ -52,7 +52,7 @@ const PROGRAM_RECORDS = [
       "Current students with a secured (or in-process) unpaid or low-paying summer internship; undocumented and graduating international students ineligible without DHS work authorization",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -60,7 +60,7 @@ const PROGRAM_RECORDS = [
     slug: "frank-matthews-ii-49-center-for-career-development-summer-internship-grant",
     officeSlug: "matthews-center",
     name: "Frank Matthews II '49 Center for Career Development Summer Internship Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "The Matthews Center Summer Internship Grant assists students with cost-of-living expenses while they participate in unpaid or low-paying summer internships. All named grants below require meeting this grant's requirements too. Apply through the Summer Internship Grants common application in Handshake.",
     amount: "$1,000 -$6,000",
@@ -69,7 +69,7 @@ const PROGRAM_RECORDS = [
     audience: "Students in unpaid or low-paying summer internships",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -77,7 +77,7 @@ const PROGRAM_RECORDS = [
     slug: "anne-stanback-81-and-charlotte-kinlock-internship-for-non-profit-leadership",
     officeSlug: "matthews-center",
     name: "Anne Stanback '81 and Charlotte Kinlock Internship for Non-profit Leadership",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Assistance for students with demonstrated financial need pursuing an internship with a 501(c)(3) or 501(c)(4) non-profit organization. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -87,7 +87,7 @@ const PROGRAM_RECORDS = [
       "Students with demonstrated financial need interning at a 501(c)(3)/501(c)(4) nonprofit",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -95,7 +95,7 @@ const PROGRAM_RECORDS = [
     slug: "bill-boyd-entrepreneurial-internship-grant",
     officeSlug: "matthews-center",
     name: "Bill Boyd Entrepreneurial Internship Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports internships with organizations of an entrepreneurial mindset, in particular business, sales or leadership roles with small- to medium-sized companies. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -105,7 +105,7 @@ const PROGRAM_RECORDS = [
       "Students interning at small- to medium-sized entrepreneurial organizations (business, sales or leadership)",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -113,7 +113,7 @@ const PROGRAM_RECORDS = [
     slug: "boswell-family-experiential-learning-grant",
     officeSlug: "matthews-center",
     name: "Boswell Family Experiential Learning Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports hands-on professional experiences in the corporate/business world: investment banking, investment management, private equity, venture capital, entrepreneurship, management consulting, accounting, corporate finance and/or operations; high-impact certification programs are also eligible. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -123,7 +123,7 @@ const PROGRAM_RECORDS = [
       "Students pursuing finance, consulting, accounting or other business internships or certification programs",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -131,7 +131,7 @@ const PROGRAM_RECORDS = [
     slug: "boyd-family-internship-grant",
     officeSlug: "matthews-center",
     name: "Boyd Family Internship Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Assists students in unpaid or low-paying internships focused on education, public service or civic engagement. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -140,7 +140,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning in education, public service or civic engagement",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -148,7 +148,7 @@ const PROGRAM_RECORDS = [
     slug: "butner-family-internship-fund",
     officeSlug: "matthews-center",
     name: "Butner Family Internship Fund",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports meaningful internships across a broad scope of industries that otherwise provide no or minimal funding; preference for internships that support the student's career and professional goals. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -157,7 +157,7 @@ const PROGRAM_RECORDS = [
     audience: "Students in unfunded or minimally funded internships, any industry",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -165,7 +165,7 @@ const PROGRAM_RECORDS = [
     slug: "carolyn-and-george-cretekos-69-public-service-internship",
     officeSlug: "matthews-center",
     name: "Carolyn and George Cretekos '69 Public Service Internship",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports internships in local, regional, state or federal civil/government service. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -174,7 +174,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning in government/civil service",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -182,7 +182,7 @@ const PROGRAM_RECORDS = [
     slug: "dr-randy-nelson-summer-internship-grant",
     officeSlug: "matthews-center",
     name: "Dr. Randy Nelson Summer Internship Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports summer internships in the visual, literary and performing arts. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -191,7 +191,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning in the visual, literary or performing arts",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -199,7 +199,7 @@ const PROGRAM_RECORDS = [
     slug: "gerald-lee-wilson-58-and-virginia-s-wilson-internship-fund-grant",
     officeSlug: "matthews-center",
     name: "Gerald Lee Wilson '58 and Virginia S. Wilson Internship Fund Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports students exhibiting financial need in internships consistent with their career interests; priority to students demonstrating financial need. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -208,7 +208,7 @@ const PROGRAM_RECORDS = [
     audience: "Students with financial need",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -216,7 +216,7 @@ const PROGRAM_RECORDS = [
     slug: "ginny-newell-78-arts-fund",
     officeSlug: "matthews-center",
     name: "Ginny Newell '78 Arts Fund",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports summer internships in the study and/or support of the visual arts, beyond the scope of North Carolina or the student's hometown. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -225,7 +225,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning in the visual arts outside North Carolina and their hometown",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -233,7 +233,7 @@ const PROGRAM_RECORDS = [
     slug: "hall-family-internship-grants",
     officeSlug: "matthews-center",
     name: "Hall Family Internship Grants",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Assists students in unpaid or low-paying internships with organizations of entrepreneurial mindsets or organizations focused on community and social service. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -242,7 +242,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning at entrepreneurial or community/social-service organizations",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -250,7 +250,7 @@ const PROGRAM_RECORDS = [
     slug: "hasty-smith-internship-grant",
     officeSlug: "matthews-center",
     name: "Hasty/Smith Internship Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Assistance for students pursuing internships or fellowships through the Matthews Center for Career Development. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -259,7 +259,7 @@ const PROGRAM_RECORDS = [
     audience: "Students pursuing internships or fellowships through the Matthews Center",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -267,7 +267,7 @@ const PROGRAM_RECORDS = [
     slug: "janet-burt-anderson-first-generation-internship-fund",
     officeSlug: "matthews-center",
     name: "Janet Burt Anderson First-generation Internship Fund",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Assistance for summer internships for students who are the first members of their families to attend a four-year college or university. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -276,7 +276,7 @@ const PROGRAM_RECORDS = [
     audience: "First-generation college students",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -284,7 +284,7 @@ const PROGRAM_RECORDS = [
     slug: "juliana-tazewell-porter-memorial-internship-fund",
     officeSlug: "matthews-center",
     name: "Juliana Tazewell Porter Memorial Internship Fund",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Assists outstanding students pursuing summer internships in medicine or another healthcare-related field, with priority given to student-athletes. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -293,7 +293,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning in medicine/healthcare (priority to student-athletes)",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -301,7 +301,7 @@ const PROGRAM_RECORDS = [
     slug: "layendecker-family-internship-fund",
     officeSlug: "matthews-center",
     name: "Layendecker Family Internship Fund",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Financial assistance for unpaid or low-paying internships related to gender and sexuality issues, or summer research in gender and sexuality issues. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -310,7 +310,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning or researching on gender and sexuality issues",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -318,7 +318,7 @@ const PROGRAM_RECORDS = [
     slug: "locke-white-jr-internship-fund",
     officeSlug: "matthews-center",
     name: "Locke White Jr. Internship Fund",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports student internships, with a preference for students pursuing careers in science, technology or medicine. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -327,7 +327,7 @@ const PROGRAM_RECORDS = [
     audience: "Students pursuing science, technology or medicine careers (preference)",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -335,7 +335,7 @@ const PROGRAM_RECORDS = [
     slug: "macdonald-family-internship-grant",
     officeSlug: "matthews-center",
     name: "MacDonald Family Internship Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports summer internships consistent with the student's career interests. Summer research experiences do not qualify. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -344,7 +344,7 @@ const PROGRAM_RECORDS = [
     audience: "Students in summer internships (not research)",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -352,7 +352,7 @@ const PROGRAM_RECORDS = [
     slug: "morehead-family-internship-grant",
     officeSlug: "matthews-center",
     name: "Morehead Family Internship Grant",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports high-impact summer internships in a broad scope of industries. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -361,7 +361,7 @@ const PROGRAM_RECORDS = [
     audience: "Students in high-impact summer internships, any industry",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -369,7 +369,7 @@ const PROGRAM_RECORDS = [
     slug: "pioneer-internship-fund",
     officeSlug: "matthews-center",
     name: "Pioneer Internship Fund",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Created in 2023 by women of the Class of 1977; assists students with financial need, with a preference for internships in non-profit or governmental organizations. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -378,7 +378,7 @@ const PROGRAM_RECORDS = [
     audience: "Students with financial need (preference for nonprofit or government internships)",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -386,7 +386,7 @@ const PROGRAM_RECORDS = [
     slug: "the-cassell-family-socios-en-salud-partners-in-health-in-peru-internship",
     officeSlug: "matthews-center",
     name: "The Cassell Family Socios En Salud / Partners in Health in Peru Internship",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports students each summer to work with Partners in Health (Socios En Salud) in Lima, Peru (intensive civic-engagement and global health experience); the fund provides $6,000 to cover the selected student's round-trip travel and living expenses for a minimum of 10 weeks. Apply through the Summer Internship Grants common application in Handshake.",
     amount: "$6,000",
@@ -395,7 +395,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning with Partners in Health in Lima, Peru",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -403,7 +403,7 @@ const PROGRAM_RECORDS = [
     slug: "tom-anstrom-internship-fund",
     officeSlug: "matthews-center",
     name: "Tom Anstrom Internship Fund",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Supports internships in progressive public policy, politics or social justice with government agencies, NGOs, political offices or campaigns; work must allow 300 hours during the summer; a cover letter is required. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -412,7 +412,7 @@ const PROGRAM_RECORDS = [
     audience: "Students interning in progressive public policy, politics or social justice",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -420,7 +420,7 @@ const PROGRAM_RECORDS = [
     slug: "weeks-family-visual-arts-internship",
     officeSlug: "matthews-center",
     name: "Weeks Family Visual Arts Internship",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     description:
       "Funds summer internship experiences for students interested in exploring careers in the visual arts. Apply through the Summer Internship Grants common application in Handshake.",
     amount: null,
@@ -429,7 +429,7 @@ const PROGRAM_RECORDS = [
     audience: "Students exploring visual-arts careers",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -437,7 +437,7 @@ const PROGRAM_RECORDS = [
     slug: "xpl-099-academic-credit-for-internships",
     officeSlug: "matthews-center",
     name: "XPL 099 Academic Credit for Internships",
-    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/xpl-099-academic-credit-internships",
+    url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/xpl-099-academic-credit-internships",
     description:
       "Pass/Fail transcript notation for internships that REQUIRE academic credit. Only for (a) domestic students in unpaid internships where the organization requires credit as a condition of participation (register by emailing careers@davidson.edu) and (b) international students approved for Curricular Practical Training (CPT), who receive CPT authorization in place of the Learning Agreement and register through the international student office. Appears on the transcript but does not count as one of the 32 courses required for graduation. Credit eligibility and credit confirmation letters are requested by email to careers@davidson.edu.",
     amount: null,
@@ -447,7 +447,7 @@ const PROGRAM_RECORDS = [
       "Domestic students in unpaid credit-required internships; international students with CPT",
     source: "matthews-center",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/xpl-099-academic-credit-internships",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/xpl-099-academic-credit-internships",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -471,7 +471,7 @@ const PROGRAM_RECORDS = [
     source: "matthews-center",
     sources: [
       "https://www.davidson.edu/academic-departments/political-science/internships-careers-and-graduate-school/davidson-washington",
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -490,7 +490,7 @@ const PROGRAM_RECORDS = [
     source: "matthews-center",
     sources: [
       "https://www.davidson.edu/academic-departments/chinese-studies/internships",
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning",
     ],
     verifiedAt: "2026-09-30",
   },
@@ -2383,8 +2383,8 @@ const OFFICE_RECORDS = [
     sources: [
       "https://www.davidson.edu/offices-and-services/matthews-center-career-development",
       "https://www.davidson.edu/offices-and-services/matthews-center-career-development/staff",
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap/guidance-resources",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising/guidance-resources",
       "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming",
       "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/career-exploration-and-assessment",
       "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/campus-recruiting",

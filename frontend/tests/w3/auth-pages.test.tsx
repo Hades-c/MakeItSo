@@ -400,7 +400,7 @@ describe("ForgotPasswordForm", () => {
     nextAuth.signIn.mockResolvedValue({ ok: true, error: null });
     render(<ForgotPasswordForm />);
     await userEvent.type(screen.getByLabelText("Email"), "Casey@Davidson.edu");
-    await userEvent.click(screen.getByRole("button", { name: "Send reset e-mail" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send reset email" }));
     expect(
       await screen.findByRole("heading", { name: "Choose a new password" }),
     ).toBeInTheDocument();
@@ -420,7 +420,7 @@ describe("ForgotPasswordForm", () => {
     nextAuth.signIn.mockResolvedValue({ ok: true, error: null });
     render(<ForgotPasswordForm />);
     await userEvent.type(screen.getByLabelText("Email"), "casey@davidson.edu");
-    await userEvent.click(screen.getByRole("button", { name: "Send reset e-mail" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send reset email" }));
     await userEvent.type(await screen.findByLabelText("Reset code"), "123456");
     await userEvent.type(screen.getByLabelText("New password"), "brand new passphrase");
     await userEvent.click(screen.getByRole("button", { name: "Set new password" }));
@@ -445,7 +445,7 @@ describe("ForgotPasswordForm", () => {
     );
     render(<ForgotPasswordForm />);
     await userEvent.type(screen.getByLabelText("Email"), "casey@davidson.edu");
-    await userEvent.click(screen.getByRole("button", { name: "Send reset e-mail" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send reset email" }));
     await userEvent.type(await screen.findByLabelText("Reset code"), "123456");
     await userEvent.type(screen.getByLabelText("New password"), "brand new passphrase");
     await userEvent.click(screen.getByRole("button", { name: "Set new password" }));
@@ -515,7 +515,7 @@ describe("ForgotPasswordForm opened from the e-mailed link", () => {
     await userEvent.click(screen.getByRole("button", { name: "Set new password" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("This reset link has expired");
     await userEvent.click(screen.getByRole("button", { name: "Ask for a new link" }));
-    expect(screen.getByRole("button", { name: "Send reset e-mail" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send reset email" })).toBeInTheDocument();
   });
 });
 

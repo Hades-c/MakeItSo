@@ -120,9 +120,17 @@ export function queryInt(min: number, max: number, defaultValue: number) {
     .pipe(z.number().int().min(min).max(max));
 }
 
-/** A free-text query parameter: NFKC, trimmed, inner whitespace collapsed, cut to maxLength; default "". */
+/**
+ * A free-text query parameter: NFKC, trimmed, inner whitespace collapsed, cut to maxLength; default "". A NUL
+ * counts as a space: MongoDB rejects a regular expression that contains one, so ?q=%00 would be a 500.
+ */
 export function queryText(maxLength: number) {
   return QueryValueSchema.transform((value) =>
-    (firstValue(value) ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, maxLength),
+    (firstValue(value) ?? "")
+      .normalize("NFKC")
+      .replace(/\u0000/g, " ")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, maxLength),
   );
 }

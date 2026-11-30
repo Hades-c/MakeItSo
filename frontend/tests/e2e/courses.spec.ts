@@ -247,7 +247,7 @@ test("the AI panel asks a verified student to turn AI on first", async ({ page, 
   await expect(panel).toContainText("Turn on AI features in your profile to use this.");
   await expect(
     panel.getByRole("link", { name: "Turn on AI features in your profile" }),
-  ).toHaveAttribute("href", "/profile");
+  ).toHaveAttribute("href", "/profile#ai-features");
 });
 
 test("no sideways scroll at 360px on the pages with the longest upstream text", async ({

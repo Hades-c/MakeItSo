@@ -358,7 +358,7 @@ test("forgot password: reset with an e-mailed code", async ({ page, request }) =
   await page.getByRole("link", { name: "Forgot password?" }).click();
   await expect(page).toHaveURL(/\/forgot-password$/);
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send reset e-mail" }).click();
+  await page.getByRole("button", { name: "Send reset email" }).click();
   await expect(page.getByRole("heading", { name: "Choose a new password" })).toBeVisible();
 
   const code = await latestCode(request, email, "reset-password");

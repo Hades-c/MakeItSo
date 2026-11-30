@@ -26,7 +26,8 @@ import { officeShortName } from "@/server/content/offices";
  *   4. Any other page in davidson.edu/offices-and-services (an office with no curated record, such as the art
  *      galleries) gets the DAVIDSON OFFICES source: that is the part of davidson.edu the source stands for.
  *   5. What is left has no curated source id (lib/sources.ts; contractRequest for a davidson.edu source) — `null`.
- * Pure: the offices and programs come in as arguments.
+ * Pure: the offices and programs come in as arguments, and so does `today` (the Davidson day, for the "Passed"
+ * beside a program's deadline text; without it no deadline is marked).
  */
 
 export interface ResolvedResource {
@@ -49,8 +50,23 @@ export interface ResolvedResource {
     url: string;
     amount: string | null;
     deadlineText: string | null;
+    /** Every day the program pins its deadlines to is before `today` (deadlinesPassed): the card says "Passed". */
+    deadlinePassed: boolean;
     verifiedAt: string;
   } | null;
+}
+
+/**
+ * Whether a program's published deadline has passed on the Davidson day `today` ("YYYY-MM-DD"): it pins its
+ * deadlines to days (Program.deadlines, the dates its deadline text names) and every one of them is before
+ * `today`. False while any pinned day is today or later, and for a program that pins none (its text gives windows
+ * such as "late February", or no date). The deadline text is still shown exactly as published; this only decides
+ * the quiet "Passed" beside it.
+ */
+export function deadlinesPassed(program: Pick<Program, "deadlines">, today: string): boolean {
+  return (
+    program.deadlines.length > 0 && program.deadlines.every((deadline) => deadline.date < today)
+  );
 }
 
 /** Comparable form of a URL: lower-case host, no hash, no query-less trailing slash. */
@@ -124,6 +140,7 @@ export function resolveResources(
   resources: readonly ResourceLink[],
   offices: readonly Office[],
   programs: readonly Program[],
+  today?: string,
 ): ResolvedResource[] {
   const byUrl = new Map<string, Program[]>();
   for (const program of programs) {
@@ -152,6 +169,7 @@ export function resolveResources(
           url: program.url,
           amount: program.amount,
           deadlineText: program.deadlineText,
+          deadlinePassed: today !== undefined && deadlinesPassed(program, today),
           verifiedAt: program.verifiedAt,
         },
       };

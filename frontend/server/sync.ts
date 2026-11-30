@@ -44,17 +44,22 @@ export interface SourceStatus {
   error: string | null;
 }
 
-/** A source whose last success is older than this is shown as "out of date". */
+/**
+ * A source whose last success is older than this is shown as "out of date". Display only (getSourceStatuses):
+ * how often a source is actually re-read is set by its own TTL (server/catalog/refresh.ts, server/feeds).
+ */
 export const SYNC_MAX_AGE_MS: Readonly<Record<SyncedSourceId, number>> = {
-  // Active + registration terms refresh every 15 minutes.
-  "course-schedule": 60 * 60_000,
+  // Active + registration terms refresh in the background after a read (15-minute TTL); with nobody reading,
+  // only the daily cron refreshes them (vercel.json). 30 hours covers that day plus the hour a cron may start
+  // late, so a quiet night never reads as "out of date". A failed sync still shows at once (status "error").
+  "course-schedule": 30 * 60 * 60_000,
   // Weekly jobs.
   catalog: 8 * 24 * 60 * 60_000,
   ratemyprofessors: 8 * 24 * 60 * 60_000,
-  // Feeds are cached 30-60 minutes.
-  wildcatsync: 3 * 60 * 60_000,
-  "hurt-hub": 3 * 60 * 60_000,
-  library: 3 * 60 * 60_000,
+  // Feeds refresh after a read too (cached 30-60 minutes), otherwise by the daily cron: the same 30 hours.
+  wildcatsync: 30 * 60 * 60_000,
+  "hurt-hub": 30 * 60 * 60_000,
+  library: 30 * 60 * 60_000,
   davidsonian: 12 * 60 * 60_000,
   "events-digest": 8 * 24 * 60 * 60_000,
   "davidson-news": 12 * 60 * 60_000,

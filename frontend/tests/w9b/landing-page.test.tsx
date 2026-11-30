@@ -96,7 +96,7 @@ describe("/ for visitors", () => {
     expect(screen.getByTestId("facts-slot")).toBeInTheDocument();
     // Truthful copy only.
     expect(document.body.textContent).not.toMatch(/Gemini|Powered by/i);
-    expect(document.body).toHaveTextContent("not an official Davidson College service");
+    expect(document.body).toHaveTextContent("not a Davidson College service");
   });
 
   it("describes every section while all of them can be used", async () => {

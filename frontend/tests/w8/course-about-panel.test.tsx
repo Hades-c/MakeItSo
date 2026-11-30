@@ -136,7 +136,7 @@ describe("CourseAboutPanel", () => {
     if (kind === "consent_required") {
       expect(
         screen.getByRole("link", { name: "Turn on AI features in your profile" }),
-      ).toHaveAttribute("href", "/profile");
+      ).toHaveAttribute("href", "/profile#ai-features");
     }
   });
 

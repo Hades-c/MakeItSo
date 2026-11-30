@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { SectionCard } from "@/components/ui/section-card";
 import { provenance, runHeads, SourceLine, SourceNote, viaLabel } from "@/components/ui/source-tag";
 import { SOURCES } from "@/lib/sources";
@@ -140,7 +141,19 @@ export function SummersCard({ views }: { views: readonly SummerView[] }) {
                   {view.timing ? (
                     <>
                       <dt className="font-semibold text-fg">{view.timing.label}</dt>
-                      <dd className="min-w-0 text-fg-2">{view.timing.text}</dd>
+                      <dd className="min-w-0 text-fg-2">
+                        {view.timing.text}
+                        {view.deadlinePassed ? (
+                          // The published text stays; the date it names is behind us (the plan's
+                          // registration card says "Passed" the same way).
+                          <>
+                            {" "}
+                            <Badge variant="neutral" data-testid="deadline-passed">
+                              Passed
+                            </Badge>
+                          </>
+                        ) : null}
+                      </dd>
                     </>
                   ) : null}
                 </dl>

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { describe, expect, it } from "vitest";
 import { FIXTURES_NOW, insertStudent, planDoc, withPlanDb } from "./helpers";
+import { describeDeadlines } from "@/app/(hub)/plan/_lib/deadlines";
 import { AddPlanItemBodySchema } from "@/lib/api/plan";
 import { WebTreeListSchema, type WebTreeList } from "@/lib/types/plan";
 import Plan from "@/models/Plan";
@@ -344,10 +345,29 @@ describe("the report", () => {
       ["calendar:f26-schedules-available", "2026-11-06", null, "17:00", "registrar"],
       ["calendar:f26-adddrop-november", "2026-11-09", "2026-11-13", "07:00", "registrar"],
       ["calendar:f26-adddrop-ends", "2026-11-13", null, "17:00", "registrar"],
+      // The term's own add/drop rows follow: on Dec 3 everything above has passed, and these are what is ahead.
+      ["calendar:s27-adddrop-opens", "2027-01-05", null, "07:00", "registrar"],
+      ["calendar:s27-adddrop-week1", "2027-01-19", "2027-01-22", "07:00", "registrar"],
+      ["calendar:s27-adddrop-week2", "2027-01-22", "2027-01-29", "17:01", "registrar"],
+      ["calendar:s27-drop-deadline", "2027-01-29", null, "17:00", "registrar"],
     ]);
+    // On Dec 3 the five Fall rows read "Passed" and the January rows are ahead. Week 1 has no closing row of
+    // its own in the list, so no closing time is made up for it; week 2 closes with the last day to drop.
+    const dec3 = describeDeadlines(report.deadlines, new Date("2026-12-03T10:00:00-05:00"));
+    expect(dec3.slice(0, 5).every((row) => row.state === "past")).toBe(true);
+    expect(dec3.slice(5).map((row) => [row.when, row.relative])).toEqual([
+      ["Tue, Jan 5, 7:00a", "In 33 days"],
+      ["Tue, Jan 19, 7:00a – Fri, Jan 22", "In 47 days"],
+      ["Fri, Jan 22, 5:01p – Fri, Jan 29, 5:00p", "In 50 days"],
+      ["Fri, Jan 29, 5:00p", "In 57 days"],
+    ]);
+    // Fall 2027's own rows are not in the 2026-2027 calendar; Spring's WebTree row is about Fall, not Spring.
     expect(registrationDeadlines("202701").map((d) => d.id)).toEqual([
       "calendar:s27-webtree-fall27",
     ]);
+    expect(registrationDeadlines("202602").map((d) => d.id)).not.toContain(
+      "calendar:s27-webtree-fall27",
+    );
     expect(registrationDeadlines("203001")).toEqual([]);
     expect(report.copyText).toBe(
       "Spring 2027 WebTree preferences (from MakeItSo; unofficial: enter them in WebTree yourself)\n(no choices yet)",

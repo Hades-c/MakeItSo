@@ -104,7 +104,7 @@ const CAREER: Partial<PrepSheet> = {
     url: "https://davidson.joinhandshake.com/appointments",
     printedUrl: "davidson.joinhandshake.com/appointments",
     publishedAt:
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
     checked: "Sep 30, 2026",
   },
 };
@@ -350,7 +350,7 @@ describe("the prep sheet for the Matthews Center", () => {
       within(section).getByRole("link", { name: /its career-planning roadmap page/ }),
     ).toHaveAttribute(
       "href",
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
     );
   });
 

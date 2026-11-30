@@ -330,6 +330,22 @@ describe("4-year plan tab", () => {
     ).not.toBeChecked();
   });
 
+  it("says which rules are shown when the student's catalog year has none checked", () => {
+    // Earlier or later than the verified editions alike (server/content/requirements resolveGraduationRules):
+    // the sentence promises nothing about rules to come.
+    const data = fourYear();
+    render(
+      <FourYearTab
+        loaded={{ ok: true, data: { ...data, progress: { ...data.progress, rulesExact: false } } }}
+      />,
+    );
+    expect(
+      screen.getByText(
+        /MakeItSo has not checked the rules for your catalog year; the 2025-2026 rules are shown\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("edits a course: only the changed fields are patched", async () => {
     const user = userEvent.setup();
     const data = fourYear({ plan: { ...fourYear().plan, legacy: false } });
@@ -592,7 +608,7 @@ describe("Suggestions tab", () => {
     expect(screen.getByTestId("ai-gate")).toHaveTextContent("Turn on AI features in your profile");
     expect(screen.getByRole("link", { name: "Open your profile" })).toHaveAttribute(
       "href",
-      "/profile",
+      "/profile#ai-features",
     );
     expect(screen.queryByTestId("suggestion")).toBeNull();
     unmount();
