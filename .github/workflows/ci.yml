@@ -78,6 +78,9 @@ jobs:
         env:
           # Reuse the build from the previous step.
           E2E_SKIP_BUILD: "1"
+          # Also start the "switched off" server (ratings, alumni directory and Moodle import off, no mail
+          # provider) so tests/e2e/switched-off.spec.ts runs (frontend/playwright.config.ts).
+          E2E_OFF_PORT: "3213"
 
       - name: Upload Playwright report
         if: ${{ failure() }}
