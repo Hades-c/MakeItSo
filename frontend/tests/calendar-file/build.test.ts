@@ -278,9 +278,9 @@ describe("buildCalendarFile", () => {
       ],
     });
     expect(withOne.events.map((event) => event.summary)).toEqual(["Summer reading"]);
-    expect(
-      new ICAL.Component(ICAL.parse(withOne.text)).getAllSubcomponents("vevent"),
-    ).toHaveLength(1);
+    expect(new ICAL.Component(ICAL.parse(withOne.text)).getAllSubcomponents("vevent")).toHaveLength(
+      1,
+    );
   });
 
   it("round-trips through the feed parser: same titles, instants, all-day days and ids", () => {
