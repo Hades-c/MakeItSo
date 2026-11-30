@@ -24,6 +24,7 @@ import {
 } from "./_lib/filters";
 import { CareerCard } from "./_components/career-card";
 import { CareerFilters } from "./_components/career-filters";
+import { loadYourPaths } from "./_lib/your-paths";
 
 /**
  * /careers (PLAN §3): the 24 career paths from the curated content (server/content/careers.ts), grouped by cluster,
@@ -34,6 +35,11 @@ import { CareerFilters } from "./_components/career-filters";
  * the 720-1179px rail has no room to show, so the header links to it (while the Alumni section is on). The header
  * also opens the Davidson Connect preview (fictional sample profiles, /alumni/preview) while FEATURE_ALUMNI_PREVIEW
  * is on, named and marked as such, so the sample data is never taken for the verified directory.
+ *
+ * "Your paths": when the student chose career interests (onboarding's last step, or Profile > Interests), those
+ * paths come first under that heading, with an "Edit" link to Profile's Interests. They obey the filters like every
+ * other card and stay in their clusters below as well, so the list by cluster is always complete. Nothing is
+ * rendered when none are chosen (or none match the filters). A lookup of stored slugs, no AI (./_lib/your-paths).
  */
 export async function generateMetadata(): Promise<Metadata> {
   return featureMetadata("careers", { title: "Careers" });
@@ -45,7 +51,7 @@ export default async function CareersPage({
   await requireFeature("careers");
   // Its own sign-in check: the hub layout renders in parallel with the page, so a page relying on the layout
   // alone streams its content into the signed-out visitor's redirect.
-  await requireUser();
+  const user = await requireUser();
   const filters = parseCareerFilters((await searchParams) ?? {});
   const groups = careersByCluster();
   const shown = new Set(filterCareers(CAREERS, filters));
@@ -53,6 +59,7 @@ export default async function CareersPage({
     .map((group) => ({ ...group, careers: group.careers.filter((career) => shown.has(career)) }))
     .filter((group) => group.careers.length > 0);
   const filtered = filters.cluster !== null || filters.q !== "";
+  const yours = (await loadYourPaths(user.id)).filter((career) => shown.has(career));
   const flags = loadFlags();
   const alumni = featureEnabled(flags, "alumni");
   const preview = alumniPreviewEnabled(flags);
@@ -99,6 +106,39 @@ export default async function CareersPage({
         />
       ) : (
         <div className="flex flex-col gap-8">
+          {yours.length > 0 ? (
+            <section aria-labelledby="your-paths" data-testid="your-paths">
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <h2
+                  id="your-paths"
+                  className="font-display text-lg font-strong tracking-title text-fg"
+                >
+                  Your paths{" "}
+                  <span className="font-sans text-xs font-medium text-fg-3 tabular-nums">
+                    {yours.length}
+                  </span>
+                </h2>
+                <Link
+                  href={`${routes.profile()}#interests`}
+                  // "Edit" alone names nothing out of context; the name starts with the visible word (WCAG 2.5.3).
+                  aria-label="Edit your paths in your profile"
+                  className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-end rounded-sm text-sm font-semibold link md:min-h-0 md:min-w-0"
+                >
+                  Edit
+                </Link>
+              </div>
+              <p className="mb-3 text-sm text-fg-2">
+                The career paths you chose as interests. Each one is also in its cluster below.
+              </p>
+              <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {yours.map((career) => (
+                  <li key={career.slug} className="min-w-0">
+                    <CareerCard career={career} yours />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {visibleGroups.map((group) => {
             const headingId = `cluster-${clusterSlug(group.cluster)}`;
             return (

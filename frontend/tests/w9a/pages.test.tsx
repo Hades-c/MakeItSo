@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { filterCareers } from "@/app/(hub)/careers/_lib/filters";
 import { CAREER_CLUSTERS } from "@/lib/types/content";
@@ -11,6 +11,15 @@ import { CAREERS, getCareer } from "@/server/content/careers";
  */
 
 const next = vi.hoisted(() => ({ connection: vi.fn(async () => undefined) }));
+// "Your paths" reads the student's interests from their profile (the database); each test says what they chose.
+const profile = vi.hoisted(() => ({ interests: [] as string[], fails: false }));
+vi.mock("@/server/auth", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getProfile: async () => {
+    if (profile.fails) throw new Error("no database here");
+    return { interests: profile.interests };
+  },
+}));
 // The flagged pages check the session themselves (requireUser); a signed-in student here.
 vi.mock("@/server/auth/session", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -53,6 +62,8 @@ const slug = (value: string) => ({ params: Promise.resolve({ slug: value }) });
 
 afterEach(() => {
   next.connection.mockClear();
+  profile.interests = [];
+  profile.fails = false;
 });
 
 describe("/careers", () => {
@@ -67,6 +78,62 @@ describe("/careers", () => {
     expect(screen.queryByTestId("careers-count")).toBeNull();
     // Per request, never at build time.
     expect(next.connection).toHaveBeenCalled();
+  });
+
+  it("shows the paths a student chose first, under “Your paths”, with a way to edit them", async () => {
+    // Stored in the order picked, with one slug that is no longer a career path.
+    profile.interests = ["law", "software-engineering", "retired-path"];
+    render(await careersPage.default(search({})));
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings[0]).toBe("Your paths 2");
+    expect(headings[1]).toMatch(/^Technology/);
+    const yours = screen.getByRole("region", { name: /^Your paths/ });
+    // In the page's own order (clusters), not the order picked; the unknown slug is dropped.
+    const order = CAREERS.filter((c) => ["law", "software-engineering"].includes(c.slug));
+    expect(
+      within(yours)
+        .getAllByRole("article")
+        .map((a) => a.getAttribute("data-your-path")),
+    ).toEqual(order.map((c) => c.slug));
+    expect(within(yours).getByRole("link", { name: "Software Engineering" })).toHaveAttribute(
+      "href",
+      "/careers/software-engineering",
+    );
+    const edit = within(yours).getByRole("link", { name: "Edit your paths in your profile" });
+    expect(edit).toHaveTextContent("Edit");
+    expect(edit).toHaveAttribute("href", "/profile#interests");
+    // The clusters below stay complete, one data-career per path, and no heading id is used twice.
+    const all = screen.getAllByRole("article");
+    expect(all.filter((a) => a.hasAttribute("data-career"))).toHaveLength(CAREERS.length);
+    const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("renders no “Your paths” when none are chosen, none match the filters, or the profile cannot be read", async () => {
+    render(await careersPage.default(search({})));
+    expect(screen.queryByTestId("your-paths")).toBeNull();
+    expect(screen.queryByText("Your paths")).toBeNull();
+    cleanup();
+
+    profile.interests = ["law", "software-engineering"];
+    render(await careersPage.default(search({ cluster: "health" })));
+    expect(screen.queryByTestId("your-paths")).toBeNull();
+    cleanup();
+    // A filter that keeps one of them keeps that one.
+    render(await careersPage.default(search({ q: "software" })));
+    expect(
+      within(screen.getByTestId("your-paths"))
+        .getAllByRole("article")
+        .map((a) => a.getAttribute("data-your-path")),
+    ).toEqual(["software-engineering"]);
+    cleanup();
+
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    profile.fails = true;
+    render(await careersPage.default(search({})));
+    expect(screen.queryByTestId("your-paths")).toBeNull();
+    expect(screen.getAllByRole("article")).toHaveLength(CAREERS.length);
+    expect(log).toHaveBeenCalledWith("[careers] could not load your paths:", expect.any(Error));
   });
 
   it("filters by cluster and text from the URL", async () => {
