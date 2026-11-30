@@ -57,6 +57,80 @@ describe("normalizeDigest", () => {
     expect(items.map((i) => i.title)).toEqual(["Concert"]);
   });
 
+  it("an event a newer issue moved is listed once, at its new time", () => {
+    // The live archive on 2026-11-30: one booking, 5:30 pm under one title in the older issues, then 4:30 pm
+    // under another in the newer ones. Every sync re-reads the older issues too.
+    const booking = "https://www.davidson.edu/events/booking/60aece62-1a03-4bab-acf4-e695758cd35c";
+    const entry = (href: string, title: string, when: string) =>
+      `<h3><a href="${href}"><span>${title}</span></a></h3><strong><em>${when}</em></strong>`;
+    const other = entry(
+      "https://www.davidson.edu/events/booking/other",
+      "Holiday Gala",
+      "Dec 04, 2026 08:00 pm",
+    );
+    const issue = (id: number, pubDate: string, body: string) =>
+      `<title>Issue ${id}</title><link>https://us6.campaign-archive.com/?u=a&amp;id=${id}</link><pubDate>${pubDate}</pubDate><description><![CDATA[${body}]]></description>`;
+    const moved = parseRss(
+      rss([
+        issue(
+          2,
+          "Fri, 27 Nov 2026 15:00:00 +0000",
+          entry(
+            booking,
+            "Fall Art Symposium - Combined group presentations",
+            "Dec 03, 2026 04:30 pm",
+          ) + other,
+        ),
+        issue(
+          1,
+          "Fri, 13 Nov 2026 15:00:00 +0000",
+          entry(booking, "Fall Art Symposium - Art History Capstone", "Dec 03, 2026 05:30 pm") +
+            other +
+            // Listed by the older issue alone: still an event.
+            entry(
+              "https://www.davidson.edu/events/booking/only-old",
+              "Winter Concert",
+              "Dec 05, 2026 07:30 pm",
+            ),
+        ),
+      ]),
+    );
+    const now = new Date("2026-12-03T15:00:00Z");
+    const { items } = normalizeDigest(moved, context("events-digest", "events", now));
+    expect(items.map((i) => [i.title, i.startsAt?.toISOString()])).toEqual([
+      ["Fall Art Symposium - Combined group presentations", "2026-12-03T21:30:00.000Z"],
+      ["Holiday Gala", "2026-12-05T01:00:00.000Z"],
+      ["Winter Concert", "2026-12-06T00:30:00.000Z"],
+    ]);
+  });
+
+  it("a newer issue that moved an event to a day now past still withdraws the old listing", () => {
+    const html = (when: string) =>
+      `<![CDATA[<h3><a href="https://www.davidson.edu/events/booking/abc"><span>Talk</span></a></h3><strong><em>${when}</em></strong>]]>`;
+    const moved = parseRss(
+      rss([
+        `<title>Issue 2</title><link>https://us6.campaign-archive.com/?u=a&amp;id=2</link><pubDate>Tue, 29 Sep 2026 15:00:00 +0000</pubDate><description>${html("Sep 29, 2026 07:00 pm")}</description>`,
+        `<title>Issue 1</title><link>https://us6.campaign-archive.com/?u=a&amp;id=1</link><pubDate>Fri, 25 Sep 2026 15:00:00 +0000</pubDate><description>${html("Oct 20, 2026 07:00 pm")}</description>`,
+      ]),
+    );
+    expect(normalizeDigest(moved, context("events-digest")).items).toEqual([]);
+  });
+
+  it("one issue listing an event page at two times keeps both", () => {
+    const entry = (when: string) =>
+      `<h3><a href="https://www.davidson.edu/events/booking/abc"><span>Play</span></a></h3><strong><em>${when}</em></strong>`;
+    const twice = parseRss(
+      rss([
+        `<title>Issue 1</title><link>https://us6.campaign-archive.com/?u=a&amp;id=1</link><pubDate>Fri, 25 Sep 2026 15:00:00 +0000</pubDate><description><![CDATA[${entry("Oct 20, 2026 07:00 pm")}${entry("Oct 21, 2026 07:00 pm")}]]></description>`,
+      ]),
+    );
+    const { items } = normalizeDigest(twice, context("events-digest"));
+    expect(items.map((i) => i.startsAt?.toISOString())).toEqual([
+      "2026-10-20T23:00:00.000Z",
+      "2026-10-21T23:00:00.000Z",
+    ]);
+  });
+
   it("an issue whose layout yields no events is kept as a news item linking to the issue", () => {
     const changed = parseRss(
       rss([
