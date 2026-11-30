@@ -3,7 +3,8 @@ import { Info, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ApiClientError } from "@/lib/api/client";
-import { AI_FAILURE_MESSAGES, type AiFailure, type AiFailureKind } from "@/lib/types/ai";
+import type { AiFailure } from "@/lib/types/ai";
+import { AI_FAILURE_MESSAGES, type AiFailureKind } from "@/lib/types/ai-constants";
 import { cn } from "@/lib/utils";
 
 /**

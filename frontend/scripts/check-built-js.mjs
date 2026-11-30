@@ -13,10 +13,12 @@ export const KEY_ROUTES = ["/today", "/courses", "/courses/[term]/[code]", "/pla
 
 /**
  * Temporary ceilings (KB gzipped) for key pages over the budget, so they cannot grow while the gap is closed: a
- * page with a ceiling only warns while it stays under it. Client islands carry no zod (they
- * call the API through lib/api/endpoints.ts), and /plan loads only its default view's islands up front
- * (app/(hub)/plan/_components/lazy-islands.tsx), which put it just under 200 KB: growth in the Next semester view
- * or in code it shares has to be paid for there. Delete an entry as soon as its page is back under the budget.
+ * page with a ceiling only warns while it stays under it. The key pages' client islands carry no zod (they
+ * call the API through lib/api/endpoints.ts; Nov 30, 2026: /profile, /register, /verify, /forgot-password,
+ * /onboarding and /design, none of them a key page, load it up front), and /plan loads only its default view's
+ * islands up front (app/(hub)/plan/_components/lazy-islands.tsx), which put it just under 200 KB: growth in the
+ * Next semester view or in code it shares has to be paid for there. Delete an entry as soon as its page is back
+ * under the budget.
  */
 /** @type {Record<string, number>} */
 export const TEMPORARY_CEILINGS_KB = {

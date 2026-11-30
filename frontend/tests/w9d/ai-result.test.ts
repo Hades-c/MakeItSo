@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   aiErrorCopy,
@@ -121,5 +123,23 @@ describe("REGENERATION_HINT", () => {
     expect(REGENERATION_HINT).toMatch(/summer/);
     // One name for the action whatever the panel's button says ("Draft a new plan", "Pick again").
     expect(REGENERATION_HINT).not.toMatch(/draft/i);
+  });
+});
+
+describe("ai-result.tsx", () => {
+  // The panels that render it are client islands, and lib/types/ai builds zod schemas: one value imported from it
+  // put all of zod (32 KB gzipped) in the career page's first-load JavaScript (docs/CONTRACTS.md, lib/api/*.ts).
+  it("takes only types from lib/types/ai; its constants come from the zod-free lib/types/ai-constants", () => {
+    const source = readFileSync(
+      path.join(process.cwd(), "app/(hub)/careers/[slug]/_components/ai-result.tsx"),
+      "utf8",
+    );
+    const fromSchemas = source
+      .split("\n")
+      .filter((line) => line.startsWith("import ") && line.endsWith('from "@/lib/types/ai";'));
+    expect(fromSchemas).toEqual(['import type { AiFailure } from "@/lib/types/ai";']);
+    expect(source).toContain(
+      'import { AI_FAILURE_MESSAGES, type AiFailureKind } from "@/lib/types/ai-constants";',
+    );
   });
 });
