@@ -47,6 +47,9 @@ async function signOutFromMenu(page: Page) {
   await page.getByRole("button", { name: /Account menu/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
+  // Signing out loads /login afresh, and the address changes before the page's scripts have run: text typed into
+  // the form before then is lost when React takes it over, so wait as page.goto does.
+  await page.waitForLoadState("load");
 }
 
 test("landing page renders with security headers", async ({ page }) => {
