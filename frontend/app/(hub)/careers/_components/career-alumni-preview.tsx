@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { FlaskConical, Users } from "lucide-react";
-import { SAMPLE_PROFILES_SENTENCE } from "@/app/(hub)/alumni/preview/_components/preview-notice";
+import {
+  PREVIEW_NAME,
+  SAMPLE_PROFILES_SENTENCE,
+} from "@/app/(hub)/alumni/preview/_components/preview-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/ui/section-card";
@@ -10,7 +13,7 @@ import { sampleAlumniCountForCareer } from "@/server/content/alumni-sample";
 import { alumniPreviewEnabled, loadFlags } from "@/server/features";
 
 /**
- * The career page's way into the Davidson Connect preview (/alumni/preview?career=<slug>), right after the verified
+ * The career page's way into the alumni directory concept (/alumni/preview?career=<slug>), right after the verified
  * "Alumni on this path" card: a separate card, titled and badged as a preview with sample data, so the fictional
  * profiles are never read as this path's verified alumni. It shows no profile itself, only how many sample
  * profiles the link leads to. Only while FEATURE_ALUMNI_PREVIEW (and Careers) is on; any signed-in student.
@@ -23,7 +26,7 @@ export function CareerAlumniPreview({ career }: { career: Career }) {
       id="alumni-preview"
       title={
         <>
-          Davidson Connect preview
+          {PREVIEW_NAME}
           <Badge variant="warning">
             <FlaskConical aria-hidden />
             Sample data

@@ -58,7 +58,7 @@ describe("hub navigation", () => {
 
   it("finds the section of a path whether or not it is shown", () => {
     expect(navSectionOf("/alumni")).toBe("alumni");
-    // The Davidson Connect preview (sample data) is a Careers page, not the verified Alumni directory.
+    // The alumni directory concept (sample data) is a Careers page, not the verified Alumni directory.
     expect(navSectionOf("/alumni/preview")).toBe("careers");
     expect(navSectionOf("/alumni/previews")).toBe("alumni");
     expect(navSectionOf("/events/whatever")).toBe("events");
@@ -96,7 +96,7 @@ describe("hub navigation with sections hidden", () => {
     expect(activeNavKey("/today", "tabs", CORE)).toBe("today");
   });
 
-  it("marks Careers, never Alumni, on the Davidson Connect preview, whether or not Alumni is shown", () => {
+  it("marks Careers, never Alumni, on the alumni directory concept, whether or not Alumni is shown", () => {
     for (const nav of [
       [...CORE, "careers", "alumni"],
       [...CORE, "careers"],

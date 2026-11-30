@@ -93,7 +93,7 @@ describe("POST /api/ai/cold-email", () => {
     expect(mockAiRequests()).toHaveLength(0);
   });
 
-  it("never drafts to a Davidson Connect preview profile (fictional sample data)", async () => {
+  it("never drafts to an alumni directory concept profile (fictional sample data)", async () => {
     await signIn();
     for (const sample of SAMPLE_ALUMNI) {
       const res = await post({ alumnusId: sample.id, careerSlug: sample.careerPathSlugs[0] });
