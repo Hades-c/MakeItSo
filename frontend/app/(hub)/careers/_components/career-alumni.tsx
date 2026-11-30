@@ -10,6 +10,7 @@ import { isMailAvailable } from "@/server/auth/mailer";
 import { getSessionUser } from "@/server/auth/session";
 import { ALUMNI_CHECKED_AT, alumniForCareer } from "@/server/content/alumni";
 import { loadFlags } from "@/server/features";
+import { loadSupportEmail } from "@/server/support";
 
 /**
  * Verified alumni on this career path (PLAN §1, §3): only while the Alumni section is on
@@ -40,7 +41,11 @@ export async function CareerAlumni({ career }: { career: Career }) {
       count={alumni.length}
       link={{ href: routes.alumni({ career: career.slug }), label: "All alumni" }}
     >
-      <ProvenanceLine checkedAt={ALUMNI_CHECKED_AT} className="-mt-1.5 mb-3" />
+      <ProvenanceLine
+        checkedAt={ALUMNI_CHECKED_AT}
+        supportEmail={loadSupportEmail()}
+        className="-mt-1.5 mb-3"
+      />
       {alumni.length > 0 ? (
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" data-testid="career-alumni">
           {alumni.map((alumnus) => (
