@@ -46,7 +46,7 @@ describe("alumni channels", () => {
       expect(record.verifiedAt).toBe("2026-11-30");
     }
     expect(ALUMNI_CHANNELS_CHECKED_AT).toBe("2026-11-30");
-    // The same page the Davidson Connect preview already cites for what Davidson Connect is.
+    // The same page the alumni directory concept already cites for what Davidson Connect is.
     expect(channel("davidson-connect").sources).toContain(
       "https://www.davidson.edu/alumni-and-families/alumni-careers-networking",
     );

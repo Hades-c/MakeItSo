@@ -6,12 +6,17 @@ import { ExternalLink } from "./external-link";
 
 /**
  * "Find Davidson alumni": what a career page shows in place of "Alumni on this path" while MakeItSo's alumni
- * directory is switched off (FEATURE_ALUMNI=false; career-alumni.tsx decides). Plain links to Davidson's own
- * channels (server/content/alumni-channels.ts), each with the Davidson pages that publish it named quietly beside
- * it ("via Alumni & Families", "via Matthews Center"; once per run of rows from the same pages) and the day the
- * links were checked. No person is named, nothing is searched or fetched, and no AI is involved; the card says in
- * plain words that MakeItSo lists no alumni and is not connected to these sites, so nothing here reads as
- * Davidson's endorsement of MakeItSo. Presentational: the caller passes the channels in.
+ * directory is switched off (FEATURE_ALUMNI=false; career-alumni.tsx decides). Plain links to the channels
+ * Davidson's own pages point to (server/content/alumni-channels.ts), each with the Davidson pages that publish it
+ * named quietly beside it ("via Alumni & Families", "via Matthews Center"; once per run of rows from the same
+ * pages) and the day the links were checked. No person is named, nothing is searched or fetched, and no AI is
+ * involved; the card says in plain words that MakeItSo lists no alumni and is not connected to these sites, so
+ * nothing here reads as Davidson's endorsement of MakeItSo.
+ *
+ * The intro says only what is true of all four links: Davidson's pages point to them, and each leaves MakeItSo.
+ * It does not say the college runs them or that they are the college's own sites: three are not on davidson.edu
+ * (LinkedIn, Handshake, davidsonconnect.com), and no page read says who operates Davidson Connect.
+ * Presentational: the caller passes the channels in.
  */
 export function CareerAlumniChannels({
   channels,
@@ -25,8 +30,8 @@ export function CareerAlumniChannels({
   return (
     <SectionCard id="alumni" title="Find Davidson alumni">
       <p className="text-sm text-fg-2" data-testid="alumni-channels-intro">
-        MakeItSo lists no alumni. Davidson runs these channels itself: the links below go to the
-        college’s own sites.
+        MakeItSo lists no alumni. These are the channels Davidson’s own pages point to; each link
+        leaves MakeItSo for the site named.
       </p>
       <ul className="mt-3 flex flex-col divide-y divide-line" data-testid="alumni-channels">
         {channels.map((channel, i) => (

@@ -5,7 +5,7 @@ import { defineContent, latestVerifiedAt } from "@/server/content/define";
 import { getLink } from "@/server/content/links";
 
 /**
- * Davidson's OWN channels for finding alumni: what a career page links while MakeItSo's alumni directory is
+ * The channels Davidson's own pages point to for finding alumni: what a career page links while MakeItSo's alumni directory is
  * switched off (FEATURE_ALUMNI=false; app/(hub)/careers/_components/career-alumni-channels.tsx, "Find Davidson
  * alumni"). MakeItSo holds no alumni data for this card and is not connected to any of these sites: it only links
  * them, with the Davidson page that publishes each link and the day it was checked.

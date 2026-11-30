@@ -220,7 +220,7 @@ describe("CareerAlumni (on a career page)", () => {
     expectNoAlumniData();
   });
 
-  it("while the Alumni section is off, routes to Davidson's own channels and shows no alumni data", async () => {
+  it("while the Alumni section is off, routes to the channels Davidson's pages point to and shows no alumni data", async () => {
     vi.stubEnv("FEATURE_ALUMNI", "false");
     for (const user of [VERIFIED, UNVERIFIED, LEGACY]) {
       state.user = user;
@@ -250,9 +250,15 @@ describe("CareerAlumni (on a career page)", () => {
     await renderAsync(CareerAlumni({ career }));
     const card = screen.getByRole("region", { name: "Find Davidson alumni" });
     expect(screen.getByTestId("alumni-channels-intro")).toHaveTextContent(
-      "MakeItSo lists no alumni. Davidson runs these channels itself: the links below go to the college’s own sites.",
+      "MakeItSo lists no alumni. These are the channels Davidson’s own pages point to; each link leaves MakeItSo for the site named.",
     );
     const links = within(card).getAllByRole("link");
+    // Three of the four are not on davidson.edu, so the card never calls them "the college's own sites" and
+    // never says who runs them.
+    expect(
+      links.filter((a) => !new URL(a.getAttribute("href")!).hostname.endsWith("davidson.edu")),
+    ).toHaveLength(3);
+    expect(card).not.toHaveTextContent(/Davidson runs|college’s own sites|runs these channels/);
     expect(links.map((a) => [a.textContent?.trim(), a.getAttribute("href")])).toEqual([
       ["Davidson Connect", "https://davidsonconnect.com/"],
       ["Davidson College Network on LinkedIn", "https://www.linkedin.com/groups/61711/"],
