@@ -37,7 +37,7 @@ import { BREAK_TEXT, WRAP_CHIP } from "./wrap";
 
 /**
  * The course page's cards (PLAN §3 /courses/[term]/[code], Lakeside course.html): the index-card header, About
- * (official description, requirements, "Also counts for", prerequisites), Other terms (availability per term,
+ * (official description, requirements, the majors and minors that mention it, prerequisites), Other terms (availability per term,
  * PLAN §5) and the week grid against the student's plan. Server components. The header's quiet line under the
  * seats is the page's one source line ("Course schedule · seats as of Sep 30, 12:00 PM").
  */
@@ -289,8 +289,8 @@ export function CourseAboutCard({
   programs: CoursePrograms | null;
   disclaimer: string;
   /**
-   * "all": the description, then what the course counts for and its prerequisites (one card). The course page
-   * splits it when the AI summary leads: "facts" (counts for + prerequisites, near the top) and "description"
+   * "all": the description, then the requirements it fills, the programs that mention it and its prerequisites
+   * (one card). The course page splits it when the AI summary leads: "facts" (those three, near the top) and "description"
    * (the official text, at the bottom).
    */
   part?: "all" | "facts" | "description";
@@ -373,10 +373,14 @@ export function CourseAboutCard({
             <p className="mt-1.5 text-xs text-fg-3">{disclaimer}</p>
           </dd>
 
-          <dt className="text-xs font-medium text-fg-3 md:pt-0.5">Also counts for</dt>
+          {/* The majors and minors whose catalog text MENTIONS this course. Never "counts for": the same text names
+              prerequisites and the courses a program excepts ("POL courses numbered 200, 300, or 400 (Except POL
+              385 and POL 389.)" lists POL 385), so a mention is all that can be said; each name links the
+              program's own catalog page (tests/programs/mentions.test.ts). */}
+          <dt className="text-xs font-medium text-fg-3 md:pt-0.5">Majors and minors</dt>
           <dd
             className="min-w-0"
-            data-testid="also-counts-for"
+            data-testid="program-mentions"
             {...(catalogLine ? provenance(["catalog"]) : {})}
           >
             {programs === null ? (
@@ -393,21 +397,28 @@ export function CourseAboutCard({
             ) : programs.matches.length === 0 ? (
               <span className="text-fg-2">No major or minor in the catalog names this course.</span>
             ) : (
-              <ul className="flex flex-col gap-1">
-                {programs.matches.map((match) => (
-                  <li key={match.name} data-source="catalog">
-                    <a
-                      href={match.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center link md:inline md:min-h-0"
-                    >
-                      {match.name}
-                      <span className="sr-only">, catalog page (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <p className="text-fg-2">Mentioned in the catalog’s requirements for:</p>
+                <ul className="mt-1 flex flex-col gap-1">
+                  {programs.matches.map((match) => (
+                    <li key={match.name} data-source="catalog">
+                      <a
+                        href={match.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center link md:inline md:min-h-0"
+                      >
+                        {match.name}
+                        <span className="sr-only">, catalog page (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1.5 text-xs text-fg-2" data-testid="program-mentions-caveat">
+                  A mention only: a program’s text also names prerequisites and courses it excludes.
+                  Open the program’s page to see whether this course counts.
+                </p>
+              </>
             )}
             {programs && catalogLine ? (
               <SourceLine className="mt-1.5">

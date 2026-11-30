@@ -1,0 +1,167 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  E2E_OFF_ORIGIN,
+  expectAllAttributed,
+  horizontalOverflow,
+  isMobile,
+  PASSWORD,
+  seriousViolations,
+  smallTapTargets,
+  uniqueEmail,
+} from "./helpers";
+
+/**
+ * What MakeItSo shows with the switches an owner can turn off turned off, on the third e2e server
+ * (playwright.config.ts, started only when E2E_OFF_PORT is set; CI sets it): RMP_ENABLED=false,
+ * FEATURE_ALUMNI=false, MOODLE_IMPORT_ENABLED=false, no mail provider (MAIL_PROVIDER=none) and a SUPPORT_EMAIL.
+ * Every page must say what is true in that state: no promise of a verification code, a privacy notice that
+ * names neither RateMyProfessors nor an alumni directory and reads Moodle as not available, career pages that
+ * link Davidson's own alumni channels instead of an empty space, and no trace of ratings on a course page.
+ */
+
+test.skip(
+  E2E_OFF_ORIGIN === null,
+  "needs the switched-off server: set E2E_OFF_PORT (see playwright.config.ts)",
+);
+test.use({ baseURL: E2E_OFF_ORIGIN ?? undefined });
+
+const SUPPORT_EMAIL = "help@makeitso.example";
+
+async function checkPage(page: Page) {
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  expect(await seriousViolations(page)).toEqual([]);
+  if (isMobile(page)) expect(await smallTapTargets(page), "tap targets under 44px").toEqual([]);
+}
+
+/** A new @davidson.edu account on this server (nobody can verify here: there is no mail), marked onboarded. */
+async function student(page: Page, prefix: string): Promise<void> {
+  const origin = { origin: E2E_OFF_ORIGIN! };
+  const email = uniqueEmail(prefix);
+  const res = await page.request.post("/api/auth/register", {
+    data: { name: "Olive Off", email, password: PASSWORD },
+    headers: origin,
+  });
+  expect(res.status()).toBe(202);
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  const onboarded = await page.request.patch("/api/profile", {
+    data: { onboarded: true },
+    headers: origin,
+  });
+  expect(onboarded.status()).toBe(200);
+}
+
+test("sign-up promises no verification code, and the contact is the published address", async ({
+  page,
+}) => {
+  await page.goto("/register");
+  await expect(page.getByLabel("Email")).toHaveAccessibleDescription(
+    "Your @davidson.edu address. Email verification is not available yet, so no code is sent.",
+  );
+  await expect(page.locator("body")).not.toContainText("We send it a code");
+  expect(await seriousViolations(page)).toEqual([]);
+
+  await page.goto("/forgot-password");
+  await expect(page.getByText("Password reset by email is not available yet.")).toBeVisible();
+  const contact = page.getByRole("link", { name: SUPPORT_EMAIL });
+  await expect(contact).toHaveAttribute("href", `mailto:${SUPPORT_EMAIL}`);
+  await expect(page.locator("body")).not.toContainText(/GitHub|public issue/);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test("the privacy notice describes only what is switched on", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByText(/^Last updated November 30, 2026$/i)).toBeVisible();
+  const body = page.locator("main");
+  await expect(page.getByTestId("privacy-sources")).toContainText(
+    "MakeItSo shows no professor ratings.",
+  );
+  await expect(body).not.toContainText("RateMyProfessors");
+  await expect(page.getByTestId("privacy-alumni-off")).toContainText(
+    "MakeItSo shows no alumni directory.",
+  );
+  await expect(body).not.toContainText("The alumni directory lists");
+  await expect(
+    page.getByRole("heading", { name: "Moodle calendar import (not available)" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("privacy-moodle-off")).toContainText(
+    "Moodle calendar import is not available right now.",
+  );
+  await expect(body).not.toContainText("you can connect your Moodle calendar");
+  await expect(
+    page.locator("#contact").locator("xpath=..").getByRole("link", { name: SUPPORT_EMAIL }),
+  ).toHaveAttribute("href", `mailto:${SUPPORT_EMAIL}`);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test("a career page links Davidson's own alumni channels, sourced, and the directory is gone", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await student(page, "e2e-off-careers");
+
+  await page.goto("/careers");
+  await expect(page.getByRole("heading", { level: 1, name: "Careers" })).toBeVisible();
+  await expect(page.locator('main a[href="/alumni"]')).toHaveCount(0);
+  await expect(page.locator('a[href="/alumni"]:visible')).toHaveCount(0);
+
+  await page.goto("/careers/software-engineering");
+  const card = page.getByRole("region", { name: "Find Davidson alumni" });
+  await expect(card).toBeVisible();
+  await expect(page.getByRole("region", { name: /Alumni on this path/ })).toHaveCount(0);
+  await expect(card.getByTestId("alumni-channels-intro")).toContainText(
+    "MakeItSo lists no alumni. Davidson runs these channels itself",
+  );
+  const links = card.getByTestId("alumni-channels").getByRole("link");
+  await expect(links).toHaveCount(4);
+  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual([
+    "https://davidsonconnect.com/",
+    "https://www.linkedin.com/groups/61711/",
+    "https://www.davidson.edu/alumni-and-families/alumni-careers-networking",
+    "https://davidson.joinhandshake.com/appointments",
+  ]);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  await expect(card).toContainText("via Alumni & Families");
+  await expect(card).toContainText("via Matthews Center");
+  await expect(card.getByTestId("alumni-channels-provenance")).toContainText(
+    "Links as Davidson publishes them · checked Nov 30, 2026. MakeItSo is not connected to these sites",
+  );
+  // No profile, no button into a directory, no AI on the card.
+  await expect(card.locator('a[href*="linkedin.com/in/"]')).toHaveCount(0);
+  await expect(card.getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Email an alumnus" })).toHaveCount(0);
+  // Every aggregated item on the page still says its source in words, the new rows included.
+  const attribution = await expectAllAttributed(page);
+  expect(attribution.items).toBeGreaterThan(4);
+  await checkPage(page);
+
+  // The directory itself is not there to be opened.
+  const directory = await page.goto("/alumni");
+  expect(directory?.status()).toBe(404);
+});
+
+test("a course page shows no trace of ratings", async ({ page }) => {
+  test.setTimeout(90_000);
+  await student(page, "e2e-off-ratings");
+  await page.goto("/courses/202602/CSC-221");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("region", { name: /Sections/ })).toBeVisible();
+  const main = page.locator("main");
+  await expect(main).not.toContainText(/RateMyProfessors|would take again/i);
+  await expect(main.locator('[data-source="ratemyprofessors"]')).toHaveCount(0);
+  await expect(main.locator('[data-aggregated="ratemyprofessors"]')).toHaveCount(0);
+  await expect(main).toContainText("Seats and notes as the Registrar publishes them.");
+  const ratings = await page.request.get("/api/ratings?term=202602&code=CSC%20221");
+  expect(ratings.status()).toBe(200);
+  const answer = (await ratings.json()) as { enabled: boolean; ratings: { status: string }[] };
+  expect(answer.enabled).toBe(false);
+  expect(answer.ratings.every((rating) => rating.status === "disabled")).toBe(true);
+  expect(JSON.stringify(answer)).not.toMatch(/ratemyprofessors/i);
+});

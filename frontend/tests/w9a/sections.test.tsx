@@ -4,6 +4,7 @@ import { UNVERIFIED_MESSAGE } from "@/lib/api/account";
 import type { SessionUser } from "@/server/auth/session";
 import { VERIFICATION_UNAVAILABLE_MESSAGE } from "@/server/auth/verification";
 import { ALUMNI, alumniForCareer } from "@/server/content/alumni";
+import { ALUMNI_CHANNELS } from "@/server/content/alumni-channels";
 import { CAREERS, getCareer } from "@/server/content/careers";
 import { FIXTURE_TERMS } from "../helpers/terms";
 
@@ -219,11 +220,73 @@ describe("CareerAlumni (on a career page)", () => {
     expectNoAlumniData();
   });
 
-  it("renders nothing about alumni (not even a link) while the Alumni section is off", async () => {
+  it("while the Alumni section is off, routes to Davidson's own channels and shows no alumni data", async () => {
     vi.stubEnv("FEATURE_ALUMNI", "false");
-    await expect(CareerAlumni({ career })).resolves.toBeNull();
-    state.user = LEGACY;
-    await expect(CareerAlumni({ career })).resolves.toBeNull();
+    for (const user of [VERIFIED, UNVERIFIED, LEGACY]) {
+      state.user = user;
+      const { unmount } = await renderAsync(CareerAlumni({ career }));
+      // The same card for every signed-in student: no gate, no verify link.
+      const card = screen.getByRole("region", { name: "Find Davidson alumni" });
+      expect(screen.queryByRole("region", { name: /Alumni on this path/ })).toBeNull();
+      expect(screen.queryByTestId("alumni-gate")).toBeNull();
+      expect(
+        within(card)
+          .getAllByRole("listitem")
+          .map((li) => li.dataset.channel),
+      ).toEqual(ALUMNI_CHANNELS.map((channel) => channel.slug));
+      // No alumnus, no profile link, no way into the hidden directory, no removal line (nobody is listed).
+      const text = document.body.textContent ?? "";
+      for (const alumnus of ALUMNI) expect(text).not.toContain(alumnus.name);
+      expect(document.querySelector("[data-alumnus]")).toBeNull();
+      expect(document.querySelector('a[href*="linkedin.com/in/"]')).toBeNull();
+      expect(document.querySelector('a[href^="/alumni"]')).toBeNull();
+      expect(screen.queryByTestId("alumni-provenance")).toBeNull();
+      unmount();
+    }
+  });
+
+  it("the channels card: plain sourced links, quiet provenance, and no claim of a connection", async () => {
+    vi.stubEnv("FEATURE_ALUMNI", "false");
+    await renderAsync(CareerAlumni({ career }));
+    const card = screen.getByRole("region", { name: "Find Davidson alumni" });
+    expect(screen.getByTestId("alumni-channels-intro")).toHaveTextContent(
+      "MakeItSo lists no alumni. Davidson runs these channels itself: the links below go to the college’s own sites.",
+    );
+    const links = within(card).getAllByRole("link");
+    expect(links.map((a) => [a.textContent?.trim(), a.getAttribute("href")])).toEqual([
+      ["Davidson Connect", "https://davidsonconnect.com/"],
+      ["Davidson College Network on LinkedIn", "https://www.linkedin.com/groups/61711/"],
+      [
+        "Alumni Careers & Networking",
+        "https://www.davidson.edu/alumni-and-families/alumni-careers-networking",
+      ],
+      ["Career advising appointment", "https://davidson.joinhandshake.com/appointments"],
+    ]);
+    for (const link of links) expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    // Each row carries its source; the note is said once per run of rows from the same pages.
+    const rows = within(card).getAllByRole("listitem");
+    expect(rows.map((li) => li.dataset.source)).toEqual([
+      "davidson-offices",
+      "davidson-offices",
+      "davidson-offices",
+      "matthews-center",
+    ]);
+    const visibleNotes = rows.map(
+      (li) => li.querySelector("[data-source]:not(.sr-only)")?.textContent ?? null,
+    );
+    expect(visibleNotes).toEqual([
+      "Source: via Alumni & Families",
+      null,
+      null,
+      "Source: via Matthews Center",
+    ]);
+    for (const row of rows) expect(row.querySelector("[data-source]")).not.toBeNull();
+    expect(screen.getByTestId("alumni-channels-provenance")).toHaveTextContent(
+      "Links as Davidson publishes them · checked Nov 30, 2026. MakeItSo is not connected to these sites and receives nothing from them.",
+    );
+    // No button, no AI, nothing that reads as an endorsement or a sign-in.
+    expect(within(card).queryByRole("button")).toBeNull();
+    expect(card).not.toHaveTextContent(/\bAI\b|partner|official|endors|sign in with/i);
   });
 });
 

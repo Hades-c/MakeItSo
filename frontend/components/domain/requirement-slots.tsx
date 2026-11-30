@@ -5,6 +5,19 @@ import { cn } from "@/lib/utils";
 
 export type RequirementStatus = "done" | "this-term" | "planned" | "open";
 
+/**
+ * What the tracker checks and what it does not, said wherever a student could read it as a degree audit (the
+ * tracker itself, the WebTree print view; the landing page says the same in its own sentence). True of
+ * server/plan/requirements.ts: it applies Davidson's general graduation requirements (credits, Ways of Knowing,
+ * Cultural Diversity, JEC, writing, language, PE) from the Academic Regulations of the verified catalog years
+ * (server/content/requirements.ts CATALOG_YEARS; the tracker's own note names the edition used), and nothing
+ * about a major or minor, grades or GPA (MakeItSo stores no grades), waivers or substitutions.
+ */
+export const REQUIREMENTS_SCOPE = {
+  lead: "Not a degree audit.",
+  body: "MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the official audit.",
+} as const;
+
 export interface RequirementSlot {
   id: string;
   /** Official name, e.g. "Historical Thought" (read to screen readers next to the code). */
@@ -23,7 +36,10 @@ export interface RequirementSlotsProps {
    * highlighted as "HIS 357 fills".
    */
   candidate?: string;
-  /** Extra text after the fixed "Unofficial — verify in Degree Works" note. */
+  /**
+   * Extra text after the fixed "Unofficial — verify in Degree Works" note: the edition of the Academic Regulations
+   * the slots follow, or that the student's catalog year has no verified rules yet.
+   */
   note?: React.ReactNode;
   /** Accessible name of the list (default "Requirements"). */
   label?: string;
@@ -63,7 +79,8 @@ function subText(slot: RequirementSlot, isCandidate: boolean, candidate?: string
 /**
  * Requirement slots (Ways of Knowing, CULT, JEC, Writing, Language): what is done, in progress this term,
  * planned or still open, with the course that fills each. Status is carried by fill / wash / dashed outline and
- * a key, and read out in words; course hue appears only on the candidate course. Always states that it is
+ * a key, and read out in words; course hue appears only on the candidate course. Always states its scope at
+ * body size (REQUIREMENTS_SCOPE: general graduation requirements only, not a degree audit) and that it is
  * unofficial (PLAN §5).
  */
 export function RequirementSlots({
@@ -165,7 +182,11 @@ export function RequirementSlots({
         ) : null}
       </ul>
 
-      <p className="mt-3 flex items-start gap-1.5 text-xs text-fg-3">
+      <p className="mt-3 text-sm text-fg-2" data-testid="requirements-scope">
+        <span className="font-semibold text-fg">{REQUIREMENTS_SCOPE.lead}</span>{" "}
+        {REQUIREMENTS_SCOPE.body}
+      </p>
+      <p className="mt-2 flex items-start gap-1.5 text-xs text-fg-3">
         <Info aria-hidden className="mt-px size-3.5 shrink-0" />
         <span>
           <span className="font-semibold text-fg-2">Unofficial — verify in Degree Works.</span>

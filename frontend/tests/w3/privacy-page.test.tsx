@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PrivacyPage from "@/app/(marketing)/privacy/page";
 
@@ -63,9 +63,101 @@ describe("/privacy", () => {
     expect(ai).toMatch(
       /for career plans, summer picks and cold-email drafts, the goals at Davidson/,
     );
+    // No SUPPORT_EMAIL (the default): the only published contact is the project's GitHub page, with the warning.
     const contact = screen.getByRole("link", { name: /MakeItSo project on GitHub/ });
     expect(contact).toHaveAttribute("rel", "noopener noreferrer");
     expect(contact.getAttribute("href")).toMatch(/^https:\/\//);
+    expect(document.getElementById("contact")!.closest("section")).toHaveTextContent(
+      /do not post your password, email address or other private details in a public issue/,
+    );
+    expect(text).not.toMatch(/mailto:/);
+  });
+
+  it("prints the contact address as a mailto link once SUPPORT_EMAIL is set, without the public-issue warning", async () => {
+    vi.stubEnv("SUPPORT_EMAIL", "help@makeitso.example");
+    render(await PrivacyPage());
+    const contact = document.getElementById("contact")!.closest("section")!;
+    const link = within(contact).getByRole("link", { name: "help@makeitso.example" });
+    expect(link).toHaveAttribute("href", "mailto:help@makeitso.example");
+    expect(link).not.toHaveAttribute("target");
+    expect(contact).toHaveTextContent(
+      "write to the people who run MakeItSo at help@makeitso.example. Please never send your password.",
+    );
+    expect(contact).not.toHaveTextContent(/GitHub|public issue/);
+    expect(document.body.innerHTML).not.toMatch(/github\.com/);
+  });
+
+  it("falls back to the GitHub page when SUPPORT_EMAIL is not an address, without failing the page", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("SUPPORT_EMAIL", "ask the maintainers");
+    render(await PrivacyPage());
+    expect(screen.getByRole("link", { name: /MakeItSo project on GitHub/ })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/ask the maintainers/);
+    log.mockRestore();
+  });
+
+  it("names RateMyProfessors as a source only while ratings are on", async () => {
+    const { unmount } = render(await PrivacyPage());
+    expect(screen.getByTestId("privacy-sources")).toHaveTextContent(
+      /Course, catalog, rating and event information comes from public sources \(Davidson's public course schedule and catalog, RateMyProfessors, and public campus feeds\)/,
+    );
+    unmount();
+    vi.stubEnv("RMP_ENABLED", "false");
+    render(await PrivacyPage());
+    expect(screen.getByTestId("privacy-sources")).toHaveTextContent(
+      /Course, catalog and event information comes from public sources \(Davidson's public course schedule and catalog, and public campus feeds\)\. MakeItSo shows no professor ratings\./,
+    );
+    expect(document.body.textContent).not.toMatch(/RateMyProfessors|\brating and\b/i);
+  });
+
+  it("describes the alumni directory only while it is on, and cold-email drafts with it", async () => {
+    vi.stubEnv("FEATURE_ALUMNI", "false");
+    vi.stubEnv("AI_ALLOW_UNVERIFIED", "true");
+    render(await PrivacyPage());
+    const alumni = document.getElementById("alumni")!.closest("section")!;
+    expect(screen.getByTestId("privacy-alumni-off")).toHaveTextContent(
+      "MakeItSo shows no alumni directory. Its career pages link to Davidson’s own alumni channels instead, and no information about any graduate is shown on this site. If an earlier version of MakeItSo listed you and you have a question or want something removed, contact us (below).",
+    );
+    expect(alumni).not.toHaveTextContent(/The alumni directory lists|LinkedIn|visible only to/);
+    // Cold-email drafts need the directory (server/ai/gate.ts): the AI section stops naming them too. (The
+    // earlier version's saved drafts, under "What we store", are history and stay.)
+    const ai = (document.getElementById("ai")!.closest("section")!.textContent ?? "").replace(
+      /\s+/g,
+      " ",
+    );
+    expect(ai).not.toMatch(/cold-email/i);
+    expect(ai).toMatch(/career plans, summer picks for a career path and finding the deadlines/);
+    expect(ai).toMatch(/for career plans and summer picks, the goals at Davidson you chose;/);
+    expect(ai).toMatch(/does not have to be verified yet\. You can turn them off/);
+  });
+
+  it("names no career feature while Careers is off (Alumni is off with it)", async () => {
+    vi.stubEnv("FEATURE_CAREERS", "false");
+    render(await PrivacyPage());
+    const ai = (document.getElementById("ai")!.closest("section")!.textContent ?? "").replace(
+      /\s+/g,
+      " ",
+    );
+    expect(ai).toMatch(
+      /AI features \(course summaries, plan suggestions and finding the deadlines in a pasted syllabus\)/,
+    );
+    expect(ai).toMatch(/class year and career interests ;|class year and career interests;/);
+    expect(ai).not.toMatch(/career plans|summer picks|cold-email/);
+    expect(screen.getByTestId("privacy-alumni-off")).toHaveTextContent(
+      "MakeItSo shows no alumni directory. No information about any graduate is shown on this site.",
+    );
+    expect(screen.queryByTestId("privacy-alumni-preview")).toBeNull();
+  });
+
+  it("says when AI features are turned off", async () => {
+    const { unmount } = render(await PrivacyPage());
+    expect(screen.queryByTestId("privacy-ai-off")).toBeNull();
+    unmount();
+    vi.stubEnv("AI_ENABLED", "false");
+    render(await PrivacyPage());
+    expect(screen.getByTestId("privacy-ai-off")).toHaveTextContent(
+      "AI features are turned off right now. Nothing is sent to Anthropic while they are off.",
+    );
   });
 
   it("says who AI is for while the temporary AI_ALLOW_UNVERIFIED switch is on", async () => {
@@ -98,7 +190,8 @@ describe("/privacy", () => {
     );
     expect(moodle).toMatch(/course names and everything else Moodle sends are dropped/);
     expect(moodle).toMatch(/more than six hours after the last sync/);
-    expect(moodle).not.toMatch(/turned off right now/);
+    expect(moodle).not.toMatch(/not available/);
+    expect(moodle).toMatch(/^Moodle calendar import \(optional\)/);
     const stored = document.getElementById("what-we-store")!.closest("section")!.textContent ?? "";
     expect(stored.replace(/\s+/g, " ")).toMatch(/Not the text you pasted/);
     expect(document.body.textContent).not.toMatch(
@@ -106,12 +199,26 @@ describe("/privacy", () => {
     );
   });
 
-  it("says when the Moodle import is turned off", async () => {
+  it("reads as not available while the Moodle import is turned off, and says what an earlier connection holds", async () => {
     vi.stubEnv("MOODLE_IMPORT_ENABLED", "false");
     render(await PrivacyPage());
-    expect(document.getElementById("moodle")!.closest("section")).toHaveTextContent(
-      /Moodle import is turned off right now/,
+    const moodle = document.getElementById("moodle")!.closest("section")!;
+    expect(moodle).toHaveTextContent(/^Moodle calendar import \(not available\)/);
+    expect(screen.getByTestId("privacy-moodle-off")).toHaveTextContent(
+      "Moodle calendar import is not available right now. Nobody can connect a Moodle calendar, and MakeItSo reads no Moodle calendar while it is off.",
     );
+    // Nothing in the present tense about connecting or syncing; what an earlier connection still stores, and
+    // how to remove it (the Syllabi page keeps Disconnect while the import is off).
+    expect(moodle).not.toHaveTextContent(
+      /you can connect|Sync now|six hours|reads the calendar when/,
+    );
+    expect(moodle).toHaveTextContent(
+      /If you connected yours earlier, MakeItSo still stores your calendar link, encrypted/,
+    );
+    expect(moodle).toHaveTextContent(/Disconnect on the Syllabi page deletes the saved link/);
+    const stored = document.getElementById("what-we-store")!.closest("section")!;
+    expect(stored).toHaveTextContent(/Moodle calendar \(only if you connected it earlier\):/);
+    expect(stored).not.toHaveTextContent(/via Moodle/);
   });
 
   it("says the Davidson Connect preview is sample data and not connected, only while it is on", async () => {
@@ -129,28 +236,47 @@ describe("/privacy", () => {
   });
 
   it("shows a new date whenever the wording changes", async () => {
-    // The notice's text in every state its switches give (defaults; then AI_ALLOW_UNVERIFIED on, Moodle import
-    // and the Davidson Connect preview off), with the date taken out. A change to the wording fails here:
+    // The notice's text in every state its switches give, with the date taken out: the defaults; then
+    // AI_ALLOW_UNVERIFIED on with the Moodle import and the Davidson Connect preview off; then ratings, the alumni
+    // directory and AI off with a contact address set; then Careers off. A change to the wording fails here:
     // set LAST_UPDATED in app/(marketing)/privacy/page.tsx to the day of the change and add a line below.
+    const STATES: Record<string, string>[] = [
+      {},
+      {
+        AI_ALLOW_UNVERIFIED: "true",
+        MOODLE_IMPORT_ENABLED: "false",
+        FEATURE_ALUMNI_PREVIEW: "false",
+      },
+      {
+        RMP_ENABLED: "false",
+        FEATURE_ALUMNI: "false",
+        AI_ENABLED: "false",
+        SUPPORT_EMAIL: "help@makeitso.example",
+      },
+      { FEATURE_CAREERS: "false" },
+    ];
     const texts: string[] = [];
-    const read = async () => {
+    for (const state of STATES) {
+      for (const [name, value] of Object.entries(state)) vi.stubEnv(name, value);
       const { unmount } = render(await PrivacyPage());
       texts.push((document.body.textContent ?? "").replace(/\s+/g, " "));
       unmount();
-    };
-    await read();
-    vi.stubEnv("AI_ALLOW_UNVERIFIED", "true");
-    vi.stubEnv("MOODLE_IMPORT_ENABLED", "false");
-    vi.stubEnv("FEATURE_ALUMNI_PREVIEW", "false");
-    await read();
+      vi.unstubAllEnvs();
+    }
     const date = /Last updated ([A-Z][a-z]+ \d{1,2}, \d{4})/.exec(texts[0]!)?.[1];
     const sha256 = createHash("sha256")
       .update(texts.map((t) => t.replace(/Last updated [^P]*Privacy at MakeItSo/, "")).join("\n"))
       .digest("hex");
     const WORDINGS = [
       {
+        // Two states only (the defaults; AI_ALLOW_UNVERIFIED on, Moodle import and preview off).
         date: "November 2, 2026",
         sha256: "031d08341d3bcf15279a0d26b22c9ba0baef5d282e38e97e179ca8948a425ff5",
+      },
+      {
+        // Every sentence that names a feature or source follows its switch; the four states above.
+        date: "November 30, 2026",
+        sha256: "596e8bb31b9e49e650175d85b48d7787f94d62dfd9d39680fb923368a4ab3ac2",
       },
     ];
     expect(new Set(WORDINGS.map((w) => w.date)).size).toBe(WORDINGS.length);

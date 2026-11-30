@@ -185,6 +185,17 @@ export const envSchema = z.object({
       .optional(),
   ),
 
+  // --- Contact --------------------------------------------------------------------------------------------------------
+  /**
+   * The address people write to with questions, removal or correction requests and account problems. Optional:
+   * while it is unset the only published contact is the project's public GitHub page (server/support.ts). Set it
+   * only to an inbox somebody reads: every contact link becomes a mailto to it and the pages print the address.
+   */
+  SUPPORT_EMAIL: z.preprocess(
+    (value) => unsetIfBlank(typeof value === "string" ? value.trim() : value),
+    z.email({ error: "must be one e-mail address such as help@example.org" }).optional(),
+  ),
+
   // --- Moodle calendar import (/syllabi) ------------------------------------------------------------------------------
   /**
    * Key material for encrypting each student's Moodle calendar URL at rest (server/moodle/crypto.ts: AES-256-GCM

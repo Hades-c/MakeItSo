@@ -43,7 +43,9 @@ function features(claims: LandingClaims): Feature[] {
     {
       icon: MapIcon,
       title: "My plan",
-      body: "Lay out all eight semesters, track your credits and requirements, and check it against Degree Works.",
+      // Says exactly what is checked: the tracker covers the general graduation requirements, never a major,
+      // a minor or GPA (components/domain/requirement-slots.tsx REQUIREMENTS_SCOPE).
+      body: "Lay out all eight semesters and track your credits and Davidson’s general graduation requirements. Majors, minors and GPA are not checked: Degree Works is the official audit.",
     },
     ...(claims.careers
       ? [

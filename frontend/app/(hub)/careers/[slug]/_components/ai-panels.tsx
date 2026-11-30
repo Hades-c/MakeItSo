@@ -18,6 +18,7 @@ import {
 import { ALUMNI_CHECKED_AT, alumniForCareer } from "@/server/content/alumni";
 import { featureEnabled, loadFlags } from "@/server/features";
 import { MissingFixtureError } from "@/server/http/fixtures";
+import { loadSupportEmail } from "@/server/support";
 import { cn } from "@/lib/utils";
 import { careerTermCodes } from "../../_lib/availability";
 import { loadCareerTerms } from "../../_lib/catalog";
@@ -216,6 +217,7 @@ export async function CareerAiPanels({ career }: { career: Career }) {
             gate={view.email.gate}
             links={view.links}
             checkedAt={ALUMNI_CHECKED_AT}
+            supportEmail={loadSupportEmail()}
           />
         </SectionCard>
       ) : null}

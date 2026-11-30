@@ -5,6 +5,7 @@ import { academicYearEnd } from "@/server/auth/profile";
 import { isMailAvailable } from "@/server/auth/mailer";
 import { signedInUserOrNull } from "@/server/auth/pages";
 import { now } from "@/server/clock";
+import { loadSupportContact } from "@/server/support";
 import { RegisterForm, type ClassYearOption } from "./_components/register-form";
 
 export const metadata: Metadata = { title: "Create an account" };
@@ -23,5 +24,11 @@ export default async function RegisterPage() {
     { label: "Junior", graduationYear: end + 1 },
     { label: "Senior", graduationYear: end },
   ];
-  return <RegisterForm classYears={classYears} mailAvailable={isMailAvailable()} />;
+  return (
+    <RegisterForm
+      classYears={classYears}
+      mailAvailable={isMailAvailable()}
+      support={loadSupportContact()}
+    />
+  );
 }

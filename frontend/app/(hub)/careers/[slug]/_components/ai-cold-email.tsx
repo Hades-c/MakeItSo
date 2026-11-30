@@ -39,6 +39,8 @@ export interface AiColdEmailPanelProps {
   links: AiStepLinks;
   /** ALUMNI_CHECKED_AT, for the provenance line every alumni view carries (PLAN §1 "Alumni"). */
   checkedAt: string;
+  /** The published contact address for removal requests (SUPPORT_EMAIL), null while there is none. */
+  supportEmail?: string | null;
 }
 
 /** The answer, with the alumnus it was drafted for (so switching the picker never relabels an old draft). */
@@ -152,6 +154,7 @@ export function AiColdEmailPanel({
   gate,
   links,
   checkedAt,
+  supportEmail = null,
 }: AiColdEmailPanelProps) {
   const options = React.useMemo(() => contactableOnly(alumni), [alumni]);
   const [selected, setSelected] = React.useState<string | null>(options[0]?.id ?? null);
@@ -226,7 +229,7 @@ export function AiColdEmailPanel({
             );
           })}
         </ul>
-        <ProvenanceLine checkedAt={checkedAt} />
+        <ProvenanceLine checkedAt={checkedAt} supportEmail={supportEmail} />
       </fieldset>
 
       {shown === null || switched ? (

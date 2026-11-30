@@ -102,6 +102,11 @@ describe("/ for visitors", () => {
   it("describes every section while all of them can be used", async () => {
     const text = await renderHome();
     expect(featureTitles()).toEqual(["Courses", "My plan", "Careers", "Campus"]);
+    // The plan card says exactly what is checked: never "track your requirements" without its limits.
+    expect(text).toContain(
+      "Lay out all eight semesters and track your credits and Davidson’s general graduation requirements. Majors, minors and GPA are not checked: Degree Works is the official audit.",
+    );
+    expect(text).not.toMatch(/track your credits and requirements/);
     expect(text).toContain(
       "See the real courses, campus programs and verified alumni connected to a career path.",
     );

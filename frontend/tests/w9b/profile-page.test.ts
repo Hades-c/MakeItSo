@@ -159,6 +159,9 @@ describe("ProfilePage", () => {
     expect(html).toContain("Sophomore (from your graduation year)");
     expect(html).toContain("Not set: MakeItSo assumes Fall 2025.");
     expect(html).toContain("No major chosen.");
+    // What the academics are used for, truthfully: the plan's terms and rule edition. No major or minor check.
+    expect(html).toContain("Major and minor requirements are not checked.");
+    expect(html).not.toContain("fill in requirements");
     // Interests: every career path and every goal is a chip.
     expect(html.match(/aria-pressed="(true|false)"/g)).toHaveLength(CAREERS.length + GOALS.length);
     expect(html).toContain("Goals at Davidson");

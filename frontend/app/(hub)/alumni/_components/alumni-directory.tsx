@@ -9,6 +9,7 @@ import { getSessionUser } from "@/server/auth/session";
 import { ALUMNI_CHECKED_AT, alumniDirectory } from "@/server/content/alumni";
 import { CAREER_SLUGS } from "@/server/content/careers";
 import { loadFlags } from "@/server/features";
+import { loadSupportEmail } from "@/server/support";
 import { alumniAccessFor, alumniGateCopy } from "../_lib/access";
 import { CAREERS_BY_SLUG, careersOf } from "../_lib/careers";
 import {
@@ -79,7 +80,11 @@ export async function AlumniDirectory({ params }: { params: SearchParamsRecord }
 
   return (
     <div data-testid="alumni-directory">
-      <ProvenanceLine checkedAt={ALUMNI_CHECKED_AT} className="mb-4" />
+      <ProvenanceLine
+        checkedAt={ALUMNI_CHECKED_AT}
+        supportEmail={loadSupportEmail()}
+        className="mb-4"
+      />
       <AlumniFilters filters={filters} facets={facets} />
       <p className="mb-4 text-sm text-fg-2" data-testid="alumni-count">
         {filtered

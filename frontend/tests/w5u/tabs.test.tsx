@@ -222,6 +222,11 @@ describe("Next semester tab", () => {
     expect(alternates).toHaveTextContent("Register as ENV 221 B");
     expect(alternates).not.toHaveTextContent("20136");
     expect(screen.getByText(/YOUR PLAN/)).toBeInTheDocument();
+    // On paper too: the sheet is not a degree audit, and says what MakeItSo does and does not check.
+    expect(screen.getByTestId("print-scope")).toHaveTextContent(
+      "Not a degree audit. MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the official audit.",
+    );
+    expect(screen.getByTestId("print-scope").closest("[data-print-hide]")).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Registration dates (REGISTRAR)" }),
     ).toBeInTheDocument();

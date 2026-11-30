@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FormAlert } from "@/app/(auth)/_components/form-alert";
 import { VerifyBanner } from "@/app/(auth)/_components/verify-banner";
 import { signInErrorMessage } from "@/app/(auth)/_lib/sign-in-errors";
+import { emailSupportContact, SUPPORT_CONTACT } from "@/app/(auth)/_lib/support";
 import { ForgotPasswordForm } from "@/app/(auth)/forgot-password/_components/forgot-password-form";
 import { LoginForm } from "@/app/(auth)/login/_components/login-form";
 import { RegisterForm } from "@/app/(auth)/register/_components/register-form";
@@ -142,7 +143,7 @@ async function fillRegister(email = "casey@davidson.edu", password = "correct ho
 describe("RegisterForm", () => {
   it("validates on the client with the shared schema before sending anything", async () => {
     stubFetch();
-    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable />);
+    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable support={SUPPORT_CONTACT} />);
     expect(screen.getByLabelText("Class year")).toHaveTextContent("First-year");
     await fillRegister("casey@gmail.com", "short");
     expect(await screen.findByText("Use your @davidson.edu email address")).toBeInTheDocument();
@@ -153,7 +154,7 @@ describe("RegisterForm", () => {
 
   it("announces field errors in an alert and focuses the first invalid field (review regression)", async () => {
     stubFetch();
-    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable />);
+    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable support={SUPPORT_CONTACT} />);
     await userEvent.click(screen.getByRole("button", { name: "Create account" }));
     const summary = await screen.findByRole("alert");
     expect(summary).toHaveTextContent("Check the highlighted fields");
@@ -166,7 +167,7 @@ describe("RegisterForm", () => {
   it("registers, signs in and goes straight to setting the account up, saying a code was sent", async () => {
     stubFetch([202, { status: "check-inbox", message: "Check your Davidson inbox." }]);
     nextAuth.signIn.mockResolvedValue({ ok: true, error: null });
-    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable />);
+    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable support={SUPPORT_CONTACT} />);
     await fillRegister();
     // Owner's request (Eurekas): a new account opens set-up, About first; /verify waits (set-up links to it).
     await waitFor(() =>
@@ -185,7 +186,9 @@ describe("RegisterForm", () => {
   it("goes straight to set-up without a code claim when verification is unavailable", async () => {
     stubFetch([202, { status: "check-inbox", message: "Sign in with your password." }]);
     nextAuth.signIn.mockResolvedValue({ ok: true, error: null });
-    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable={false} />);
+    render(
+      <RegisterForm classYears={CLASS_YEARS} mailAvailable={false} support={SUPPORT_CONTACT} />,
+    );
     await fillRegister();
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding?step=about"));
   });
@@ -196,7 +199,7 @@ describe("RegisterForm", () => {
       { status: "check-inbox", message: "Check your Davidson inbox: we sent a message." },
     ]);
     nextAuth.signIn.mockResolvedValue({ ok: false, error: "CredentialsSignin" });
-    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable />);
+    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable support={SUPPORT_CONTACT} />);
     await fillRegister();
     expect(
       await screen.findByRole("heading", { name: "Check your Davidson inbox" }),
@@ -218,7 +221,7 @@ describe("RegisterForm", () => {
         },
       },
     ]);
-    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable />);
+    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable support={SUPPORT_CONTACT} />);
     await fillRegister("casey@davidson.edu", "basketball1");
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Password: This password is on a list of commonly used passwords.",
@@ -229,7 +232,9 @@ describe("RegisterForm", () => {
   it("without mail, says it could not sign in and never mentions an inbox (review regression)", async () => {
     stubFetch([202, { status: "check-inbox", message: "If that address was free, ..." }]);
     nextAuth.signIn.mockResolvedValue({ ok: false, error: "CredentialsSignin" });
-    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable={false} />);
+    render(
+      <RegisterForm classYears={CLASS_YEARS} mailAvailable={false} support={SUPPORT_CONTACT} />,
+    );
     await fillRegister();
     expect(
       await screen.findByRole("heading", { name: "We couldn't sign you in" }),
@@ -239,6 +244,45 @@ describe("RegisterForm", () => {
       "rel",
       "noopener noreferrer",
     );
+  });
+
+  it("promises a verification code only when mail can be sent (the Email hint follows mailAvailable)", () => {
+    const { unmount } = render(
+      <RegisterForm classYears={CLASS_YEARS} mailAvailable support={SUPPORT_CONTACT} />,
+    );
+    const withMail = screen.getByLabelText("Email");
+    expect(withMail).toHaveAccessibleDescription(
+      "Your @davidson.edu address. We send it a code to confirm it is yours.",
+    );
+    unmount();
+    render(
+      <RegisterForm classYears={CLASS_YEARS} mailAvailable={false} support={SUPPORT_CONTACT} />,
+    );
+    // Production today (no mail provider): nobody is told to expect a code.
+    expect(screen.getByLabelText("Email")).toHaveAccessibleDescription(
+      "Your @davidson.edu address. Email verification is not available yet, so no code is sent.",
+    );
+    expect(document.body).not.toHaveTextContent(/We send it a code/);
+  });
+
+  it("with a published contact address, shows it as a mailto link and drops the public-issue warning", async () => {
+    stubFetch([202, { status: "check-inbox", message: "If that address was free, ..." }]);
+    nextAuth.signIn.mockResolvedValue({ ok: false, error: "CredentialsSignin" });
+    render(
+      <RegisterForm
+        classYears={CLASS_YEARS}
+        mailAvailable={false}
+        support={emailSupportContact("help@makeitso.example")}
+      />,
+    );
+    await fillRegister();
+    const link = await screen.findByRole("link", { name: "help@makeitso.example" });
+    expect(link).toHaveAttribute("href", "mailto:help@makeitso.example");
+    expect(link).not.toHaveAttribute("target");
+    expect(document.body).toHaveTextContent(
+      "Write to the maintainers at help@makeitso.example (never send your password).",
+    );
+    expect(document.body).not.toHaveTextContent(/GitHub|public issue/);
   });
 
   it("reports a rate limit in an alert", async () => {
@@ -251,7 +295,7 @@ describe("RegisterForm", () => {
         },
       },
     ]);
-    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable />);
+    render(<RegisterForm classYears={CLASS_YEARS} mailAvailable support={SUPPORT_CONTACT} />);
     await fillRegister();
     expect(await screen.findByRole("alert")).toHaveTextContent("Too many requests");
   });

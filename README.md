@@ -168,6 +168,7 @@ Set these in `frontend/.env.local` locally, or in the Vercel project settings. N
 | `MAIL_PROVIDER`          | no           | `none`, `console` (codes in the server log; dev/test default) or `resend`. Default `none` in production   |
 | `MAIL_API_KEY`           | for `resend` | Mail provider API key                                                                                     |
 | `MAIL_FROM`              | for `resend` | Sender, e.g. `MakeItSo <noreply@example.org>`                                                             |
+| `SUPPORT_EMAIL`          | no           | Contact address (an inbox somebody reads) for every contact link. Default: unset, the GitHub page         |
 | `CRON_SECRET`            | for cron     | Bearer secret Vercel Cron sends (≥ 16 characters). Cron routes answer 503 without it                      |
 | `ADMIN_EMAILS`           | no           | Comma-separated addresses allowed on admin routes (with a verified mailbox)                               |
 | `EXTERNAL_MODE`          | no           | `live` (default) or `fixtures` (serve `tests/fixtures/external`; tests, e2e, CI)                          |
@@ -175,7 +176,7 @@ Set these in `frontend/.env.local` locally, or in the Vercel project settings. N
 | `RATE_LIMITS`            | tests only   | `on` (default) or `off` (skip rate limits; needs `EXTERNAL_MODE=fixtures`; the e2e server sets it)        |
 | `FEATURE_CAREERS`        | no           | Careers pages on/off. Default `true`                                                                      |
 | `FEATURE_EVENTS`         | no           | Events page and feeds on/off. Default `true`                                                              |
-| `FEATURE_ALUMNI`         | no           | Alumni directory on/off. Default `true`                                                                   |
+| `FEATURE_ALUMNI`         | no           | Alumni directory on/off. Default `true` (off: career pages link Davidson's own alumni channels)           |
 | `FEATURE_ALUMNI_PREVIEW` | no           | Davidson Connect preview (fictional sample profiles, `/alumni/preview`) on/off. Default `true`            |
 | `APP_TIMEZONE`           | no           | IANA time zone for "today" logic. Default `America/New_York`                                              |
 | `RMP_ENABLED`            | no           | RateMyProfessors ratings on/off. Default `true`                                                           |
