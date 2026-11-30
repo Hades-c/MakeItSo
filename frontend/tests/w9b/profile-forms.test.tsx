@@ -528,6 +528,17 @@ describe("AiConsentPanel", () => {
     }).parentElement!;
     expect(notice).toHaveTextContent("Claude, a model made by Anthropic");
     expect(notice).toHaveTextContent("course codes and public catalog information");
+    // As the privacy notice lists them (/privacy#ai): the syllabus feature and its pasted text, and what a
+    // cold-email draft sends about the person it is addressed to (server/ai/payloads.ts).
+    expect(notice).toHaveTextContent(
+      "summer picks, cold-email drafts and finding the deadlines in a pasted syllabus",
+    );
+    expect(notice).toHaveTextContent(
+      "on Syllabi, the syllabus text you paste with its course code and term, sent once and not kept.",
+    );
+    expect(notice).toHaveTextContent(
+      "for a cold-email draft, what the alumni directory lists about the person you are writing to: name, class year, majors, role, organization and the date that role was checked;",
+    );
     expect(notice).toHaveTextContent(
       "never sends your name, your email address, your account id or any grades",
     );
