@@ -31,7 +31,8 @@ alumni and campus events.
 
 ```
 MakeItSo/
-├── .github/workflows/ci.yml   CI: npm ci → typecheck → lint → format → test → build → CSS check → e2e
+├── .github/workflows/ci.yml   CI: npm ci → typecheck → lint → format → test → build → CSS and JS checks → e2e,
+│                              and the production dependency audit as a job of its own
 ├── .nvmrc                     Node 24
 └── frontend/                  the Next.js app
     ├── proxy.ts               request proxy: passes the requested path to layouts, so a signed-out deep link
@@ -254,8 +255,10 @@ server log naming the variable; it never fails the build.
   warn; once one reads in order it passes with a note to remove its entry, which makes it fail on the next
   mismatch.
 
-CI (`.github/workflows/ci.yml`) runs all of the above on every pull request and on pushes to `main`, plus
-`npm audit --omit=dev --audit-level=high`. It needs no secrets.
+CI (`.github/workflows/ci.yml`) runs all of the above on every pull request, on pushes to `main` and once a day on
+`main` (so a failure that needs no commit, such as a fixture date the calendar has passed, shows within a day).
+`npm audit --omit=dev --audit-level=high` runs beside it as a job of its own: a new advisory fails that check
+alone, and the tests still run. It needs no secrets.
 
 **Known dev-only advisory.** A full `npm audit` (dev dependencies included) reports
 [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) (high: stack exhaustion on deeply nested
