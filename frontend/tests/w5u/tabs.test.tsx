@@ -592,7 +592,7 @@ describe("Suggestions tab", () => {
     expect(screen.getByTestId("ai-gate")).toHaveTextContent("Turn on AI features in your profile");
     expect(screen.getByRole("link", { name: "Open your profile" })).toHaveAttribute(
       "href",
-      "/profile",
+      "/profile#ai-features",
     );
     expect(screen.queryByTestId("suggestion")).toBeNull();
     unmount();

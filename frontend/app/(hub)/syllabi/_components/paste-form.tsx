@@ -102,7 +102,7 @@ export function PasteForm({
         {gate === "consent_required" ? (
           <p className="mt-1">
             <Link
-              href={routes.profile()}
+              href={`${routes.profile()}#ai-features`}
               className="inline-flex min-h-11 items-center font-semibold link md:min-h-0"
             >
               Turn on AI features in your profile

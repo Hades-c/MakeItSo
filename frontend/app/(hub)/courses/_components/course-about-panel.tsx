@@ -93,7 +93,7 @@ function GateNotice({
 }) {
   const step =
     gate === "consent_required" ? (
-      <Link href={routes.profile()} className={GATE_LINK}>
+      <Link href={`${routes.profile()}#ai-features`} className={GATE_LINK}>
         Turn on AI features in your profile
       </Link>
     ) : verifyHref ? (

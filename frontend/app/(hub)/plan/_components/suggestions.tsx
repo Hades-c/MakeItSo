@@ -20,7 +20,10 @@ import { SuggestionsPanel } from "./lazy-islands";
 function gateAction(gate: AiFailure, verifyHref: string | null) {
   if (gate.kind === "consent_required") {
     return (
-      <Link href={routes.profile()} className={buttonVariants({ variant: "primary" })}>
+      <Link
+        href={`${routes.profile()}#ai-features`}
+        className={buttonVariants({ variant: "primary" })}
+      >
         Open your profile
       </Link>
     );

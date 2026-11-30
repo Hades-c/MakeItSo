@@ -184,7 +184,11 @@ describe("PasteForm", () => {
       <PasteForm terms={TERMS} defaultTerm="202601" gate="consent_required" onAdded={vi.fn()} />,
     );
     expect(screen.getByTestId("syllabi-gate")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Turn on AI features/ })).toBeInTheDocument();
+    // Straight to the switch: Profile's AI features section.
+    expect(screen.getByRole("link", { name: /Turn on AI features/ })).toHaveAttribute(
+      "href",
+      "/profile#ai-features",
+    );
     expect(screen.queryByLabelText("Course")).not.toBeInTheDocument();
   });
 });
