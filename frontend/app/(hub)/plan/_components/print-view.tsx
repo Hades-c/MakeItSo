@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { REQUIREMENTS_SCOPE } from "@/components/domain/requirement-slots";
 import { buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { SOURCES } from "@/lib/sources";
@@ -14,7 +15,9 @@ import "./print.css";
 /**
  * The WebTree list on paper (/plan?tab=next&view=print): rank, CRN, course, title, meeting times and alternates
  * in one table, the registration dates (tag REGISTRAR, as plain text), and the reminder that WebTree is filled
- * in by the student. Interactive bits are hidden when printing.
+ * in by the student. Paper travels without the page around it, so the sheet also says what MakeItSo is not: a
+ * degree audit (REQUIREMENTS_SCOPE, the same words as the requirements tracker). Interactive bits are hidden when
+ * printing.
  */
 export function WebTreePrintView({
   loaded,
@@ -58,6 +61,9 @@ export function WebTreePrintView({
         </h2>
         <p className="mt-1 text-sm text-fg-2">
           From MakeItSo ({SOURCES["my-plan"].tag}). Unofficial: enter each CRN in WebTree yourself.
+        </p>
+        <p className="mt-1 text-sm text-fg-2" data-testid="print-scope">
+          {REQUIREMENTS_SCOPE.lead} {REQUIREMENTS_SCOPE.body}
         </p>
       </div>
 

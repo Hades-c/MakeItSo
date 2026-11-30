@@ -79,7 +79,7 @@ export default async function ProfilePage() {
         <ProfileSection
           id="academics"
           title="Academics"
-          description="Official names from the Davidson catalog. MakeItSo uses these to check your plan and fill in requirements."
+          description="Majors and minors are official names from the Davidson catalog. Your graduation year and first term set your plan’s terms and the edition of the general graduation requirements it follows. Major and minor requirements are not checked."
         >
           <AcademicsForm
             initial={{
