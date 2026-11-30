@@ -18,7 +18,8 @@ export const E2E_ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3210}`;
 
 /**
  * The second e2e server (playwright.config.ts): the same build and database with the owner's temporary
- * AI_ALLOW_UNVERIFIED switch on. Only ai-unverified.spec.ts uses it; remove both with the switch.
+ * AI_ALLOW_UNVERIFIED switch on, and FEATURE_ROADMAP on (off by default). ai-unverified.spec.ts and roadmap.spec.ts
+ * use it; when the switch is removed, keep the server for the roadmap flag.
  */
 export const E2E_ALT_ORIGIN = `http://localhost:${
   process.env.E2E_ALT_PORT ?? Number(process.env.E2E_PORT ?? 3210) + 2

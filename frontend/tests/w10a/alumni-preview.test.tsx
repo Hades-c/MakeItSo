@@ -25,6 +25,11 @@ vi.mock("@/server/auth/session", async (importOriginal) => ({
     name: "Sam Student",
   }),
 }));
+// "Your paths" reads the student's profile from the database; none chosen here.
+vi.mock("@/app/(hub)/careers/_lib/your-paths", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  loadYourPaths: async () => [],
+}));
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   connection: next.connection,

@@ -9,13 +9,16 @@ import { readEnv } from "@/server/env";
  * a surface off: AI additionally needs configuration + consent + a verified @davidson.edu account at request time
  * (server/ai/access.ts; the temporary AI_ALLOW_UNVERIFIED switch, read there and not a flag here, relaxes the last
  * for everything but cold e-mail), and alumni need a verified account. The Davidson Connect preview (/alumni/preview,
- * fictional sample profiles, server/content/alumni-sample.ts) needs only a signed-in student and Careers.
+ * fictional sample profiles, server/content/alumni-sample.ts) needs only a signed-in student and Careers. "With
+ * Davidson's support" (/proposed, server/content/roadmap.ts) needs only a signed-in student.
  *
  *   careers       FEATURE_CAREERS        default on
  *   events        FEATURE_EVENTS         default on
  *   alumni        FEATURE_ALUMNI         default on
  *   alumniPreview FEATURE_ALUMNI_PREVIEW default on  (the Davidson Connect preview with sample data; off if a
  *                                                     real integration ever lands)
+ *   roadmap       FEATURE_ROADMAP        default off ("With Davidson's support": what is live beside what is
+ *                                                     proposed; words only, nothing on it is built or agreed)
  *   ai            AI_ENABLED             default on
  *   moodle        MOODLE_IMPORT_ENABLED  default on  (Moodle calendar import on /syllabi; turning it off stops
  *                                                     syncing, already imported deadlines stay in the plan)
@@ -27,6 +30,7 @@ export interface Flags {
   events: boolean;
   alumni: boolean;
   alumniPreview: boolean;
+  roadmap: boolean;
   ai: boolean;
   moodle: boolean;
   rmp: boolean;
@@ -38,6 +42,7 @@ export const FLAG_ENV_VARS = {
   events: "FEATURE_EVENTS",
   alumni: "FEATURE_ALUMNI",
   alumniPreview: "FEATURE_ALUMNI_PREVIEW",
+  roadmap: "FEATURE_ROADMAP",
   ai: "AI_ENABLED",
   moodle: "MOODLE_IMPORT_ENABLED",
   rmp: "RMP_ENABLED",
@@ -56,6 +61,7 @@ export function getFlags(source: Record<string, string | undefined> = process.en
     events: readEnv(FLAG_ENV_VARS.events, source),
     alumni: readEnv(FLAG_ENV_VARS.alumni, source),
     alumniPreview: readEnv(FLAG_ENV_VARS.alumniPreview, source),
+    roadmap: readEnv(FLAG_ENV_VARS.roadmap, source),
     ai: readEnv(FLAG_ENV_VARS.ai, source),
     moodle: readEnv(FLAG_ENV_VARS.moodle, source),
     rmp,

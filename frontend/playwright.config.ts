@@ -31,7 +31,9 @@ import { defineConfig, devices } from "@playwright/test";
  * A second server runs the same build against the same database with the owner's temporary AI_ALLOW_UNVERIFIED
  * switch on (server/ai/access.ts; remove it with the switch), so one spec (ai-unverified.spec.ts, through
  * helpers.ts E2E_ALT_ORIGIN) sees that state while every other spec sees the default. It starts after the first
- * (Playwright starts web servers in order), so it reuses the build and the in-memory MongoDB.
+ * (Playwright starts web servers in order), so it reuses the build and the in-memory MongoDB. It also has
+ * FEATURE_ROADMAP on (default off), so roadmap.spec.ts sees "With Davidson's support" there and its 404 on the
+ * first server.
  *
  * A third server, only when E2E_OFF_PORT is set (it needs a port of its own, so local runs opt in; CI sets it):
  * the same build and database with the switches off that an owner can turn off, RMP_ENABLED, FEATURE_ALUMNI and
@@ -117,7 +119,7 @@ export default defineConfig({
       },
     },
     {
-      // The same build and database, with AI_ALLOW_UNVERIFIED on (never starts its own MongoDB).
+      // The same build and database, with AI_ALLOW_UNVERIFIED and FEATURE_ROADMAP on (never starts its own MongoDB).
       command: "node tests/e2e/serve.mjs",
       url: `${altURL}/login`,
       timeout: 120_000,
@@ -132,6 +134,8 @@ export default defineConfig({
         NEXTAUTH_URL: altURL,
         APP_ORIGIN: altURL,
         AI_ALLOW_UNVERIFIED: "true",
+        // Off by default (the first server): "With Davidson's support" exists only here (roadmap.spec.ts).
+        FEATURE_ROADMAP: "true",
       },
     },
     ...(offURL === null

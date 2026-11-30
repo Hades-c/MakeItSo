@@ -43,13 +43,16 @@ export function firstSentence(text: string): string {
 /**
  * One career on /careers: name (the card's link), the summary's first sentence, and BLS median pay with its period and
  * occupation (linked to the OOH page). The whole card is the link's target area; the BLS link stays its own link.
+ *
+ * `yours`: the card's second place on the page, in the "Your paths" group above the clusters. It carries
+ * `data-your-path` and its own heading id there, so `data-career` and the heading id stay one per career.
  */
-export function CareerCard({ career }: { career: Career }) {
-  const titleId = `career-${career.slug}-title`;
+export function CareerCard({ career, yours = false }: { career: Career; yours?: boolean }) {
+  const titleId = `${yours ? "your-path" : "career"}-${career.slug}-title`;
   return (
     <article
       aria-labelledby={titleId}
-      data-career={career.slug}
+      {...(yours ? { "data-your-path": career.slug } : { "data-career": career.slug })}
       className="relative flex h-full min-w-0 flex-col rounded-xl border border-line bg-surface p-4 shadow-card transition-colors focus-within:border-line-strong hover:border-line-strong md:px-5"
     >
       <h3 id={titleId} className="font-display text-lg font-strong tracking-title text-fg">

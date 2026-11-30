@@ -31,6 +31,7 @@ const FLAGS: Flags = {
   events: true,
   alumni: true,
   alumniPreview: true,
+  roadmap: false,
   ai: true,
   moodle: true,
   rmp: true,

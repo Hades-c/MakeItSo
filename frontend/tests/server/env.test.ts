@@ -65,6 +65,7 @@ describe("getEnv", () => {
       FEATURE_EVENTS: true,
       FEATURE_ALUMNI: true,
       FEATURE_ALUMNI_PREVIEW: true,
+      FEATURE_ROADMAP: false,
       MOODLE_IMPORT_ENABLED: true,
       MOODLE_FEED_KEY: undefined,
       RMP_ENABLED: true,

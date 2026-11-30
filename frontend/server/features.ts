@@ -13,6 +13,7 @@ import { EnvError, readEnv } from "@/server/env";
  *   featureEnabled(flags, f)     whether a flagged section is on (Alumni also needs Careers)
  *   hubNavKeys(flags)            the sections the hub layout passes to <AppShell nav>
  *   alumniPreviewEnabled(flags)  whether the Davidson Connect preview (/alumni/preview, sample profiles) is on
+ *   roadmapEnabled(flags)        whether "With Davidson's support" (/proposed) is on
  *   requireFeature(f)            first line of a flagged page (and its sub-pages): notFound() while the section is off
  *   featureMetadata(f, metadata) a flagged page's generateMetadata, so its 404 is not titled after the hidden section
  *
@@ -59,11 +60,32 @@ export function alumniPreviewEnabled(flags: Pick<Flags, "careers" | "alumniPrevi
   return flags.alumniPreview && flags.careers;
 }
 
-/** What a flagged page can be gated on: a hub section, or the Davidson Connect preview. */
-export type GatedPage = HubFeature | "alumniPreview";
+/**
+ * "With Davidson's support" (/proposed). The page sets what is live beside what is proposed and names the smallest
+ * ask of each college office: words only, nothing on it built or agreed. Two notes on the path:
+ * - it says what the page is, so an address bar in a screenshot cannot read as a claim of support; /roadmap is
+ *   taken (the hackathon version's plan page, still redirected to /plan: next.config.ts legacyRedirects);
+ * - it is written here and not in lib/routes.ts, which ships in every page's client JavaScript, and /plan has no
+ *   bytes to spare (scripts/check-built-js.mjs).
+ */
+export const ROADMAP_PATH = "/proposed";
+
+/**
+ * Whether "With Davidson's support" is on: FEATURE_ROADMAP alone, default OFF (it names offices that may not have
+ * heard the ask, so the owners switch it on to present it). Like the preview it is a page, not a nav section: it
+ * adds nothing to the sidebar, tabs, ⌘K or site search, and only Profile links to it.
+ */
+export function roadmapEnabled(flags: Pick<Flags, "roadmap">): boolean {
+  return flags.roadmap;
+}
+
+/** What a flagged page can be gated on: a hub section, the Davidson Connect preview, or "With Davidson's support". */
+export type GatedPage = HubFeature | "alumniPreview" | "roadmap";
 
 function pageEnabled(flags: Flags, page: GatedPage): boolean {
-  return page === "alumniPreview" ? alumniPreviewEnabled(flags) : featureEnabled(flags, page);
+  if (page === "alumniPreview") return alumniPreviewEnabled(flags);
+  if (page === "roadmap") return roadmapEnabled(flags);
+  return featureEnabled(flags, page);
 }
 
 /** The hub sections to show, in sidebar order: careers off hides Careers (and Alumni), events off hides Events. */
