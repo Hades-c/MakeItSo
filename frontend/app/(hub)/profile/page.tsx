@@ -8,6 +8,11 @@ import { queryString, routes } from "@/lib/routes";
 import { verifiedOnlyMessage } from "@/lib/types/ai-constants";
 import { requireUser } from "@/server/auth";
 import { readEnv } from "@/server/env";
+import { loadFlags, ROADMAP_PATH, roadmapEnabled } from "@/server/features";
+import {
+  ROADMAP_NOTICE_TITLE,
+  ROADMAP_TITLE,
+} from "@/app/(hub)/proposed/_components/roadmap-notice";
 import { AcademicsForm } from "./_components/academics-form";
 import { AiConsentPanel } from "./_components/ai-consent-panel";
 import { DeleteAccount, DownloadData } from "./_components/data-controls";
@@ -25,6 +30,9 @@ export const metadata: Metadata = { title: "Profile" };
  * /profile (PLAN §3; R1): account, academics, interests, AI consent, security and "your data". A server component
  * that reads everything once (./_lib/load.ts) and hands each area to a small client island; every change goes
  * through callApi and the lib/api specs (W3's profile, AI-consent and account routes).
+ *
+ * While FEATURE_ROADMAP is on, one quiet line after the sections links to "With Davidson's support" (/proposed),
+ * saying what it is in the same breath: proposed, not built. It is the only way in (the page is in no navigation).
  */
 
 const SECTIONS = [
@@ -41,6 +49,7 @@ export default async function ProfilePage() {
   const data = await loadProfilePage(user.id);
   const timeZone = readEnv("APP_TIMEZONE");
   const { profile } = data;
+  const roadmap = roadmapEnabled(loadFlags());
 
   return (
     <div className="max-w-3xl">
@@ -150,6 +159,17 @@ export default async function ProfilePage() {
           </div>
         </ProfileSection>
       </div>
+      {roadmap ? (
+        <p className="mt-5 text-sm text-fg-2" data-testid="roadmap-link">
+          <Link
+            href={ROADMAP_PATH}
+            className="inline-flex min-h-11 items-center rounded-sm font-semibold link md:min-h-0"
+          >
+            {ROADMAP_TITLE}
+          </Link>
+          : what MakeItSo could do with the college’s help. {ROADMAP_NOTICE_TITLE}.
+        </p>
+      ) : null}
     </div>
   );
 }
