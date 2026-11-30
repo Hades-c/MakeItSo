@@ -323,9 +323,9 @@ server log naming the variable; it never fails the build.
 | `npm run test:ux`    | Only the UI budgets (`tests/e2e/ux`): target-versus-actual tables, axe, overflow |
 
 **JS budget.** `npm run check:js` (`scripts/check-built-js.mjs`) reads the build's own bundle statistics and fails
-when the first-load JavaScript of /today, /courses, /courses/[term]/[code] or /plan is over 200 KB gzipped. /plan has
-a temporary ceiling of 201 KB in that script and sits just under it: code that /plan loads up front has no room to
-grow until the ceiling is removed.
+when the first-load JavaScript of /today, /courses, /courses/[term]/[code] or /plan is over 200 KB gzipped. /plan is
+the largest of the four at about 188 KB (Nov 30, 2026); the temporary ceiling of 201 KB it had in that script is
+gone, so a key page over the budget fails the check.
 
 **Operations scripts** (in `frontend/scripts`, run by hand by the owners, never by CI; each file's header has the
 exact command and what it writes):
