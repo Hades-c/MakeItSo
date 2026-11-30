@@ -32,7 +32,8 @@ export const metadata: Metadata = {
  *      last successful sync or the last hand-check. A source whose feature flag is off is not listed.
  *   2. Offices: what MakeItSo says about each Davidson office (./_lib/offices.ts), in short: every entry by name,
  *      linked to the page it came from, with the day it was checked. Each office's full listing, word for word,
- *      is its own page (./[office]/page.tsx) so it prints alone.
+ *      is its own page (./[office]/page.tsx) so it prints alone: the stored entry and programs, and the
+ *      sentences career pages add about them.
  *   3. What MakeItSo does not read. Each line must stay true: change it with the behaviour.
  *
  * Rendered per request (flags, the support contact and sync times are read now, never at build): "Report a
@@ -88,7 +89,12 @@ export default async function SourcesPage() {
           programs, typed in by hand from each office’s public pages. Students see these entries on
           Today, as program deadlines{careersOn ? ", and on career pages" : ""}. Every entry is
           named below with the page it links to and the day it was last checked. Choose an office to
-          read its whole listing, word for word, on a page you can print.
+          read its whole listing, word for word, on a page you can print: the entry and each program
+          as stored
+          {careersOn
+            ? ", and every sentence of MakeItSo’s own that career pages add about that office’s programs"
+            : ""}
+          .
         </p>
         <ReportCorrection contact={contact} what="Is your office’s listing wrong or out of date?" />
         <ul className="mt-2 flex flex-col gap-8" data-testid="office-listings">

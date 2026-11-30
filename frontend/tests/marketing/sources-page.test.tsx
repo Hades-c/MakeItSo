@@ -2,12 +2,20 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import OfficeListingPage, { generateMetadata } from "@/app/(marketing)/sources/[office]/page";
 import SourcesPage from "@/app/(marketing)/sources/page";
-import { officeListing, officeListings } from "@/app/(marketing)/sources/_lib/offices";
+import {
+  careerSentences,
+  officeListing,
+  officeListings,
+} from "@/app/(marketing)/sources/_lib/offices";
 import { SUPPORT_CONTACT } from "@/app/(auth)/_lib/support";
+import { resolveSummers } from "@/app/(hub)/careers/_lib/activities";
+import { resolveResources } from "@/app/(hub)/careers/_lib/resources";
+import { viaLabel } from "@/components/ui/source-tag";
 import { SOURCE_IDS } from "@/lib/sources";
 import { programSourceForOffice } from "@/lib/types/content";
 import { SUMMER_OFFICE_PROGRAMS } from "@/server/content/career-activities";
-import { OFFICES, PROGRAMS } from "@/server/content/offices";
+import { CAREERS } from "@/server/content/careers";
+import { getOffice, officeShortName, OFFICES, PROGRAMS } from "@/server/content/offices";
 import type { SourceStatus } from "@/server/sync";
 
 /**
@@ -161,11 +169,16 @@ describe("/sources", () => {
     expect(document.getElementById("offices")!.closest("section")).toHaveTextContent(
       /as program deadlines, and on career pages\./,
     );
+    // An office's own page is everything only because it also has what career pages add: said here too.
+    expect(document.getElementById("offices")!.closest("section")).toHaveTextContent(
+      "read its whole listing, word for word, on a page you can print: the entry and each program as stored, and every sentence of MakeItSo’s own that career pages add about that office’s programs.",
+    );
     cleanup();
     vi.stubEnv("FEATURE_CAREERS", "false");
     render(await SourcesPage());
     const offices = document.getElementById("offices")!.closest("section")!;
     expect(offices).toHaveTextContent(/as program deadlines\./);
+    expect(offices).toHaveTextContent(/the entry and each program as stored\./);
     expect(offices).not.toHaveTextContent(/career pages/);
   });
 
@@ -344,6 +357,116 @@ describe("/sources/<office>", () => {
     expect(document.body.textContent).toMatch(/the College has\s+not reviewed this listing/);
     // Some Matthews Center programs are summer options the AI picks may read about.
     expect(screen.getAllByTestId("program-ai-note").length).toBeGreaterThan(0);
+  });
+
+  /**
+   * What a career page puts beside an office's name, read the way the page reads it: the "via …" words of each
+   * row of the At Davidson and Summers cards (viaLabel of the resolved source and office name) and the row's
+   * description. Independent of careerSentences, which goes by the program's office.
+   */
+  function shownOnCareerPages(officeSlug: string): { description: string; career: string }[] {
+    const office = getOffice(officeSlug)!;
+    const source = programSourceForOffice(office.slug);
+    const via = viaLabel(source, source === "davidson-offices" ? officeShortName(office) : null);
+    const rows: { description: string; career: string }[] = [];
+    for (const career of CAREERS) {
+      for (const resource of resolveResources(career.davidsonResources, OFFICES, PROGRAMS)) {
+        if (!resource.source || !resource.description) continue;
+        // A page of davidson.edu that belongs to no listed office says "via Davidson offices": no office's row.
+        if (resource.source === "davidson-offices" && !resource.officeName) continue;
+        if (viaLabel(resource.source, resource.officeName) === via) {
+          rows.push({ description: resource.description, career: career.name });
+        }
+      }
+      for (const view of resolveSummers(career.summer, PROGRAMS, OFFICES)) {
+        if (!view.source) continue;
+        if (viaLabel(view.source, view.officeName) === via) {
+          rows.push({ description: view.description, career: career.name });
+        }
+      }
+    }
+    return rows;
+  }
+
+  it("lists every sentence career pages show beside the office's name, with the career pages that show it", async () => {
+    render(await OfficeListingPage(params("matthews-center")));
+    const office = getOffice("matthews-center")!;
+    const sentences = careerSentences(office);
+    const shown = shownOnCareerPages("matthews-center");
+    expect(shown.length).toBeGreaterThan(40);
+
+    const part = screen.getByTestId("career-sentences");
+    expect(part).toHaveTextContent(
+      "Career pages describe some of this office’s programs and pages in a sentence beside the office’s name. MakeItSo wrote these; they are not the office’s words. Every one is below, with the career pages it appears on.",
+    );
+    expect(part).not.toHaveTextContent(/switched off/);
+    const entries = within(part).getAllByTestId("career-sentence");
+    expect(entries).toHaveLength(sentences.length);
+    const text = normal(part.textContent);
+    // Nothing a career page says about this office is missing from its page, and each names its career page.
+    for (const row of shown) {
+      const entry = entries.find(
+        (li) =>
+          normal(within(li).getByTestId("career-sentence-text").textContent) ===
+          normal(row.description),
+      );
+      expect(entry, row.description).toBeDefined();
+      expect(normal(entry!.textContent), row.description).toContain(row.career);
+    }
+    // The two the review named: a Summers line, and an At Davidson resource that names graduates' funds.
+    expect(text).toContain(
+      "A Matthews Center grant for a summer internship, with preference for students headed for science, technology or medicine.",
+    );
+    expect(text).toMatch(/Carolyn and George Cretekos ’?'?69 Public Service Internship/);
+    const summers = entries.filter((li) => li.dataset.card === "Summers");
+    expect(summers.length).toBeGreaterThan(0);
+    expect(summers[0]).toHaveTextContent(/^.+In “Summers” on the career pages? .+\.$/);
+    // Each entry links the page the career page links.
+    for (const [i, sentence] of sentences.entries()) {
+      expect(within(entries[i]!).getByRole("link")).toHaveAttribute("href", sentence.url);
+    }
+
+    // The lead claims only what the page has: the stored listing, and these sentences, counted.
+    const lead = normal(screen.getByTestId("office-lead").textContent);
+    expect(lead).toContain(
+      `the office’s entry and ${officeListing("matthews-center")!.programs.length} programs as stored, with what students are shown and the background kept with it, and the ${sentences.length} sentences of MakeItSo’s own that career pages add about them.`,
+    );
+    expect(lead).not.toMatch(/everything MakeItSo holds/);
+    expect(normal(screen.getByTestId("office-shown").textContent)).toBe(
+      "Where a program appears to students (Today’s deadlines, the career pages), they are shown its name, amount, deadline, audience and link, and on a career page a one-line description written by MakeItSo, listed under “On career pages” below. To keep a copy, print this page from your browser.",
+    );
+  });
+
+  it("covers every office: what career pages show beside its name is on its page", () => {
+    let total = 0;
+    for (const office of OFFICES) {
+      const onPage = new Set(careerSentences(office).map((s) => normal(s.description)));
+      for (const row of shownOnCareerPages(office.slug)) {
+        expect(onPage.has(normal(row.description)), `${office.slug}: ${row.description}`).toBe(
+          true,
+        );
+        total += 1;
+      }
+    }
+    expect(total).toBeGreaterThan(90);
+  });
+
+  it("says no student sees the career-page sentences while Careers is switched off, and leaves the part out when there are none", async () => {
+    vi.stubEnv("FEATURE_CAREERS", "false");
+    render(await OfficeListingPage(params("matthews-center")));
+    expect(screen.getByTestId("career-sentences")).toHaveTextContent(
+      "The Careers pages are switched off right now, so no student sees them.",
+    );
+    cleanup();
+    vi.unstubAllEnvs();
+
+    const none = OFFICES.find((office) => careerSentences(office).length === 0)!;
+    render(await OfficeListingPage(params(none.slug)));
+    expect(screen.queryByTestId("career-sentences")).toBeNull();
+    expect(normal(screen.getByTestId("office-lead").textContent)).not.toMatch(/career pages add/);
+    expect(normal(screen.getByTestId("office-shown").textContent)).toBe(
+      "Where a program appears to students (Today’s deadlines, the career pages), they are shown its name, amount, deadline, audience and link. To keep a copy, print this page from your browser.",
+    );
   });
 
   it("renders an office without programs, and titles the page after the office", async () => {
