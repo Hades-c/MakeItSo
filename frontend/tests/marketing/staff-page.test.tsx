@@ -53,15 +53,13 @@ describe("/staff", () => {
   it("never says or implies the College runs, endorses or is connected to it", async () => {
     render(await StaffPage());
     const all = (document.body.textContent ?? "").replace(/\s+/g, " ");
-    // The one line that uses the word "official" denies it (the footer).
-    const denial = "not an official Davidson College service";
-    expect(all).toContain(denial);
-    const text = all.replace(denial, "");
-    expect(text).not.toMatch(/official (Davidson|college|partner)/i);
-    expect(text).not.toMatch(
+    // The footer denies it in the words every page uses, and nothing calls MakeItSo "official".
+    expect(all).toContain("An independent student project, not a Davidson College service.");
+    expect(all).not.toMatch(/official (Davidson|college|partner)/i);
+    expect(all).not.toMatch(
       /\b(partner(ship|ed)?|endorsed by|approved by|in collaboration with)\b/i,
     );
-    expect(text).not.toMatch(/Davidson College(’s|'s) MakeItSo/i);
+    expect(all).not.toMatch(/Davidson College(’s|'s) MakeItSo/i);
   });
 
   it("states what is stored and what is sent to the AI provider, as the privacy notice does", async () => {

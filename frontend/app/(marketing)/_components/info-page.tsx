@@ -73,7 +73,7 @@ export function InfoPage({
         <div
           className={cn("mx-auto flex flex-col gap-2 px-4 py-6 text-xs text-fg-3 md:px-6", column)}
         >
-          <span>An independent student project, not an official Davidson College service.</span>
+          <span>An independent student project, not a Davidson College service.</span>
           <FooterLinks />
         </div>
       </footer>
