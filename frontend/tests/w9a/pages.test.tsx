@@ -69,6 +69,18 @@ describe("/careers", () => {
     expect(next.connection).toHaveBeenCalled();
   });
 
+  it("the header's Alumni button follows the Alumni section's switch", async () => {
+    const { unmount } = render(await careersPage.default(search({})));
+    expect(screen.getByRole("link", { name: "Alumni" })).toHaveAttribute("href", "/alumni");
+    unmount();
+    vi.stubEnv("FEATURE_ALUMNI", "false");
+    render(await careersPage.default(search({})));
+    // Off: no way into the hidden directory from the header (career pages link Davidson's own channels).
+    expect(screen.queryByRole("link", { name: "Alumni" })).toBeNull();
+    expect(document.querySelector('a[href="/alumni"]')).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Careers" })).toBeVisible();
+  });
+
   it("filters by cluster and text from the URL", async () => {
     render(await careersPage.default(search({ cluster: "health" })));
     const names = screen.getAllByRole("article").map((a) => a.getAttribute("data-career"));
