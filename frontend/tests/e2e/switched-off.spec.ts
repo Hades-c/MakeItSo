@@ -16,7 +16,8 @@ import {
  * FEATURE_ALUMNI=false, MOODLE_IMPORT_ENABLED=false, no mail provider (MAIL_PROVIDER=none) and a SUPPORT_EMAIL.
  * Every page must say what is true in that state: no promise of a verification code, a privacy notice that
  * names neither RateMyProfessors nor an alumni directory and reads Moodle as not available, career pages that
- * link the alumni channels Davidson's pages point to instead of an empty space, and no trace of ratings on a course page. The
+ * link the alumni channels Davidson's pages point to instead of an empty space, a Profile whose AI notice names
+ * no cold-email drafts and no alumni network, and no trace of ratings on a course page. The
  * public information pages (/sources, an office's listing, /staff) send corrections to the published address and
  * describe the same state, and "What Davidson's support would add" (FEATURE_ROADMAP is on here) says what is live in it.
  */
@@ -169,6 +170,37 @@ test("a career page links the alumni channels Davidson's pages point to, sourced
   // The directory itself is not there to be opened.
   const directory = await page.goto("/alumni");
   expect(directory?.status()).toBe(404);
+});
+
+test("Profile names no alumni network and no cold-email drafts in what AI and a verified address are for", async ({
+  page,
+}) => {
+  await student(page, "e2e-off-profile");
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
+  // The AI notice lists the features these switches leave, as /privacy#ai does on this server.
+  const notice = page.locator("#ai-notice");
+  await expect(notice).toContainText(
+    "course summaries, plan suggestions, career plans, summer picks and finding the deadlines in a pasted syllabus",
+  );
+  await expect(notice).toContainText(
+    "and for career plans and summer picks, the goals at Davidson you chose",
+  );
+  await expect(notice).not.toContainText(/cold-email|alumni/i);
+  const interests = page.locator("#interests");
+  await expect(interests).toContainText(
+    "plan suggestions, career plans and summer picks start from these",
+  );
+  await expect(interests).toContainText(
+    "With AI features on, career plans and summer picks use these too.",
+  );
+  await expect(interests).not.toContainText(/cold-email|alumni/i);
+  // Nobody can verify here (no mail), and verifying would open AI, not a directory that is off.
+  await expect(page.locator("#account")).toContainText(
+    "A verified @davidson.edu address opens AI features. Email verification is not available yet.",
+  );
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  expect(await seriousViolations(page)).toEqual([]);
 });
 
 test("a course page shows no trace of ratings", async ({ page }) => {
