@@ -158,19 +158,27 @@ test.describe("with the flag on (the second server)", () => {
 
     // Every "Live today" link leads to a page that exists.
     const live = rows.getByTestId("roadmap-live").getByRole("link");
-    // Six rows' own links, and the appointment prep sheet on the two rows an appointment is part of.
-    await expect(live).toHaveCount(8);
+    await expect(live).toHaveCount(6);
     const hrefs = await live.evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
     expect(hrefs).toEqual([
       "/events",
-      "/plan/prep?for=career",
       "/careers",
       "/careers",
       "/profile#account",
       "/syllabi",
       "/plan?tab=four-year",
-      "/plan/prep",
     ]);
+    // "Also live today": the appointment prep sheet, on the two rows an appointment is part of.
+    const prep = rows.getByTestId("roadmap-prep");
+    await expect(prep).toHaveText([
+      /^Also live today: The appointment prep sheet for the Matthews Center /,
+      /^Also live today: The appointment prep sheet lists /,
+    ]);
+    const prepHrefs = await prep
+      .getByRole("link", { name: "Prepare for an appointment" })
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+    expect(prepHrefs).toEqual(["/plan/prep?for=career", "/plan/prep"]);
+    hrefs.push(...prepHrefs);
     for (const href of new Set(hrefs)) {
       expect((await page.request.get(href)).status(), href).toBe(200);
     }

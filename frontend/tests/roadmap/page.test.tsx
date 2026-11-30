@@ -96,31 +96,52 @@ describe("/proposed", () => {
     expect(screen.getAllByText("Long term, not today’s ask")).toHaveLength(1);
   });
 
-  it("links every “Live today” line to the real feature, the appointment prep sheet among them", async () => {
+  it("links every “Live today” line to the real feature", async () => {
     await open();
-    const links = rows().map((section) =>
-      within(within(section).getByTestId("roadmap-live"))
-        .getAllByRole("link")
-        .map((link) => [link.textContent, link.getAttribute("href")]),
-    );
+    const links = rows().map((section) => {
+      const link = within(within(section).getByTestId("roadmap-live")).getByRole("link");
+      return [link.textContent, link.getAttribute("href")];
+    });
     expect(links).toEqual([
-      [
-        ["Open Events", "/events"],
-        ["Prepare for an appointment (for the matthews center)", "/plan/prep?for=career"],
-      ],
-      [["Open Careers", "/careers"]],
-      [["Open Careers", "/careers"]],
-      [["Open Profile", "/profile#account"]],
-      [["Open Syllabi", "/syllabi"]],
-      [
-        ["Open My plan", "/plan?tab=four-year"],
-        ["Prepare for an appointment (for your advisor)", "/plan/prep"],
-      ],
+      ["Open Events", "/events"],
+      ["Open Careers", "/careers"],
+      ["Open Careers", "/careers"],
+      ["Open Profile", "/profile#account"],
+      ["Open Syllabi", "/syllabi"],
+      ["Open My plan", "/plan?tab=four-year"],
     ]);
-    const prep = within(row("Requirements and Degree Works")).getByTestId("roadmap-prep");
-    expect(prep).toHaveTextContent(
-      "The appointment prep sheet lists the requirements not yet finished",
+  });
+
+  it("adds “Also live today” on the two rows an appointment is part of: the prep sheet, in that office’s version", async () => {
+    await open();
+    const lines = screen.getAllByTestId("roadmap-prep");
+    expect(lines.map((line) => line.closest("section")?.getAttribute("data-roadmap-row"))).toEqual([
+      "handshake-feeds",
+      "degree-works",
+    ]);
+    expect(lines[0]).toHaveTextContent(
+      "Also live today: The appointment prep sheet for the Matthews Center carries the Handshake appointments link the center publishes.",
     );
+    expect(lines[1]).toHaveTextContent(
+      "Also live today: The appointment prep sheet lists the requirements not yet finished, for a student to take to their advisor.",
+    );
+    // Linked by the name My plan and the career pages use for it.
+    expect(
+      lines.map((line) => {
+        const link = within(line).getByRole("link");
+        return [link.textContent, link.getAttribute("href")];
+      }),
+    ).toEqual([
+      ["Prepare for an appointment", "/plan/prep?for=career"],
+      ["Prepare for an appointment", "/plan/prep"],
+    ]);
+    // After the three columns, before the source line.
+    for (const line of lines) {
+      const section = line.closest("section")!;
+      const source = within(section).getByTestId("roadmap-source");
+      expect(line.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(section.querySelector("dl")!.contains(line)).toBe(false);
+    }
   });
 
   it("says what career pages show for alumni: the directory while it is on, Davidson’s own channels while it is off", async () => {
@@ -156,12 +177,13 @@ describe("/proposed", () => {
       "roadmap-live",
     );
     expect(events).toHaveTextContent("The Events page is switched off right now.");
+    expect(within(events).queryByRole("link")).toBeNull();
     // The prep sheet is behind no flag: its line and link stay.
     expect(
-      within(events)
-        .getAllByRole("link")
-        .map((link) => link.getAttribute("href")),
-    ).toEqual(["/plan/prep?for=career"]);
+      within(
+        within(row("Matthews Center events and career fairs")).getByTestId("roadmap-prep"),
+      ).getByRole("link"),
+    ).toHaveAttribute("href", "/plan/prep?for=career");
     // The others are untouched.
     expect(
       within(within(row("Davidson sign-in")).getByTestId("roadmap-live")).getByRole("link"),

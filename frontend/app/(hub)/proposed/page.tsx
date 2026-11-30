@@ -23,8 +23,8 @@ import "./print.css";
  * - "Live today" links to the real feature, and only while that feature is switched on: with its flag off the row
  *   says so instead (liveLine, ./_components/roadmap-row.tsx), so the page stays true whatever the owners switch
  *   off before presenting it. The Alumni row also follows the alumni directory's switch: off, it names the "Find
- *   Davidson alumni" card career pages then show. Two rows add the appointment prep sheet (/plan/prep), which is
- *   live for every student: the Matthews Center's version on its row, the advisor's on the requirements row.
+ *   Davidson alumni" card career pages then show. Two rows add "Also live today": the appointment prep sheet
+ *   (/plan/prep), the Matthews Center's version on its row and the advisor's on the requirements row.
  * - Prints on one or two pages (./print.css): the shell is left out, the notice and all six rows stay.
  */
 export async function generateMetadata(): Promise<Metadata> {

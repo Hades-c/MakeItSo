@@ -4,7 +4,8 @@ import { ExternalLink } from "@/app/(hub)/careers/_components/external-link";
 import { formatContentDate } from "@/app/(hub)/careers/_lib/format";
 import { Badge } from "@/components/ui/badge";
 import type { Flags } from "@/lib/flags";
-import { PREP_AUDIENCE_LABELS, PREP_LINK_LABEL, prepHref, type PrepAudience } from "@/lib/prep";
+import { PREP_LINK_LABEL, prepHref } from "@/lib/prep";
+import { cn } from "@/lib/utils";
 import type { RoadmapRow as Row } from "@/server/content/roadmap";
 import { featureEnabled } from "@/server/features";
 import { ROADMAP_TITLE } from "./roadmap-notice";
@@ -43,13 +44,11 @@ export function liveLine(live: Row["live"], flags: Flags): { text: string; linke
   return { text: live.text, linked: true };
 }
 
-/** The prep sheet's link in a row: the name every entry point uses, and which version it opens. */
-export function prepSheetLinkLabel(audience: PrepAudience): string {
-  return `${PREP_LINK_LABEL} (${PREP_AUDIENCE_LABELS[audience].toLowerCase()})`;
-}
+/** What the appointment prep sheet's line starts with: it is live too, and not one of the three columns. */
+export const ALSO_LIVE = "Also live today:";
 
 const LIVE_LINK =
-  "inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold link md:mt-1 md:min-h-0";
+  "inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold link md:min-h-0";
 
 function ColumnLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -63,9 +62,13 @@ function ColumnLabel({ children }: { children: React.ReactNode }) {
  *
  * - Live today: the line for the current switches and a link to the real feature (`live`, from liveLine above).
  *   While the feature's flag is off the row says so instead and shows no link, so the column is true in every
- *   state. A row an appointment is part of adds a second line about the appointment prep sheet, with its link.
+ *   state.
  * - With Davidson's support: always "Proposed" first, and "Not connected. Not built." under it.
  * - The ask: the request, then the office it would go to.
+ * - On a row an appointment is part of, one line under the columns: "Also live today:", what the appointment
+ *   prep sheet does for that office, and its link by the name every entry point uses ("Prepare for an
+ *   appointment"; the sentence says which version). Under the columns and not in the first one, so the row stays
+ *   short enough for the page to print on two sheets.
  * - Last, quietly: the vendor's or college's page the row rests on, and the day it was checked.
  */
 export function RoadmapRow({ row, live }: { row: Row; live: { text: string; linked: boolean } }) {
@@ -92,19 +95,10 @@ export function RoadmapRow({ row, live }: { row: Row; live: { text: string; link
           <dd className="text-fg">
             <p>{live.text}</p>
             {live.linked ? (
-              <Link href={row.live.href} className={LIVE_LINK}>
+              <Link href={row.live.href} className={cn(LIVE_LINK, "md:mt-1")}>
                 Open {row.live.linkLabel}
                 <ArrowRight aria-hidden className="size-3.5 print:hidden" />
               </Link>
-            ) : null}
-            {prep ? (
-              <div data-testid="roadmap-prep">
-                <p className="md:mt-2">{prep.text}</p>
-                <Link href={prepHref(prep.audience)} className={LIVE_LINK}>
-                  {prepSheetLinkLabel(prep.audience)}
-                  <ArrowRight aria-hidden className="size-3.5 print:hidden" />
-                </Link>
-              </div>
             ) : null}
           </dd>
         </div>
@@ -127,6 +121,15 @@ export function RoadmapRow({ row, live }: { row: Row; live: { text: string; link
           </dd>
         </div>
       </dl>
+      {prep ? (
+        <p className="mt-3 text-sm text-fg md:mt-4" data-testid="roadmap-prep">
+          <b className="font-semibold">{ALSO_LIVE}</b> {prep.text}{" "}
+          <Link href={prepHref(prep.audience)} className={LIVE_LINK}>
+            {PREP_LINK_LABEL}
+            <ArrowRight aria-hidden className="size-3.5 print:hidden" />
+          </Link>
+        </p>
+      ) : null}
       <p className="mt-3 text-xs text-fg-3 md:mt-4" data-testid="roadmap-source">
         {row.sources.length > 1 ? "Sources" : "Source"}:{" "}
         {row.sources.map((source, i) => (

@@ -114,8 +114,8 @@ The frozen interfaces every workstream codes against. They change only through t
   rows (Handshake External Feeds, Davidson Connect, WildcatSync, Davidson sign-in, Moodle deadlines, Degree
   Works), three columns each: "Live today" (one line and a link to the real feature; while that feature's flag is
   off the row says "switched off" and shows no link; the Alumni row follows `FEATURE_ALUMNI` too and names "Find
-  Davidson alumni" while the directory is off; the Matthews Center and Degree Works rows add the appointment prep
-  sheet with its link, which no flag switches off), "With Davidson's support" (always prefixed "Proposed", always
+  Davidson alumni" while the directory is off; the Matthews Center and Degree Works rows add "Also live today"
+  under their columns, the appointment prep sheet with its link, which no flag switches off), "With Davidson's support" (always prefixed "Proposed", always
   followed by "Not connected. Not built."; Degree Works is "long term, not today's ask") and "The ask" (the
   smallest request and the office to ask). Rules: words only (no sample data, mock screens, logos or sign-in
   buttons); nothing says or implies that the college or an office runs, reviewed, approved or endorsed MakeItSo or

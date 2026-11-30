@@ -29,7 +29,8 @@ import { defineContent, latestVerifiedAt } from "@/server/content/define";
  *   the line while the directory is on.
  * - `live.prepSheet` is a second live line for the rows an appointment is part of: the appointment prep sheet
  *   (/plan/prep, lib/prep.ts) in the version for that row's office, linked by the name every entry point uses.
- *   It is behind no flag, so the line and its link stay whatever is switched off.
+ *   The page shows it under the columns as "Also live today: …". It is behind no flag, so the line and its link
+ *   stay whatever is switched off.
  * - One name per thing, as the app already says it: Degree Works (the Registrar's page writes "DegreeWorks"),
  *   WildcatSync, Davidson Connect, Technology & Innovation (T&I), Matthews Center.
  *
