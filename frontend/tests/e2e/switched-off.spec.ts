@@ -16,9 +16,9 @@ import {
  * FEATURE_ALUMNI=false, MOODLE_IMPORT_ENABLED=false, no mail provider (MAIL_PROVIDER=none) and a SUPPORT_EMAIL.
  * Every page must say what is true in that state: no promise of a verification code, a privacy notice that
  * names neither RateMyProfessors nor an alumni directory and reads Moodle as not available, career pages that
- * link Davidson's own alumni channels instead of an empty space, and no trace of ratings on a course page. The
+ * link the alumni channels Davidson's pages point to instead of an empty space, and no trace of ratings on a course page. The
  * public information pages (/sources, an office's listing, /staff) send corrections to the published address and
- * describe the same state, and "With Davidson's support" (FEATURE_ROADMAP is on here) says what is live in it.
+ * describe the same state, and "What Davidson's support would add" (FEATURE_ROADMAP is on here) says what is live in it.
  */
 
 test.skip(
@@ -84,7 +84,25 @@ test("the privacy notice describes only what is switched on", async ({ page }) =
   );
   await expect(body).not.toContainText("RateMyProfessors");
   await expect(page.getByTestId("privacy-alumni-off")).toContainText(
-    "MakeItSo shows no alumni directory.",
+    "MakeItSo shows no alumni directory. It shows no list of alumni and no alumni profiles.",
+  );
+  await expect(body).not.toContainText("no information about any graduate");
+  // No mail provider here: every sentence about email says that none is sent, none describes it as current
+  // or as about to be turned on.
+  await expect(page.getByTestId("privacy-email")).toContainText(
+    "MakeItSo sends no email right now, so an email address cannot be verified and a password cannot be reset by email.",
+  );
+  await expect(page.getByTestId("privacy-ai-account")).toContainText(
+    "MakeItSo sends no verification email right now, so an account whose address is not already verified cannot use them.",
+  );
+  await expect(body).toContainText(
+    "MakeItSo sends no codes right now, so a sign-up made now is never replaced.",
+  );
+  await expect(body).not.toContainText(
+    /emails are sent through|once email verification|being set up/i,
+  );
+  await expect(page.getByTestId("privacy-college-data")).toContainText(
+    "do not put Internal, Restricted or Confidential college data in it",
   );
   await expect(body).not.toContainText("The alumni directory lists");
   await expect(
@@ -101,7 +119,7 @@ test("the privacy notice describes only what is switched on", async ({ page }) =
   expect(await seriousViolations(page)).toEqual([]);
 });
 
-test("a career page links Davidson's own alumni channels, sourced, and the directory is gone", async ({
+test("a career page links the alumni channels Davidson's pages point to, sourced, and the directory is gone", async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -117,7 +135,7 @@ test("a career page links Davidson's own alumni channels, sourced, and the direc
   await expect(card).toBeVisible();
   await expect(page.getByRole("region", { name: /Alumni on this path/ })).toHaveCount(0);
   await expect(card.getByTestId("alumni-channels-intro")).toContainText(
-    "MakeItSo lists no alumni. Davidson runs these channels itself",
+    "MakeItSo lists no alumni. These are the channels Davidson’s own pages point to; each link leaves MakeItSo for the site named.",
   );
   const links = card.getByTestId("alumni-channels").getByRole("link");
   await expect(links).toHaveCount(4);
@@ -190,7 +208,7 @@ test("the information pages send corrections to the published address and descri
   );
   await expect(page.getByTestId("staff-ratings")).toHaveCount(0);
   await expect(page.getByTestId("staff-alumni-off")).toContainText(
-    "MakeItSo shows no alumni directory and no information about any graduate.",
+    "MakeItSo shows no alumni directory, no list of alumni and no alumni profiles.",
   );
   await expect(page.getByTestId("staff-moodle-off")).toContainText(
     "the import is switched off, so nobody can connect a Moodle calendar and MakeItSo reads none.",
@@ -206,14 +224,16 @@ test("the information pages send corrections to the published address and descri
   await expect(page.locator("main")).not.toContainText("RateMyProfessors");
 });
 
-test("“With Davidson’s support” says what is live with the switches off", async ({ page }) => {
+test("“What Davidson’s support would add” says what is live with the switches off", async ({
+  page,
+}) => {
   test.setTimeout(90_000);
   await student(page, "e2e-off-roadmap");
   await page.goto("/proposed");
   await expect(
-    page.getByRole("heading", { level: 1, name: "With Davidson’s support" }),
+    page.getByRole("heading", { level: 1, name: "What Davidson’s support would add" }),
   ).toBeVisible();
-  await expect(page.getByRole("note", { name: "Proposed, not built" })).toBeVisible();
+  await expect(page.getByRole("note", { name: "Proposed, not agreed" })).toBeVisible();
 
   // Alumni: no directory, so the row names the card career pages show instead, and that card is there.
   const alumni = page.locator('[data-roadmap-row="davidson-connect"]').getByTestId("roadmap-live");
@@ -226,10 +246,20 @@ test("“With Davidson’s support” says what is live with the switches off", 
     "/careers",
   );
 
-  // The Moodle import: built and switched off, with no link into it.
-  const moodle = page.locator('[data-roadmap-row="moodle-deadlines"]').getByTestId("roadmap-live");
+  // The Moodle import: built and switched off, with no link into it, and never "Not built" beside that.
+  const moodleRow = page.locator('[data-roadmap-row="moodle-deadlines"]');
+  const moodle = moodleRow.getByTestId("roadmap-live");
   await expect(moodle).toContainText("The Moodle calendar import is built and switched off.");
   await expect(moodle.getByRole("link")).toHaveCount(0);
+  await expect(moodleRow.getByTestId("roadmap-built")).toHaveText(
+    "Built. T&I has not reviewed or approved it.",
+  );
+  await expect(moodleRow).not.toContainText(/Not connected|Not built/);
+
+  // Student organizations: a Careers line, with nothing about what Events reads.
+  await expect(
+    page.locator('[data-roadmap-row="wildcatsync-organizations"]').getByTestId("roadmap-live"),
+  ).not.toContainText(/Events|calendar/);
 
   // The appointment prep sheet is behind no switch: both versions are linked and open.
   const prep = page.getByTestId("roadmap-prep").getByRole("link");

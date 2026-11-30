@@ -31,8 +31,9 @@ export const metadata: Metadata = { title: "Profile" };
  * that reads everything once (./_lib/load.ts) and hands each area to a small client island; every change goes
  * through callApi and the lib/api specs (W3's profile, AI-consent and account routes).
  *
- * While FEATURE_ROADMAP is on, one quiet line after the sections links to "With Davidson's support" (/proposed),
- * saying what it is in the same breath: proposed, not built. It is the only way in (the page is in no navigation).
+ * While FEATURE_ROADMAP is on, one quiet line after the sections links to "What Davidson's support would add"
+ * (/proposed), saying what it is in the same breath: proposed, not agreed. It is the only way in (the page is in
+ * no navigation).
  */
 
 const SECTIONS = [

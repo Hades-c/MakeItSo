@@ -16,9 +16,9 @@ import {
 } from "./helpers";
 
 /**
- * "With Davidson's support" (/proposed, FEATURE_ROADMAP, default off). The first e2e server has the default: the
+ * "What Davidson's support would add" (/proposed, FEATURE_ROADMAP, default off). The first e2e server has the default: the
  * page answers 404 and Profile does not link to it. The second server (playwright.config.ts) has the flag on:
- * Profile links to the page, which opens with its "Proposed, not built" notice, six rows of three labelled
+ * Profile links to the page, which opens with its "Proposed, not agreed" notice, six rows of three labelled
  * columns, every proposed line prefixed "Proposed", a sourced line per row, no navigation entry, axe in light and
  * dark, no sideways scroll at 390px, and one or two pages on paper without the app shell. Runs at desktop 1440 and
  * phone 390.
@@ -26,7 +26,9 @@ import {
  * Screenshots (1440/390 light, 1440 dark) and the printed PDF when ROADMAP_SHOTS_DIR is set.
  */
 
-const TITLE = "With Davidson’s support";
+const TITLE = "What Davidson’s support would add";
+/** The middle column's label on every row: the same conditional, short enough for one line of a column. */
+const COLUMN = "What support would add";
 const ROWS = [
   "Matthews Center events and career fairs",
   "Alumni",
@@ -107,7 +109,7 @@ test.describe("with the flag on (the second server)", () => {
     await page.goto("/profile");
     const way = page.getByTestId("roadmap-link");
     await expect(way).toContainText(
-      `${TITLE}: what MakeItSo could do with the college’s help. Proposed, not built.`,
+      `${TITLE}: what MakeItSo could do with the college’s help. Proposed, not agreed.`,
     );
     await shot(page, "profile-link");
     const link = way.getByRole("link", { name: TITLE });
@@ -122,10 +124,10 @@ test.describe("with the flag on (the second server)", () => {
     await expect(page.locator('nav a[href="/proposed"], aside a[href="/proposed"]')).toHaveCount(0);
     await expect(page.locator('a[aria-current="page"]')).toHaveCount(0);
 
-    const notice = page.getByRole("note", { name: "Proposed, not built" });
+    const notice = page.getByRole("note", { name: "Proposed, not agreed" });
     await expect(notice).toBeVisible();
     await expect(notice).toContainText(
-      `Nothing in the “${TITLE}” column is built, connected or agreed.`,
+      `Nothing in the “${COLUMN}” column is agreed. None of it is built or connected, except the Moodle calendar import, which is built and which T&I has not reviewed or approved.`,
     );
     await expect(notice).toContainText(
       "No Davidson College office has reviewed, approved or endorsed anything on this page.",
@@ -141,13 +143,13 @@ test.describe("with the flag on (the second server)", () => {
     expect(noticeBox.y).toBeLessThan((await rows.first().boundingBox())!.y);
 
     for (const row of await rows.all()) {
-      await expect(row.getByRole("term")).toHaveText([
-        "Live today",
-        "With Davidson’s support",
-        "The ask",
-      ]);
+      await expect(row.getByRole("term")).toHaveText(["Live today", COLUMN, "The ask"]);
+      // Under every proposal: not built. Under the Moodle row, whose import exists: built, and not reviewed.
+      const moodle = (await row.getAttribute("data-roadmap-row")) === "moodle-deadlines";
       await expect(row.getByTestId("roadmap-proposed").locator("dd")).toHaveText(
-        /^Proposed(:|, long term, not today’s ask:) .+Not connected\. Not built\.$/,
+        moodle
+          ? /^Proposed: T&I reviews the Moodle calendar import .+Built\. T&I has not reviewed or approved it\.$/
+          : /^Proposed(:|, long term, not today’s ask:) .+Not connected\. Not built\.$/,
       );
       await expect(row.getByTestId("roadmap-ask")).toContainText(/Office to ask: \S/);
       await expect(row.getByTestId("roadmap-source")).toContainText(/· checked Nov 30, 2026$/);
@@ -216,7 +218,7 @@ test.describe("with the flag on (the second server)", () => {
 
     await page.emulateMedia({ media: "print", colorScheme: "dark" });
     await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
-    await expect(page.getByRole("note", { name: "Proposed, not built" })).toBeVisible();
+    await expect(page.getByRole("note", { name: "Proposed, not agreed" })).toBeVisible();
     await expect(page.locator("[data-roadmap-row]:visible")).toHaveCount(6);
     await expect(page.getByRole("button", { name: "Print" })).toBeHidden();
     // No sidebar, top bar or tab bar: every link left on the page is one of the page's own.
@@ -249,6 +251,17 @@ test.describe("with the flag on (the second server)", () => {
     const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page(?!s)/g) ?? []).length;
     expect(pages, "printed pages").toBeGreaterThanOrEqual(1);
     expect(pages, "printed pages").toBeLessThanOrEqual(2);
+    // The column label stays on one line of its column on paper (wrapped, it cost a line in each of six rows).
+    // Measured in a window as wide as the paper between its margins: 8.5in less 28mm.
+    await page.setViewportSize({ width: 710, height: 950 });
+    await page.emulateMedia({ media: "print" });
+    const labels = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-roadmap-row] dt")].map((dt) => {
+        const style = getComputedStyle(dt);
+        return Math.round(dt.getBoundingClientRect().height / parseFloat(style.lineHeight));
+      }),
+    );
+    expect(new Set(labels), "lines per column label").toEqual(new Set([1]));
   });
 
   test("signed out, the page asks for sign-in first", async ({ browser }) => {

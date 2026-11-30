@@ -32,15 +32,16 @@ import { defineConfig, devices } from "@playwright/test";
  * switch on (server/ai/access.ts; remove it with the switch), so one spec (ai-unverified.spec.ts, through
  * helpers.ts E2E_ALT_ORIGIN) sees that state while every other spec sees the default. It starts after the first
  * (Playwright starts web servers in order), so it reuses the build and the in-memory MongoDB. It also has
- * FEATURE_ROADMAP on (default off), so roadmap.spec.ts sees "With Davidson's support" there and its 404 on the
- * first server.
+ * FEATURE_ROADMAP on (default off), so roadmap.spec.ts sees "What Davidson's support would add" there and its 404
+ * on the first server.
  *
  * A third server, only when E2E_OFF_PORT is set (it needs a port of its own, so local runs opt in; CI sets it):
  * the same build and database with the switches off that an owner can turn off, RMP_ENABLED, FEATURE_ALUMNI and
  * MOODLE_IMPORT_ENABLED, no mail provider (MAIL_PROVIDER=none, as production runs until one is set up) and a
  * SUPPORT_EMAIL. switched-off.spec.ts (through helpers.ts E2E_OFF_ORIGIN) checks what those states show: the
  * sign-up hint, the privacy notice, the career pages' "Find Davidson alumni" card, no trace of ratings, the
- * information pages' contact, and (FEATURE_ROADMAP is on here too) what "With Davidson's support" says is live.
+ * information pages' contact, and (FEATURE_ROADMAP is on here too) what "What Davidson's support would add" says
+ * is live.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3210);
 const ALT_PORT = Number(process.env.E2E_ALT_PORT ?? PORT + 2);
@@ -135,7 +136,7 @@ export default defineConfig({
         NEXTAUTH_URL: altURL,
         APP_ORIGIN: altURL,
         AI_ALLOW_UNVERIFIED: "true",
-        // Off by default (the first server): "With Davidson's support" exists only here (roadmap.spec.ts).
+        // Off by default (the first server): "What Davidson's support would add" exists only here (roadmap.spec.ts).
         FEATURE_ROADMAP: "true",
       },
     },
@@ -164,7 +165,8 @@ export default defineConfig({
               MAIL_PROVIDER: "none",
               // A reserved example domain: nothing is ever sent to it.
               SUPPORT_EMAIL: "help@makeitso.example",
-              // "With Davidson's support" must stay true in exactly this state: it is the one it is presented in.
+              // "What Davidson's support would add" must stay true in exactly this state: it is the one it
+              // is presented in.
               FEATURE_ROADMAP: "true",
             },
           },

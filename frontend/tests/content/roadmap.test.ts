@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 import { prepHref } from "@/lib/prep";
 import { routes } from "@/lib/routes";
 import * as barrel from "@/server/content";
-import { ROADMAP, ROADMAP_VERIFIED_AT, RoadmapRowSchema } from "@/server/content/roadmap";
+import { PREVIEW_NOTICE_TITLE } from "@/app/(hub)/alumni/preview/_components/preview-notice";
+import {
+  ROADMAP,
+  ROADMAP_NOT_BUILT,
+  ROADMAP_VERIFIED_AT,
+  RoadmapRowSchema,
+} from "@/server/content/roadmap";
 
 /**
- * The rules of "With Davidson's support" (server/content/roadmap.ts): six sourced rows, words only, each proposed
+ * The rules of "What Davidson's support would add" (server/content/roadmap.ts): six sourced rows, words only, each proposed
  * line unbuilt and unagreed, an office named only as the one to ask, and no route described that no page shows.
  */
 
@@ -14,8 +20,10 @@ const texts = (row: (typeof ROADMAP)[number]) => [
   row.live.text,
   row.live.offText ?? "",
   row.live.alumniOffText ?? "",
+  row.live.unverifiableText ?? "",
   row.live.prepSheet?.text ?? "",
   row.proposed,
+  row.builtNote ?? "",
   row.ask,
   row.office,
 ];
@@ -89,13 +97,70 @@ describe("the six rows", () => {
     const withAlumniText = ROADMAP.filter((row) => row.live.alumniOffText !== null);
     expect(withAlumniText.map((row) => row.slug)).toEqual(["davidson-connect"]);
     const live = withAlumniText[0]!.live;
-    // On: MakeItSo's own directory, from public sources. Off: the card of Davidson's own channels, by its name.
+    // On: MakeItSo's own directory, from public sources. Off: the card of the channels Davidson's pages point to,
+    // by its name.
     expect(live.text).toMatch(/confirmed from public sources/);
     expect(live.alumniOffText).toMatch(/^MakeItSo lists no alumni\./);
     expect(live.alumniOffText).toContain("“Find Davidson alumni”");
+    // The channels are the ones Davidson's pages point to: not "the college's own", three are other sites.
+    expect(live.alumniOffText).toMatch(/alumni channels Davidson’s own pages point to/);
+    // On, with no way to verify an address: the list exists and nobody can open it.
+    expect(live.unverifiableText).toMatch(/sends no verification email, so no student can verify/);
+    expect(live.unverifiableText).not.toMatch(/Career pages list alumni/);
     // Every state says it: none of Davidson Connect's data.
-    for (const text of [live.text, live.offText, live.alumniOffText]) {
+    for (const text of [live.text, live.offText, live.alumniOffText, live.unverifiableText]) {
       expect(text).toMatch(/none of Davidson Connect’s data/);
+    }
+  });
+
+  it("mention the alumni directory concept only on the Alumni row, as fictional and by its own name", () => {
+    const withConcept = ROADMAP.filter((row) => row.live.conceptText !== null);
+    expect(withConcept.map((row) => row.slug)).toEqual(["davidson-connect"]);
+    expect(withConcept[0]!.live.conceptText).toBe(
+      `A separate page, “${PREVIEW_NOTICE_TITLE}”, shows fictional profiles and no real alumni.`,
+    );
+  });
+
+  it("say “Not built” under every proposal but the one about something that exists: the Moodle import", () => {
+    expect(ROADMAP_NOT_BUILT).toBe("Not connected. Not built.");
+    const built = ROADMAP.filter((row) => row.builtNote !== null);
+    expect(built.map((row) => [row.slug, row.builtNote])).toEqual([
+      ["moodle-deadlines", "Built. T&I has not reviewed or approved it."],
+    ]);
+    const moodle = built[0]!;
+    // Its live column says a student can connect; "Not built" beside that would contradict it.
+    expect(moodle.live.text).toMatch(/a student can connect/);
+    expect(moodle.live.offText).toMatch(/is built and switched off/);
+    // The proposal is the question put to T&I, never a promise about what MakeItSo will do.
+    expect(moodle.proposed).toMatch(/^T&I reviews the Moodle calendar import and says whether/);
+    expect(`${moodle.proposed} ${moodle.ask}`).not.toMatch(
+      /runs only with|will (only )?run|we will/i,
+    );
+  });
+
+  it("name on each live line only the feature its own switch covers", () => {
+    // Events has its own switch (FEATURE_EVENTS): a line that follows Careers or the Moodle import says nothing
+    // about what Events reads, or it is untrue while Events is off.
+    for (const row of ROADMAP) {
+      if (row.live.needs === "events" || row.live.needs === null) continue;
+      for (const text of [row.live.text, row.live.alumniOffText, row.live.unverifiableText]) {
+        expect(text ?? "", row.slug).not.toMatch(/\bEvents\b/);
+      }
+    }
+  });
+
+  it("say that the Engage API depends on the campus's contract, the first thing the cited page says", () => {
+    const row = ROADMAP.find((r) => r.slug === "wildcatsync-organizations")!;
+    expect(row.ask).toBe(
+      "One read-only WildcatSync API key for events and organizations. Whether Davidson’s WildcatSync contract includes the API, which lists it offers and who creates the key is to be confirmed with Student Activities.",
+    );
+  });
+
+  it("describe Degree Works in the Registrar's words, never as “official”", () => {
+    const row = ROADMAP.find((r) => r.slug === "degree-works")!;
+    expect(row.proposed).toMatch(/agree with Degree Works, the college’s degree audit\./);
+    for (const r of ROADMAP) {
+      for (const text of texts(r)) expect(text, r.slug).not.toMatch(/\bofficial\b/i);
     }
   });
 
