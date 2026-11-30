@@ -1,6 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
+// Deliberate side-effect imports, not dead code: Link, Button and ErrorState are used by every segment's error
+// boundary and shell, and naming them here puts them in the root client group, so the build emits each once
+// instead of once per segment (4 to 13 KB gzipped less first-load JavaScript per page; `npm run check:js`
+// watches the key pages, and tests/components/providers.test.ts these three lines).
+import "next/link";
+import "@/components/ui/button";
+import "@/components/ui/error-state";
 
 /**
  * The toaster loads after the page, in its own chunk: toasts only follow a student's action, so sonner stays out
