@@ -293,7 +293,8 @@ test("a student with a plan: both versions, light and dark, and one Letter page 
     expect(text).not.toMatch(/\bgrades?\b/i);
 
     for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ media: "screen", colorScheme });
+      // Reduced motion: the version switch fades between themes, and axe must read the colours it ends on.
+      await page.emulateMedia({ media: "screen", colorScheme, reducedMotion: "reduce" });
       await checkPage(page, `${audience}, ${colorScheme}`);
       await attachScreenshot(page, testInfo, `${audience}-${colorScheme}`);
     }
