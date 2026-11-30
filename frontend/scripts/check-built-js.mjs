@@ -13,22 +13,16 @@ export const KEY_ROUTES = ["/today", "/courses", "/courses/[term]/[code]", "/pla
 
 /**
  * Temporary ceilings (KB gzipped) for key pages over the budget, so they cannot grow while the gap is closed: a
- * page with a ceiling only warns while it stays under it. The key pages' client islands carry no zod (they
- * call the API through lib/api/endpoints.ts; Nov 30, 2026: /profile, /register, /verify, /forgot-password,
- * /onboarding and /design, none of them a key page, load it up front), and /plan loads only its default view's
- * islands up front (app/(hub)/plan/_components/lazy-islands.tsx), which put it just under 200 KB: growth in the
- * Next semester view or in code it shares has to be paid for there. Delete an entry as soon as its page is back
- * under the budget.
+ * page with a ceiling only warns while it stays under it. Delete an entry as soon as its page is back under the
+ * budget. None is in force: /plan had one of 201 KB from Oct 25 to Nov 30, 2026, and is 188.4 KB since
+ * app/providers.tsx put Link, Button and ErrorState in the root client group (they were emitted two or three times
+ * into every page). What else keeps the key pages under: their client islands carry no zod (they call the API
+ * through lib/api/endpoints.ts; Nov 30, 2026: /profile, /register, /verify, /forgot-password, /onboarding and
+ * /design, none of them a key page, load it up front), and /plan loads only its default view's islands up front
+ * (app/(hub)/plan/_components/lazy-islands.tsx).
  */
 /** @type {Record<string, number>} */
-export const TEMPORARY_CEILINGS_KB = {
-  // Oct 25, 2026: the registration-week fixes (one-press "Add as choice" and its focus handling) put /plan
-  // 112 bytes over 200 KB during the open WebTree window. Oct 26, with the new look and main merged, it is 851
-  // bytes over and 173 bytes under this ceiling: up-front /plan code has no room left to grow. The Next semester
-  // rework (spec M8) pays it back; delete this entry then. Nov 2: 3 bytes under, after the nav's
-  // /alumni/preview → Careers rule was paid for in components/app/nav-items.ts itself.
-  "/plan": 201,
-};
+export const TEMPORARY_CEILINGS_KB = {};
 
 const gzipCache = new Map();
 function gzipSize(path) {
