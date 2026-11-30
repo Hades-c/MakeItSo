@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PrivacyPage from "@/app/(marketing)/privacy/page";
 
@@ -63,6 +63,16 @@ describe("/privacy", () => {
     expect(ai).toMatch(
       /for career plans, summer picks and cold-email drafts, the goals at Davidson/,
     );
+    // The notice points to the page that lists every source, and its footer to both information pages.
+    expect(
+      within(document.getElementById("what-we-store")!.closest("section")!).getByRole("link", {
+        name: "Where MakeItSo’s information comes from",
+      }),
+    ).toHaveAttribute("href", "/sources");
+    const about = screen.getByRole("navigation", { name: "About MakeItSo" });
+    expect(
+      within(about).getByRole("link", { name: "For Davidson faculty and staff" }),
+    ).toHaveAttribute("href", "/staff");
     const contact = screen.getByRole("link", { name: /MakeItSo project on GitHub/ });
     expect(contact).toHaveAttribute("rel", "noopener noreferrer");
     expect(contact.getAttribute("href")).toMatch(/^https:\/\//);
@@ -151,6 +161,11 @@ describe("/privacy", () => {
       {
         date: "November 2, 2026",
         sha256: "031d08341d3bcf15279a0d26b22c9ba0baef5d282e38e97e179ca8948a425ff5",
+      },
+      // The link to /sources in "What we store", and the footer's links to /sources and /staff.
+      {
+        date: "November 30, 2026",
+        sha256: "e332b40ee4eebdfabef024c20b8f39fc2687e6e34b0da040366efbd96221322c",
       },
     ];
     expect(new Set(WORDINGS.map((w) => w.date)).size).toBe(WORDINGS.length);

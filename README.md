@@ -39,7 +39,9 @@ MakeItSo/
     ├── app/
     │   ├── page.tsx           landing page
     │   ├── (auth)/            /login, /register, /verify (mailbox code), /forgot-password
-    │   ├── (marketing)/       /privacy
+    │   ├── (marketing)/       public information pages: /privacy, /sources (every source, how and when it
+    │   │                      is read; each Davidson office's listing at /sources/<office>), /staff (for
+    │   │                      Davidson faculty and staff)
     │   ├── (hub)/             signed-in pages in the AppShell (layout requires a session): /today,
     │   │                      /courses, /courses/[term]/[code], /plan, /careers, /careers/[slug], /events,
     │   │                      /alumni, /profile
