@@ -352,7 +352,11 @@ const PPIA: Summer = {
   description:
     "A fully funded summer of graduate-level coursework in policy, economics and statistics at Harvard, Princeton or the University of Michigan, with a stipend and housing.",
   eligibility: "Students graduating in December 2027 or between May and August 2028.",
-  timing: "Apply by November 6, 2026, 11:59 p.m. ET, for summer 2027.",
+  // Read again on 2026-11-30: the page now says "Applications for the 2027 Junior Summer Institute closed on
+  // November 13, 2026" (on READ_ON it said to apply by November 6). The page no longer states who may apply, so
+  // the entry's verifiedAt stays READ_ON and the timing carries its own read date.
+  timing:
+    "Applications for summer 2027 closed November 13, 2026 (the program's page, read November 30, 2026).",
   verifiedAt: READ_ON,
 };
 
@@ -379,8 +383,9 @@ const DOW_JONES_NEWS_FUND: Summer = {
     "Paid 10- to 12-week summer internships at media companies after a one-week training program, in business reporting, data journalism, digital media, audience engagement and editing.",
   eligibility:
     "Full-time sophomores, juniors, seniors and graduate students as of November 11, 2026 (December graduates included).",
-  timing: "Apply by November 11, 2026, for summer 2027.",
-  verifiedAt: READ_ON,
+  // The whole entry read again on 2026-11-30 ("Application Deadline: November 11, 2026"), after that day.
+  timing: "Applications for summer 2027 were due November 11, 2026.",
+  verifiedAt: "2026-11-30",
 };
 
 const BREAKTHROUGH: Summer = {

@@ -23,7 +23,6 @@ export const OutputSchema = z.object({
     }),
   ),
 });
-export type PlanSuggestionsOutput = z.infer<typeof OutputSchema>;
 
 export const MAX_PICKS = 5;
 

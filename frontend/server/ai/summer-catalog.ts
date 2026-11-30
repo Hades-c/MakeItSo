@@ -19,7 +19,8 @@ import { getProgram, OFFICES, PROGRAMS } from "@/server/content/offices";
  * Each option has a stable id ("program:<slug>" for an office program, "outside:<name as a slug>" for a national
  * program) that the model copies; everything a student sees about an option (`option`: name, page, who it is for,
  * timing or deadlines, source, verifiedAt) is the content's, resolved through the careers page's own resolveSummers,
- * so an AI pick and the Summers card can never disagree. `about` is the one line the model reads about it: the
+ * so an AI pick and the Summers card can never disagree: with `today` (the Davidson day the answer is served on),
+ * an office program whose deadlines are behind it carries the card's "Passed" too. `about` is the one line the model reads about it: the
  * career entry's description (this path's when it has one), or for an office program no path lists, the
  * program's own published description cut to ABOUT_MAX characters. The model never sees a URL, nor a program's
  * published amount: no pick shows an amount, so a figure the model repeated (or got wrong) could not be checked
@@ -64,6 +65,7 @@ function optionOf(view: SummerView, id: string, onThisPage: boolean): SummerOpti
     runBy: view.officeName ?? (view.source ? SOURCES[view.source].label : (view.by ?? view.name)),
     verifiedAt: view.verifiedAt,
     onThisPage,
+    deadlinePassed: view.deadlinePassed,
   };
 }
 
@@ -71,6 +73,7 @@ function optionOf(view: SummerView, id: string, onThisPage: boolean): SummerOpti
 export function summerCatalog(
   career: Pick<Career, "slug" | "summer">,
   careers: readonly Pick<Career, "slug" | "name" | "summer">[] = CAREERS,
+  today?: string,
 ): SummerCatalogEntry[] {
   const byId = new Map<string, SummerCatalogEntry>();
   const add = (entry: CareerSummer, careerName: string | null, onThisPage: boolean) => {
@@ -80,7 +83,7 @@ export function summerCatalog(
       if (careerName && !known.listedFor.includes(careerName)) known.listedFor.push(careerName);
       return;
     }
-    const [view] = resolveSummers([entry], PROGRAMS, OFFICES);
+    const [view] = resolveSummers([entry], PROGRAMS, OFFICES, today);
     if (!view) return;
     byId.set(id, {
       option: optionOf(view, id, onThisPage),

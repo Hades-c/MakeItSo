@@ -1,4 +1,4 @@
-import { render as rtlRender, screen, within } from "@testing-library/react";
+import { render as rtlRender, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { SearchView } from "@/app/(hub)/courses/_lib/search";
@@ -428,6 +428,8 @@ describe("/courses/[term]/[code]", () => {
       try {
         await renderReady();
         expect(await screen.findByText(message)).toBeVisible();
+        // The panel reports its outcome in an effect, one render after its notice appears: wait for the move.
+        await waitFor(() => expect(h2s()[0]).toBe("Official description"));
         const order = h2s();
         const at = (title: string) => order.findIndex((text) => text?.startsWith(title));
         expect(at("Official description")).toBe(0);
@@ -454,7 +456,8 @@ describe("/courses/[term]/[code]", () => {
       expect(
         await screen.findByText("The AI summary could not be loaded. Try again."),
       ).toBeVisible();
-      expect(h2s()[0]).toBe("Official description");
+      // As above: the outcome is reported in an effect, one render after the notice appears.
+      await waitFor(() => expect(h2s()[0]).toBe("Official description"));
     } finally {
       vi.unstubAllGlobals();
     }

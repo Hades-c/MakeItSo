@@ -111,7 +111,7 @@ function offeringNames(doc: ProgramLean | null, snapshot: SnapshotProgram | null
 }
 
 /**
- * catalogRows() once per page render (React cache): read paths (names, lists, "Also counts for") share one read;
+ * catalogRows() once per page render (React cache): read paths (names, lists, a course page's program mentions) share one read;
  * outside a render, and in the sync and page loads that write, every call reads.
  */
 export const catalogRowsForRequest = cache(() => catalogRows());
@@ -119,10 +119,12 @@ export const catalogRowsForRequest = cache(() => catalogRows());
 /** Every program of the catalog, sorted by name (see the module comment for where each part comes from). */
 export async function catalogRows(): Promise<CatalogRow[]> {
   await getDb();
+  // ROW_PROJECTION leaves the long text fields out; from mongoose 9.11 the query's type says so, and the rows
+  // are still handled as ProgramLean (nothing here reads the fields that were left out).
   const docs = (await Program.find(
     { catalogId: ACALOG_CATALOG.id },
     ROW_PROJECTION,
-  ).lean()) as ProgramLean[];
+  ).lean()) as unknown as ProgramLean[];
   const snapshot = programSnapshot();
   const snapshotById = new Map(snapshot.programs.map((program) => [program.acalogId, program]));
   const synced = docs.some((doc) => doc.listSyncedAt);
@@ -609,7 +611,7 @@ async function syncOnce(deps: ProgramsDeps, startedMs: number): Promise<ProgramS
   const rows = await catalogRows();
   const names = rows.map((row) => row.name);
   // A page we have never read is always read: the checked-in snapshot holds offering names only, not the course
-  // codes "Also counts for" needs, so comparing against the snapshot's stamp left every page that had not changed
+  // codes a course page's program mentions need, so comparing against the snapshot's stamp left every page that had not changed
   // upstream since the snapshot unread for good. A stored page is re-read when Acalog's stamp moved.
   const changed = rows.filter((row) => {
     if (!row.doc?.detailFetchedAt) return true;
@@ -649,8 +651,8 @@ async function syncOnce(deps: ProgramsDeps, startedMs: number): Promise<ProgramS
 /**
  * The weekly refresh (PLAN §6.1 W1b): read the program list; on any failure keep everything as it is and record
  * the error. Otherwise store the list (programs that left it stop being listed) and read every page we have not
- * stored yet plus the stored pages whose `modified` stamp moved, a few at a time within a time budget (51 pages at
- * 4 in parallel fit the 40 s budget; the rest are read on the next run). Exactly one recordSync("catalog", …) per run, also when something unexpected throws.
+ * stored yet plus the stored pages whose `modified` stamp moved, one at a time within a time budget (catalog-info.ts
+ * SYNC_DETAIL_CONCURRENCY: about 30 pages fit the 40 s budget; the rest are read on the next run or on demand). Exactly one recordSync("catalog", …) per run, also when something unexpected throws.
  */
 export async function runProgramSync(deps: ProgramsDeps): Promise<ProgramSyncResult> {
   const startedMs = performance.now();

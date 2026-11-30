@@ -14,14 +14,14 @@ import {
 import { CAREER_SLUGS } from "@/server/content/careers";
 
 /**
- * The Davidson Connect preview's sample profiles (server/content/alumni-sample.ts): fictional, labelled sample in
+ * The alumni directory concept's sample profiles (server/content/alumni-sample.ts): fictional, labelled sample in
  * their own shape, no real person or company, and enough of them to fill every career path's preview.
  */
 
 /** Places an organization descriptor may name ("a Charlotte fintech startup"); anything else capitalised fails. */
 const PLACE_WORDS = new Set(["Charlotte", "Seattle"]);
 
-describe("sample alumni (Davidson Connect preview)", () => {
+describe("sample alumni (the alumni directory concept)", () => {
   it("holds 24-30 sample profiles, each marked sample with a sample- id", () => {
     expect(SAMPLE_ALUMNI.length).toBeGreaterThanOrEqual(24);
     expect(SAMPLE_ALUMNI.length).toBeLessThanOrEqual(30);

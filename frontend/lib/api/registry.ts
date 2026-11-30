@@ -1,6 +1,7 @@
 import { authExtraApi } from "@/app/(auth)/_lib/contracts";
 import { accountApi } from "@/lib/api/account";
 import { aiApi } from "@/lib/api/ai";
+import { calendarFileApi } from "@/lib/api/calendar-file";
 import { catalogApi } from "@/lib/api/catalog";
 import { eventsApi } from "@/lib/api/events";
 import { moodleApi } from "@/lib/api/moodle";
@@ -22,6 +23,7 @@ export const API_SPECS: readonly ApiRouteSpec[] = [
       accountApi,
       aiApi,
       authExtraApi,
+      calendarFileApi,
       catalogApi,
       eventsApi,
       moodleApi,

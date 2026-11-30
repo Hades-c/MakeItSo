@@ -62,7 +62,7 @@ export async function generateMetadata({
 
 const INTROS: Readonly<Record<OnboardingStep, (data: OnboardingData) => string>> = {
   about: () =>
-    "Your class year, first term and majors let MakeItSo check your plan. You can change all of this later on your profile.",
+    "Your graduation year, first term and majors let MakeItSo check your plan. You can change all of this later on your profile.",
   classes: (data) =>
     `Pick the section of each class you are taking in ${data.terms.currentLabel}. They show on Today and in your plan.`,
   completed: () =>

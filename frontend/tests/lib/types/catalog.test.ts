@@ -176,6 +176,9 @@ describe("catalog types (PLAN §4.1.2)", () => {
       page: 2,
       pageSize: 50,
     });
+    // A NUL in the text is a space (a database regular expression cannot hold one).
+    expect(CatalogQuerySchema.parse({ q: "data\u0000science\u0000" }).q).toBe("data science");
+    expect(CatalogQuerySchema.parse({ q: "\u0000" }).q).toBe("");
     for (const bad of [
       { days: "X" },
       { req: "WRIT" },

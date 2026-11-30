@@ -47,6 +47,9 @@ async function signOutFromMenu(page: Page) {
   await page.getByRole("button", { name: /Account menu/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
+  // Signing out loads /login afresh, and the address changes before the page's scripts have run: text typed into
+  // the form before then is lost when React takes it over, so wait as page.goto does.
+  await page.waitForLoadState("load");
 }
 
 test("landing page renders with security headers", async ({ page }) => {
@@ -167,6 +170,8 @@ test("register, set up straight away, verify with the e-mailed code, sign out, a
   await page.getByRole("button", { name: /Account menu/ }).click();
   await expect(page.getByTestId("hub-user-email")).toHaveText(email);
   await page.keyboard.press("Escape");
+  // Gone before the avatar is pressed again: a press while the menu is still closing does not reopen it.
+  await expect(page.getByRole("menu")).toHaveCount(0);
   await signOutFromMenu(page);
 
   await page.getByLabel("Email").fill(email);
@@ -358,7 +363,7 @@ test("forgot password: reset with an e-mailed code", async ({ page, request }) =
   await page.getByRole("link", { name: "Forgot password?" }).click();
   await expect(page).toHaveURL(/\/forgot-password$/);
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send reset e-mail" }).click();
+  await page.getByRole("button", { name: "Send reset email" }).click();
   await expect(page.getByRole("heading", { name: "Choose a new password" })).toBeVisible();
 
   const code = await latestCode(request, email, "reset-password");

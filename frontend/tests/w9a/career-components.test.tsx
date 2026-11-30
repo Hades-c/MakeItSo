@@ -200,6 +200,7 @@ describe("career page sections", () => {
           url: "https://www.davidson.edu/try-it/",
           amount: "Up to $500",
           deadlineText: "Rolling",
+          deadlinePassed: false,
           verifiedAt: "2026-09-30",
         },
       },
@@ -216,6 +217,7 @@ describe("career page sections", () => {
           url: "https://www.davidson.edu/fellows/application-process",
           amount: null,
           deadlineText: "Winter Break: by October 1",
+          deadlinePassed: true,
           verifiedAt: "2026-09-30",
         },
       },
@@ -240,6 +242,7 @@ describe("career page sections", () => {
           url: "https://www.davidson.edu/prelaw/resources",
           amount: "$500",
           deadlineText: null,
+          deadlinePassed: false,
           verifiedAt: "2026-09-30",
         },
       },
@@ -255,6 +258,10 @@ describe("career page sections", () => {
     expect(items[1]).toHaveTextContent("Mulliss Center for Civic Engagement");
     expect(items[1]).not.toHaveTextContent("Amount");
     expect(items[1]).toHaveTextContent("DeadlinesWinter Break: by October 1");
+    // Its pinned deadline day is behind us: the published text stays, with a quiet "Passed" beside it. The
+    // other rows have none.
+    expect(within(items[1]!).getByTestId("deadline-passed")).toHaveTextContent("Passed");
+    expect(screen.getAllByTestId("deadline-passed")).toHaveLength(1);
     // The deadline is published on another page: it is linked.
     expect(
       within(items[1]!).getByRole("link", { name: "Where this is published" }),

@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PREP_LINK_LABEL, prepHref } from "@/lib/prep";
 import { routes } from "@/lib/routes";
+import { now } from "@/server/clock";
+import { davidsonDay } from "@/server/content/define";
 import { HANDSHAKE } from "@/server/content/links";
 import { OFFICES, PROGRAMS } from "@/server/content/offices";
 import { getCareer } from "@/server/content/careers";
@@ -39,8 +42,9 @@ type Params = Promise<{ slug: string }>;
  *   resources and office programs (amounts and deadlines as published, tagged) · Handshake (base URL + search words)
  *   · summers (office programs by slug, outside programs) and student organizations on campus (WildcatSync), each
  *   card left out when the path has none · the AI summer picks (signed-in students, AI on) · verified alumni
- *   (verified @davidson.edu + FEATURE_ALUMNI only) · the Davidson Connect preview link (sample profiles,
- *   FEATURE_ALUMNI_PREVIEW) · outside resources.
+ *   (verified @davidson.edu + FEATURE_ALUMNI only) · the alumni directory concept link (sample profiles,
+ *   FEATURE_ALUMNI_PREVIEW) · outside resources. The header links the appointment prep sheet for the Matthews
+ *   Center ("Prepare for an appointment", /plan/prep?for=career).
  *
  * The page itself only resolves the career (so an unknown slug answers 404 before anything streams); the parts that
  * read the catalog, the programs, the plan or the session render in their own Suspense boundaries. Behind
@@ -80,8 +84,10 @@ export default async function CareerPage({ params }: { params: Params }) {
   const career = getCareer(slug);
   if (!career) notFound();
 
-  const resources = resolveResources(career.davidsonResources, OFFICES, PROGRAMS);
-  const summers = resolveSummers(career.summer, PROGRAMS, OFFICES);
+  // The Davidson day of this request: a program whose pinned deadline days are all behind it reads "Passed".
+  const today = davidsonDay(now());
+  const resources = resolveResources(career.davidsonResources, OFFICES, PROGRAMS, today);
+  const summers = resolveSummers(career.summer, PROGRAMS, OFFICES, today);
   const onCampus = career.onCampus ?? [];
 
   return (
@@ -101,7 +107,19 @@ export default async function CareerPage({ params }: { params: Params }) {
           </li>
         </ol>
       </nav>
-      <PageHeader title={career.name} subtitle={career.summary} />
+      <PageHeader
+        title={career.name}
+        subtitle={career.summary}
+        actions={
+          // The appointment prep sheet in its Matthews Center version (/plan/prep?for=career): a quiet text link.
+          <Link
+            href={prepHref("career")}
+            className="inline-flex min-h-11 items-center text-sm font-semibold link md:min-h-0"
+          >
+            {PREP_LINK_LABEL}
+          </Link>
+        }
+      />
 
       <div className="flex flex-col gap-5">
         <div className={GRID}>
@@ -147,7 +165,7 @@ export default async function CareerPage({ params }: { params: Params }) {
         <Suspense fallback={<CardSkeleton className="h-48" />}>
           <CareerAlumni career={career} />
         </Suspense>
-        {/* The Davidson Connect preview (fictional sample profiles), apart from the verified alumni above. */}
+        {/* The alumni directory concept (fictional sample profiles), apart from the verified alumni above. */}
         <CareerAlumniPreview career={career} />
 
         {/* AI career plan + cold e-mail (W9a-ai): signed-in students only, gated per AI_ENABLED and the account. */}

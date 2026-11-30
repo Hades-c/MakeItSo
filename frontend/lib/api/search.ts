@@ -41,7 +41,6 @@ export const SearchQuerySchema = z.object({
   q: queryText(SEARCH_MAX_QUERY_LENGTH),
   limit: queryInt(1, SEARCH_MAX_LIMIT, SEARCH_DEFAULT_LIMIT),
 });
-export type SearchQuery = z.output<typeof SearchQuerySchema>;
 
 export const SearchResponseSchema = z.object({ results: z.array(SearchResultSchema) });
 export type SearchResponse = z.infer<typeof SearchResponseSchema>;

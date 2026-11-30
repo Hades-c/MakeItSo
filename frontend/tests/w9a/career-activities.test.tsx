@@ -8,7 +8,7 @@ import {
 } from "@/app/(hub)/careers/_components/career-activities";
 import { resolveSummers, verifiedRange } from "@/app/(hub)/careers/_lib/activities";
 import type { CareerOnCampus, CareerSummer } from "@/lib/types/content";
-import { getCareer } from "@/server/content/careers";
+import { CAREERS, getCareer } from "@/server/content/careers";
 import { getProgram, OFFICES, PROGRAMS } from "@/server/content/offices";
 
 /**
@@ -18,6 +18,9 @@ import { getProgram, OFFICES, PROGRAMS } from "@/server/content/offices";
  */
 
 const SE = getCareer("software-engineering")!;
+const CAREERS_WITH_OUTSIDE = CAREERS.filter((career) =>
+  (career.summer ?? []).some((entry) => entry.kind === "outside"),
+);
 
 describe("resolveSummers", () => {
   it("resolves an office program to its own record and keeps an outside program's fields", () => {
@@ -53,6 +56,30 @@ describe("resolveSummers", () => {
       timing: { label: "Deadlines", text: getProgram("abernethy-endowment-grant")!.deadlineText },
     });
     expect(summerLabel(view!)).toBe("via Undergraduate Research");
+  });
+
+  it("marks an office program whose pinned deadline days are all behind today; never an outside program", () => {
+    const law = getCareer("law")!;
+    const diw = (today?: string) =>
+      resolveSummers(law.summer, PROGRAMS, OFFICES, today).find(
+        (v) => v.key === "program:davidson-in-washington-diw",
+      )!;
+    // Davidson in Washington: "Friday, November 6, 2026 by 5 p.m.", pinned to 2026-11-06.
+    expect(diw("2026-11-06").deadlinePassed).toBe(false);
+    expect(diw("2026-12-03")).toMatchObject({
+      timing: { label: "Deadlines", text: "Friday, November 6, 2026 by 5 p.m." },
+      deadlinePassed: true,
+    });
+    // Without a day (the AI summer catalog) nothing is marked.
+    expect(diw().deadlinePassed).toBe(false);
+    // An outside program's timing is free text: no day to compare, so no mark whatever the day.
+    const outside = CAREERS_WITH_OUTSIDE.flatMap((career) =>
+      resolveSummers(career.summer, PROGRAMS, OFFICES, "2030-01-01").filter(
+        (v) => v.source === null,
+      ),
+    );
+    expect(outside.length).toBeGreaterThan(5);
+    expect(outside.every((v) => !v.deadlinePassed)).toBe(true);
   });
 
   it("renders nothing for a slug no program has, and nothing for no entries", () => {
@@ -192,6 +219,20 @@ describe("SummersCard", () => {
       expect(cells.length % 2).toBe(0);
       cells.forEach((tag, i) => expect(tag).toBe(i % 2 === 0 ? "DT" : "DD"));
     }
+  });
+
+  it("keeps a passed deadline's published text and says Passed beside it", () => {
+    const law = getCareer("law")!;
+    const { unmount } = render(
+      <SummersCard views={resolveSummers(law.summer, PROGRAMS, OFFICES, "2026-12-03")} />,
+    );
+    const row = screen.getByRole("link", { name: /^Davidson in Washington/ }).closest("li")!;
+    expect(row).toHaveTextContent("DeadlinesFriday, November 6, 2026 by 5 p.m. Passed");
+    expect(within(row).getByTestId("deadline-passed")).toHaveTextContent("Passed");
+    unmount();
+    // On the fixtures' day (Sep 30) the same row has no mark.
+    render(<SummersCard views={resolveSummers(law.summer, PROGRAMS, OFFICES, "2026-09-30")} />);
+    expect(screen.queryByTestId("deadline-passed")).toBeNull();
   });
 
   it("says a single source once, in a source line", () => {

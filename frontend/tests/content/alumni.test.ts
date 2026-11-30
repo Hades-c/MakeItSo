@@ -13,6 +13,7 @@ import {
   StrictAlumnusSchema,
 } from "@/server/content/alumni";
 import { CAREER_SLUGS } from "@/server/content/careers";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 function person(id: string) {
   const found = getAlumnus(id);
@@ -108,7 +109,7 @@ describe("alumni", () => {
     // major. His GitHub profile states no major, so it is not a major source.
     expect(charmot.fieldSources.majors).toEqual([
       "https://medium.com/@sebastian.charmot/making-the-most-of-studying-computer-science-at-a-small-liberal-arts-college-9b9077f7d6e7",
-      "https://www.davidson.edu/academic-departments/mathematics-and-computer-science/honors-and-awards",
+      "https://www.davidson.edu/academic-departments/mathematics-and-computer-science/student-involvement/honors-and-awards",
     ]);
     for (const alumnus of ALUMNI) {
       expect(alumnus.fieldSources.majors ?? []).not.toContain(
@@ -173,7 +174,7 @@ describe("alumni", () => {
       expect(isLinkedInUrl(alumnus.linkedinUrl)).toBe(true);
       expect(alumnus.sources.filter(isLinkedInUrl)).toEqual([alumnus.linkedinUrl]);
     }
-    expect(ALUMNI_CHECKED_AT).toBe("2026-09-30");
+    expectCheckedDay(ALUMNI_CHECKED_AT, "ALUMNI_CHECKED_AT");
   });
 
   it("orders the directory and career lists newest class first", () => {

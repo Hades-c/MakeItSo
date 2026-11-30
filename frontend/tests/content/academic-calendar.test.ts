@@ -14,6 +14,7 @@ import {
   upcomingCalendar,
 } from "@/server/content/academic-calendar";
 import { addDays, davidsonDay } from "@/server/content/define";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 const REGISTRAR_2026_27 =
   "https://www.davidson.edu/offices-and-services/registrar/academic-calendars/2026-2027";
@@ -36,7 +37,7 @@ describe("academic calendar data", () => {
       if (row.end !== null) expect(row.end >= row.start).toBe(true);
       expect(["202601", "202602", "202603"]).toContain(row.termCode);
     }
-    expect(CALENDAR_VERIFIED_AT).toBe("2026-09-30");
+    expectCheckedDay(CALENDAR_VERIFIED_AT, "CALENDAR_VERIFIED_AT");
   });
 
   it("matches the Registrar's registration dates for Spring 2027", () => {

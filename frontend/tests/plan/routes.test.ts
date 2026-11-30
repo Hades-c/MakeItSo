@@ -358,7 +358,7 @@ describe("progress, schedule, WebTree", () => {
       conflicts: [],
       warnings: [],
     });
-    expect((read as { deadlines: unknown[] }).deadlines).toHaveLength(5);
+    expect((read as { deadlines: unknown[] }).deadlines).toHaveLength(9);
     const other = planApi.getWebTree.response.parse(
       await json(await call(getWebTree, "GET", "/api/plan/webtree?term=202701"), 200),
     );

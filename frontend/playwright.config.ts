@@ -22,6 +22,8 @@ import { defineConfig, devices } from "@playwright/test";
  *   PW_CHROMIUM_EXECUTABLE=.. launch this Chromium instead of Playwright's bundled one (local machines)
  *   E2E_PORT=3210             serve on this port (give each parallel checkout its own)
  *   E2E_ALT_PORT=3212         the second server's port (default E2E_PORT + 2), see below
+ *   E2E_OFF_PORT=3213         also start the "switched off" server on this port (no default: unset, it does not
+ *                             start and switched-off.spec.ts is skipped; CI sets it), see below
  *   E2E_REUSE_SERVER=1        reuse a server already listening on E2E_PORT (off by default: another checkout's
  *                             server on the same port would silently be tested instead of this one); pass that
  *                             server's E2E_MONGODB_URI too, or the DB-seeding specs write to the wrong database
@@ -29,7 +31,17 @@ import { defineConfig, devices } from "@playwright/test";
  * A second server runs the same build against the same database with the owner's temporary AI_ALLOW_UNVERIFIED
  * switch on (server/ai/access.ts; remove it with the switch), so one spec (ai-unverified.spec.ts, through
  * helpers.ts E2E_ALT_ORIGIN) sees that state while every other spec sees the default. It starts after the first
- * (Playwright starts web servers in order), so it reuses the build and the in-memory MongoDB.
+ * (Playwright starts web servers in order), so it reuses the build and the in-memory MongoDB. It also has
+ * FEATURE_ROADMAP on (default off), so roadmap.spec.ts sees "What Davidson's support would add" there and its 404
+ * on the first server.
+ *
+ * A third server, only when E2E_OFF_PORT is set (it needs a port of its own, so local runs opt in; CI sets it):
+ * the same build and database with the switches off that an owner can turn off, RMP_ENABLED, FEATURE_ALUMNI and
+ * MOODLE_IMPORT_ENABLED, no mail provider (MAIL_PROVIDER=none, as production runs until one is set up) and a
+ * SUPPORT_EMAIL. switched-off.spec.ts (through helpers.ts E2E_OFF_ORIGIN) checks what those states show: the
+ * sign-up hint, the privacy notice, the career pages' "Find Davidson alumni" card, no trace of ratings, the
+ * information pages' contact, and (FEATURE_ROADMAP is on here too) what "What Davidson's support would add" says
+ * is live.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3210);
 const ALT_PORT = Number(process.env.E2E_ALT_PORT ?? PORT + 2);
@@ -42,6 +54,9 @@ const baseURL = `http://localhost:${PORT}`;
 const altURL = `http://localhost:${ALT_PORT}`;
 // The workers read it to find the second server (helpers.ts E2E_ALT_ORIGIN).
 process.env.E2E_ALT_PORT = String(ALT_PORT);
+/** The "switched off" server's port, or null while E2E_OFF_PORT is unset (the server is not started then). */
+const OFF_PORT = process.env.E2E_OFF_PORT ? Number(process.env.E2E_OFF_PORT) : null;
+const offURL = OFF_PORT === null ? null : `http://localhost:${OFF_PORT}`;
 
 /** What both servers share (`next start` runs with NODE_ENV=production, so the production checks apply). */
 const serverEnv = {
@@ -106,7 +121,7 @@ export default defineConfig({
       },
     },
     {
-      // The same build and database, with AI_ALLOW_UNVERIFIED on (never starts its own MongoDB).
+      // The same build and database, with AI_ALLOW_UNVERIFIED and FEATURE_ROADMAP on (never starts its own MongoDB).
       command: "node tests/e2e/serve.mjs",
       url: `${altURL}/login`,
       timeout: 120_000,
@@ -121,7 +136,40 @@ export default defineConfig({
         NEXTAUTH_URL: altURL,
         APP_ORIGIN: altURL,
         AI_ALLOW_UNVERIFIED: "true",
+        // Off by default (the first server): "What Davidson's support would add" exists only here (roadmap.spec.ts).
+        FEATURE_ROADMAP: "true",
       },
     },
+    ...(offURL === null
+      ? []
+      : [
+          {
+            // The same build and database with ratings, the alumni directory and the Moodle import switched
+            // off, no mail provider and a contact address (never starts its own MongoDB).
+            command: "node tests/e2e/serve.mjs",
+            url: `${offURL}/login`,
+            timeout: 120_000,
+            reuseExistingServer: !process.env.CI && !!process.env.E2E_REUSE_SERVER,
+            stdout: "pipe" as const,
+            stderr: "pipe" as const,
+            gracefulShutdown: { signal: "SIGTERM" as const, timeout: 5_000 },
+            env: {
+              ...serverEnv,
+              E2E_PORT: String(OFF_PORT),
+              E2E_START_MONGO: "",
+              NEXTAUTH_URL: offURL,
+              APP_ORIGIN: offURL,
+              RMP_ENABLED: "false",
+              FEATURE_ALUMNI: "false",
+              MOODLE_IMPORT_ENABLED: "false",
+              MAIL_PROVIDER: "none",
+              // A reserved example domain: nothing is ever sent to it.
+              SUPPORT_EMAIL: "help@makeitso.example",
+              // "What Davidson's support would add" must stay true in exactly this state: it is the one it
+              // is presented in.
+              FEATURE_ROADMAP: "true",
+            },
+          },
+        ]),
   ],
 });

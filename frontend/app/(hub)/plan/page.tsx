@@ -5,6 +5,7 @@ import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { PREP_LINK_LABEL, prepHref } from "@/lib/prep";
 import { routes } from "@/lib/routes";
 import { verifyStepFor } from "@/server/auth/banner";
 import { requireUser } from "@/server/auth/session";
@@ -31,6 +32,7 @@ export const metadata: Metadata = { title: "My plan" };
  *   - 4-year plan: degree map, term-by-term courses, manual entries, the unofficial requirements tracker;
  *   - Suggestions: AI drafts, accepted per course (R2; explained away when AI is not available);
  *   - Summer: summer plans.
+ * The header also links the appointment prep sheet ("Prepare for an appointment", /plan/prep), a separate route.
  * Server component: only the current view's data is loaded, straight from the services (server/plan, catalog,
  * the AI gate), with "now" from server/clock in APP_TIMEZONE. Only the default view's client islands are in the
  * page's first-load JavaScript; the others load when their view is open (_components/lazy-islands.tsx). Client
@@ -85,12 +87,21 @@ export default async function PlanPage({
           title="My plan"
           subtitle="Next semester, your four-year plan, suggestions and summers, in one place."
           actions={
-            <Button asChild variant="secondary">
-              <Link href="/syllabi">
-                <FileText aria-hidden className="size-4" />
-                Syllabi
+            <>
+              {/* The appointment prep sheet (/plan/prep): a quiet text link, a route of its own. */}
+              <Link
+                href={prepHref()}
+                className="inline-flex min-h-11 items-center text-sm font-semibold link md:min-h-0"
+              >
+                {PREP_LINK_LABEL}
               </Link>
-            </Button>
+              <Button asChild variant="secondary">
+                <Link href="/syllabi">
+                  <FileText aria-hidden className="size-4" />
+                  Syllabi
+                </Link>
+              </Button>
+            </>
           }
         />
       </div>

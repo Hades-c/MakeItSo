@@ -222,6 +222,11 @@ describe("Next semester tab", () => {
     expect(alternates).toHaveTextContent("Register as ENV 221 B");
     expect(alternates).not.toHaveTextContent("20136");
     expect(screen.getByText(/YOUR PLAN/)).toBeInTheDocument();
+    // On paper too: the sheet is not a degree audit, and says what MakeItSo does and does not check.
+    expect(screen.getByTestId("print-scope")).toHaveTextContent(
+      "Not a degree audit. MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the college’s degree audit.",
+    );
+    expect(screen.getByTestId("print-scope").closest("[data-print-hide]")).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Registration dates (REGISTRAR)" }),
     ).toBeInTheDocument();
@@ -323,6 +328,22 @@ describe("4-year plan tab", () => {
     expect(
       screen.getByRole("checkbox", { name: "Second Lifetime Activity course done" }),
     ).not.toBeChecked();
+  });
+
+  it("says which rules are shown when the student's catalog year has none checked", () => {
+    // Earlier or later than the verified editions alike (server/content/requirements resolveGraduationRules):
+    // the sentence promises nothing about rules to come.
+    const data = fourYear();
+    render(
+      <FourYearTab
+        loaded={{ ok: true, data: { ...data, progress: { ...data.progress, rulesExact: false } } }}
+      />,
+    );
+    expect(
+      screen.getByText(
+        /MakeItSo has not checked the rules for your catalog year; the 2025-2026 rules are shown\./,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("edits a course: only the changed fields are patched", async () => {
@@ -587,7 +608,7 @@ describe("Suggestions tab", () => {
     expect(screen.getByTestId("ai-gate")).toHaveTextContent("Turn on AI features in your profile");
     expect(screen.getByRole("link", { name: "Open your profile" })).toHaveAttribute(
       "href",
-      "/profile",
+      "/profile#ai-features",
     );
     expect(screen.queryByTestId("suggestion")).toBeNull();
     unmount();

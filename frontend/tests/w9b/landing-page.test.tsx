@@ -96,12 +96,22 @@ describe("/ for visitors", () => {
     expect(screen.getByTestId("facts-slot")).toBeInTheDocument();
     // Truthful copy only.
     expect(document.body.textContent).not.toMatch(/Gemini|Powered by/i);
-    expect(document.body).toHaveTextContent("not an official Davidson College service");
+    // The footer in the words every public page uses: never "not an official … service", which can be read as
+    // an unofficial Davidson service.
+    expect(document.querySelector("footer")).toHaveTextContent(
+      "An independent student project, not a Davidson College service. Started at hack@DAVIDSON 2026.",
+    );
+    expect(document.body.textContent).not.toMatch(/not an official/);
   });
 
   it("describes every section while all of them can be used", async () => {
     const text = await renderHome();
     expect(featureTitles()).toEqual(["Courses", "My plan", "Careers", "Campus"]);
+    // The plan card says exactly what is checked: never "track your requirements" without its limits.
+    expect(text).toContain(
+      "Lay out all eight semesters and track your credits and Davidson’s general graduation requirements. Majors, minors and GPA are not checked: Degree Works is the college’s degree audit.",
+    );
+    expect(text).not.toMatch(/track your credits and requirements/);
     expect(text).toContain(
       "See the real courses, campus programs and verified alumni connected to a career path.",
     );

@@ -5,8 +5,9 @@ import { CAREERS, isCareerSlug } from "@/server/content/careers";
 import { defineContent, defineContentObject } from "@/server/content/define";
 
 /**
- * The Davidson Connect preview's SAMPLE profiles (owner's request, "Eurekas" tab, 2026-11: an alumni button that shows
- * sample data from the Davidson Connect directory, which is not connected, for pitching). Davidson Connect is
+ * The alumni directory concept's SAMPLE profiles (owner's request, "Eurekas" tab, 2026-11: an alumni button that
+ * shows sample data from the Davidson Connect directory, which is not connected, for pitching; the page was
+ * called "Davidson Connect preview" until 2026-11-30 and no longer carries the platform's name). Davidson Connect is
  * the college's alumni platform (DAVIDSON_CONNECT below, sourced); MakeItSo has none of its data. These records show
  * what a connected directory card could look like, and nothing more:
  *
@@ -26,7 +27,7 @@ import { defineContent, defineContentObject } from "@/server/content/define";
  *   preview link may import it: never the verified directory, site search, the verified-alumni card, AI prompts
  *   (the cold e-mail looks people up in server/content/alumni.ts only), the account export, or any API route.
  * - Wherever a sample profile is shown it carries the "Sample" label, under the page's non-dismissable
- *   "Davidson Connect preview · sample data" notice.
+ *   "Alumni directory concept · sample data" notice.
  *
  * Behind FEATURE_ALUMNI_PREVIEW (and FEATURE_CAREERS): server/features.ts alumniPreviewEnabled. Remove this module
  * and the preview once the real integration lands.
@@ -96,7 +97,6 @@ export const SAMPLE_HELP_TOPICS = [
   "Mock interviews",
   "Grad school advice",
 ] as const;
-export type SampleHelpTopic = (typeof SAMPLE_HELP_TOPICS)[number];
 
 /** The Davidson majors the career content names (official Acalog programs): a sample major must be one of them. */
 const DAVIDSON_MAJORS: ReadonlySet<string> = new Set(

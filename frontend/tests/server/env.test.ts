@@ -60,10 +60,12 @@ describe("getEnv", () => {
       MAIL_PROVIDER: "console",
       MAIL_API_KEY: undefined,
       MAIL_FROM: undefined,
+      SUPPORT_EMAIL: undefined,
       FEATURE_CAREERS: true,
       FEATURE_EVENTS: true,
       FEATURE_ALUMNI: true,
       FEATURE_ALUMNI_PREVIEW: true,
+      FEATURE_ROADMAP: false,
       MOODLE_IMPORT_ENABLED: true,
       MOODLE_FEED_KEY: undefined,
       RMP_ENABLED: true,
@@ -88,6 +90,7 @@ describe("getEnv", () => {
       MAIL_PROVIDER: "resend",
       MAIL_API_KEY: "re_test",
       MAIL_FROM: "MakeItSo <noreply@example.org>",
+      SUPPORT_EMAIL: " help@makeitso.example ",
       FEATURE_CAREERS: "false",
       FEATURE_EVENTS: "0",
       FEATURE_ALUMNI: "no",
@@ -106,6 +109,7 @@ describe("getEnv", () => {
     expect(env.EXTERNAL_MODE).toBe("fixtures");
     expect(env.MAIL_PROVIDER).toBe("resend");
     expect(env.MAIL_FROM).toBe("MakeItSo <noreply@example.org>");
+    expect(env.SUPPORT_EMAIL).toBe("help@makeitso.example");
     expect([env.FEATURE_CAREERS, env.FEATURE_EVENTS, env.FEATURE_ALUMNI]).toEqual([
       false,
       false,

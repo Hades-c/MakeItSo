@@ -1,0 +1,84 @@
+/*
+ * "What Davidson's support would add" on paper (/proposed, a leave-behind of one or two pages). Loaded only by
+ * that page, and every rule is scoped to a page that contains [data-roadmap], so nothing here reaches another
+ * page even after client navigation. On paper only the page itself is printed: the app shell's top bar, sidebar and bottom tabs
+ * and any banner above the page are left out, and the main column takes the full width. Paper is white whatever
+ * theme the screen is in, so text and borders use the system's light colours (keywords, not raw values: tokens
+ * live in app/globals.css, and the dark tokens would print pale text on white).
+ */
+@media print {
+  body:has([data-roadmap]) header:not([data-roadmap] header),
+  body:has([data-roadmap]) aside,
+  body:has([data-roadmap]) nav,
+  body:has([data-roadmap]) a[href="#main"] {
+    display: none !important;
+  }
+  body:has([data-roadmap])
+    main
+    *:not([data-roadmap]):not(:has([data-roadmap])):not([data-roadmap] *) {
+    display: none !important;
+  }
+  body:has([data-roadmap]) div:has(> main) {
+    display: block !important;
+  }
+  body:has([data-roadmap]) main {
+    padding: 0 !important;
+  }
+  body:has([data-roadmap]),
+  body:has([data-roadmap]) * {
+    color-scheme: only light;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  [data-roadmap],
+  [data-roadmap] * {
+    color: CanvasText !important;
+    border-color: GrayText !important;
+    text-decoration-color: GrayText !important;
+  }
+  [data-roadmap] {
+    max-width: none !important;
+  }
+  /* Paper is narrower than the phone breakpoint, so the page would print with the phone's spacing: 44px tap targets
+     and roomy cards, four pages of it. Nobody taps paper: slightly smaller type (sizes are in rem), links back in
+     the line, tighter cards. */
+  html:has([data-roadmap]) {
+    font-size: 14px !important;
+  }
+  [data-roadmap] a {
+    display: inline !important;
+    min-height: 0 !important;
+  }
+  [data-roadmap] > header {
+    margin-bottom: 0.5rem !important;
+  }
+  [data-roadmap] [role="note"] {
+    margin-bottom: 0.625rem !important;
+    padding: 0.5rem 0.75rem !important;
+  }
+  /* The notice's last line repeats the subtitle printed two lines above it: left out, to keep six rows on two
+     sheets. What the notice is for (not agreed, what is built, no endorsement) stays. */
+  [data-roadmap] [data-roadmap-screen-only] {
+    display: none !important;
+  }
+  /* The gap and the rows' own padding are what lets three rows share the first Letter page: 0.5rem for either
+     sent the last row to a third page. */
+  [data-roadmap] > div:has(> [data-roadmap-row]) {
+    gap: 0.375rem !important;
+  }
+  /* A row is never cut in two by a page break. */
+  [data-roadmap-row] {
+    break-inside: avoid;
+    padding: 0.375rem 0.75rem !important;
+  }
+  [data-roadmap-row] > p {
+    margin-top: 0.375rem !important;
+  }
+  /* Three columns on paper as on a wide screen, whatever the window's width was. */
+  [data-roadmap-columns] {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 1rem !important;
+    margin-top: 0.375rem !important;
+  }
+}

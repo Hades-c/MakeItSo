@@ -57,7 +57,7 @@ describe("request proxy (frontend/proxy.ts)", () => {
       "/courses/202602/CSC-221.json",
       "/careers/software-engineering.html?tab=a.b",
       "/apiary",
-      "/robots.txt",
+      "/sitemap.xml",
     ]) {
       expect([page, matches(page)]).toEqual([page, true]);
     }
@@ -69,6 +69,8 @@ describe("request proxy (frontend/proxy.ts)", () => {
       "/_next/image?url=x",
       "/favicon.ico",
       "/icon.svg",
+      "/apple-touch-icon.png",
+      "/robots.txt",
     ]) {
       expect([other, matches(other)]).toEqual([other, false]);
     }

@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 import { SYNCED_SOURCE_IDS } from "@/lib/sources";
 
 /**
@@ -28,7 +23,6 @@ const SourceSyncSchema = new Schema(
 SourceSyncSchema.index({ sourceId: 1 }, { unique: true });
 
 export type SourceSyncDoc = InferSchemaType<typeof SourceSyncSchema>;
-export type SourceSyncDocument = HydratedDocument<SourceSyncDoc>;
 
 const SourceSync: Model<SourceSyncDoc> =
   (mongoose.models.SourceSync as Model<SourceSyncDoc> | undefined) ??

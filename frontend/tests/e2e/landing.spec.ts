@@ -4,6 +4,7 @@ import {
   primaryFills,
   registerViaApi,
   seriousViolations,
+  setColorScheme,
   signIn,
   uniqueEmail,
 } from "./helpers";
@@ -46,7 +47,7 @@ test("landing: live facts for visitors, computed from the catalog", async ({ pag
   await expect(page.locator("[data-fact=careers]")).toContainText(/^\d+career paths/);
 
   for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
+    await setColorScheme(page, colorScheme);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

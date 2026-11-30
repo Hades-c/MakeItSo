@@ -103,7 +103,7 @@ function matches(pathname: string, href: string): boolean {
 
 /**
  * The section a path belongs to, shown or not: "/careers/law" → careers, "/profile" → null. One page under a
- * section's path belongs to another: the Davidson Connect preview (/alumni/preview, sample data) is reached from
+ * section's path belongs to another: the alumni directory concept (/alumni/preview, sample data) is reached from
  * Careers and is not the verified Alumni directory, so Alumni is never current there, whatever FEATURE_ALUMNI says
  * (app/(hub)/alumni/preview/page.tsx). Inline, not a table: /plan's first-load JS has no bytes to spare.
  */

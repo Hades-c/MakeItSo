@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as z from "zod";
 import { accountApi } from "@/lib/api/account";
 import { aiApi } from "@/lib/api/ai";
+import { calendarFileApi } from "@/lib/api/calendar-file";
 import { catalogApi } from "@/lib/api/catalog";
 import { eventsApi } from "@/lib/api/events";
 import { planApi } from "@/lib/api/plan";
@@ -15,6 +16,7 @@ import { buildPath, type ApiRouteSpec } from "@/lib/api/spec";
 const FAMILIES = {
   accountApi,
   aiApi,
+  calendarFileApi,
   catalogApi,
   eventsApi,
   planApi,

@@ -12,8 +12,9 @@ import {
   type FieldSpecs,
 } from "@/app/(auth)/_components/field-errors";
 import { FormAlert } from "@/app/(auth)/_components/form-alert";
+import { SupportLink } from "@/app/(auth)/_components/support-link";
 import { GENERIC_ERROR, NETWORK_ERROR } from "@/app/(auth)/_lib/messages";
-import { SUPPORT_CONTACT } from "@/app/(auth)/_lib/support";
+import type { SupportContact } from "@/app/(auth)/_lib/support";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -39,9 +40,22 @@ export interface RegisterFormProps {
   classYears: readonly ClassYearOption[];
   /**
    * A mail provider is configured: registering e-mailed a verification code, and set-up's first step says so once
-   * (/onboarding?step=about&verify=sent). Without one nothing was sent and set-up says nothing about it.
+   * (/onboarding?step=about&verify=sent). Without one nothing was sent and set-up says nothing about it, and the
+   * form's Email hint says that verification is not available yet instead of promising a code.
    */
   mailAvailable: boolean;
+  /** How to reach the maintainers (server/support.ts): the published address, else the GitHub page. */
+  support: SupportContact;
+}
+
+/**
+ * The Email field's hint. A code is promised only when one can be sent: without a mail provider (production
+ * today) the form says plainly that verification is not available yet, so nobody waits for an e-mail.
+ */
+function emailHint(mailAvailable: boolean): string {
+  return mailAvailable
+    ? "Your @davidson.edu address. We send it a code to confirm it is yours."
+    : "Your @davidson.edu address. Email verification is not available yet, so no code is sent.";
 }
 
 type FieldName = "name" | "email" | "password";
@@ -65,7 +79,7 @@ function fieldErrorsFrom(issues: readonly { path: string; message: string }[]): 
   return errors;
 }
 
-export function RegisterForm({ classYears, mailAvailable }: RegisterFormProps) {
+export function RegisterForm({ classYears, mailAvailable, support }: RegisterFormProps) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -147,17 +161,18 @@ export function RegisterForm({ classYears, mailAvailable }: RegisterFormProps) {
             email are not available yet.
           </FormAlert>
           <p>
-            Forgot that password, or think someone else signed up with your address? Contact the
-            maintainers through{" "}
-            <a
-              href={SUPPORT_CONTACT.url}
-              className="font-semibold link"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {SUPPORT_CONTACT.label}
-            </a>{" "}
-            (never post your password or email address in a public issue).
+            Forgot that password, or think someone else signed up with your address?{" "}
+            {support.kind === "email" ? (
+              <>
+                Write to the maintainers at <SupportLink contact={support} /> (never send your
+                password).
+              </>
+            ) : (
+              <>
+                Contact the maintainers through <SupportLink contact={support} /> (never post your
+                password or email address in a public issue).
+              </>
+            )}
           </p>
         </div>
       </AuthCard>
@@ -233,7 +248,7 @@ export function RegisterForm({ classYears, mailAvailable }: RegisterFormProps) {
         <Field
           id={FIELDS.email.id}
           label={FIELDS.email.label}
-          hint="Your @davidson.edu address. We send it a code to confirm it is yours."
+          hint={emailHint(mailAvailable)}
           error={fieldErrors.email}
         >
           <Input

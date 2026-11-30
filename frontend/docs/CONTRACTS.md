@@ -34,7 +34,7 @@ The frozen interfaces every workstream codes against. They change only through t
 | `server/http/external.ts`        | `fetchExternal(id, url, { parse, timeoutMs, headers, method, body, schema })`; `id` is a synced source or an outbound service (`OUTBOUND_SERVICE_IDS`: `resend`, not a data source)                                                                                                 | the only way out (ESLint bans raw `fetch` in server/lib/app/api; the e2e server blocks it); catch `ExternalFetchError`, never `MissingFixtureError`; each id has its own host allow-list (`EXTERNAL_HOSTS`) and fixture directory                                                                                                                                         |
 | `server/http/fixtures.ts`        | `EXTERNAL_MODE=fixtures` resolver over `tests/fixtures/external/<sourceId>/manifest.json`                                                                                                                                                                                           | new upstream URL in a test → add a manifest route + file                                                                                                                                                                                                                                                                                                                  |
 | `server/http/rate-limit.ts`      | `consumeRateLimit(key, limit, windowSec, now?)`, `defineRoute({ rateLimit })`, `rateLimitsOff()`, `rateLimitPurgeTime`                                                                                                                                                              | atomic fixed window in `ratelimits` (e.g. `verify-resend:user:<id>` 3/h), decided at `now` (pass server `now()`); the TTL purge time is on the real clock, so a pinned FIXTURES_NOW never purges a live counter; skipped when `RATE_LIMITS=off` (e2e)                                                                                                                     |
-| `server/features.ts`             | `requireFeature(f)`, `featureMetadata(f, meta)`: 404 while careers/events/alumni/alumniPreview is off (Alumni and the preview also need Careers); `featureEnabled`, `alumniPreviewEnabled`, `loadFlags`                                                                             | flagged pages: `generateMetadata` → `featureMetadata(f, …)` (no static `metadata`), page starts `await requireFeature(f)`; `loadFlags()`: shell/pages only, never throws                                                                                                                                                                                                  |
+| `server/features.ts`             | `requireFeature(f)`, `featureMetadata(f, meta)`: 404 while careers/events/alumni/alumniPreview/roadmap is off (Alumni and the preview also need Careers; roadmap is off by default); `featureEnabled`, `alumniPreviewEnabled`, `roadmapEnabled`, `ROADMAP_PATH`, `loadFlags`        | flagged pages: `generateMetadata` → `featureMetadata(f, …)` (no static `metadata`), page starts `await requireFeature(f)`; `loadFlags()`: shell/pages only, never throws                                                                                                                                                                                                  |
 | `server/sync.ts`                 | `recordSync(sourceId, { ok, count, error? })`, `getSourceStatuses()`                                                                                                                                                                                                                | one call per source per run; `getSourceStatuses()` covers the synced sources only. The hub layout's one source notice (`components/app/source-status-notice.tsx`) names the shown sources that are `stale` or `error`, and renders nothing while all are current                                                                                                          |
 | `server/account/erasers.ts`      | `registerAccountData(name, { export, erase })`, `exportAccountData`, `eraseAccountData`; built-ins `courseplans-legacy`, `careergoals-legacy`, `aicaches-legacy` (the student's own legacy rows)                                                                                    | register per-user collections in your service entry module; ask for it to be listed in `ACCOUNT_DATA_MODULES`                                                                                                                                                                                                                                                             |
 | `server/auth` (W3)               | sessions, sign-up, verification, passwords, profile, mail, account data; import from `@/server/auth`                                                                                                                                                                                | pages `requireUser()`, routes `defineRoute` auth modes; see "Auth" below                                                                                                                                                                                                                                                                                                  |
@@ -92,23 +92,93 @@ The frozen interfaces every workstream codes against. They change only through t
   office programs carry `programSourceForOffice(officeSlug)`, and each program is filed under the office that
   runs it (the law school fair and fee grant: the Matthews Center).
 - Links: Handshake is linked only by `HandshakeConfig.baseUrl` plus the deep links a Davidson page publishes
-  (`HANDSHAKE_DOCUMENTED_PATHS`: `/appointments`, from the Matthews Center's career-planning roadmap); no
+  (`HANDSHAKE_DOCUMENTED_PATHS`: `/appointments`, from the Matthews Center's "Student Career Advising" page, re-read
+  2026-11-30: its September address, `.../student-career-planning-roadmap`, now redirects there); no
   constructed search URLs. No `moodle.davidson.edu` URLs anywhere in content (PLAN §1). Both are enforced by
   `tests/content.test.ts` (e).
 - `ContentDeadline.category`: the calendar row's category (`deadline` | `registration`), null for a program deadline.
 - Every course code content quotes exists in the fixture terms (gate (a), no exemptions).
 - The alumni search result links `routes.alumnus(id)`: the directory renders each card with `id={alumnus.id}`.
-- Davidson Connect preview (owner's request, 2026-11; `server/content/alumni-sample.ts`, `/alumni/preview`):
-  FICTIONAL sample profiles that show how the college's alumni platform could look here if it were connected, for
-  pitching (conditional wording everywhere: nothing promises an integration). Every record is `sample: true` with a `sample-` id, has invented ordinary names, no photo and only
+- Alumni directory concept (owner's request, 2026-11; `server/content/alumni-sample.ts`, `/alumni/preview`; called
+  "Davidson Connect preview" until 2026-11-30, when the platform's name came off a page of fictional people):
+  FICTIONAL sample profiles that show how an alumni directory could look here, for pitching (conditional wording
+  everywhere: nothing promises an integration; `PREVIEW_NAME` is its one name). Every record is `sample: true` with a `sample-` id, has invented ordinary names, no photo and only
   generic organization descriptors ("a regional hospital system"); every career path has one. The module is not in
   the content barrel and only the preview page and the career pages' preview card import it
   (`tests/content/alumni-sample-isolation.test.ts`): never the verified directory, search, AI (cold e-mail answers
-  404 for a sample id), the export or an API route. Every view says so: a non-dismissable "Davidson Connect
-  preview · sample data" notice first, a "Sample" badge on every card, Connect / Message disabled with "Not
+  404 for a sample id), the export or an API route. Every view says so: a non-dismissable "Alumni directory
+  concept · sample data" notice first, a "Sample" badge on every card, Connect / Message disabled with "Not
   available: MakeItSo is not connected to Davidson Connect". Gated by `alumniPreviewEnabled(flags)` (FEATURE_ALUMNI_PREVIEW + Careers;
   `requireFeature("alumniPreview")`), any signed-in student; not a nav section. Remove it if a real
   integration ever lands.
+- "What Davidson's support would add" (`ROADMAP_TITLE`; `server/content/roadmap.ts`, `/proposed`; `FEATURE_ROADMAP`,
+  default **off**): one page that sets what is live beside what is proposed, for presenting to college staff and
+  leaving behind on paper. The name is a conditional on purpose: read alone (a tab, a screenshot, the Profile link,
+  the column label) it must not state that MakeItSo has the college's support, which "With Davidson's support", its
+  first name, did. Six rows (Handshake External Feeds, Davidson Connect, WildcatSync, Davidson sign-in, Moodle
+  deadlines, Degree Works), three columns each: "Live today" (one line and a link to the real feature; while that
+  feature's flag is off the row says "switched off" and shows no link, and a line names only the feature its own
+  switch covers; the Alumni row follows `FEATURE_ALUMNI` too and names "Find Davidson alumni" while the directory
+  is off, says that nobody can open the directory while it is on and no verification email can be sent
+  (`isMailAvailable()`), and adds "Also live today" under its columns, without a link, that a page of fictional
+  profiles exists while the alumni directory concept is on; the Matthews Center and Degree Works rows add "Also
+  live today" under their columns, the appointment prep sheet with its link, which no flag switches off), "What
+  support would add" (`ROADMAP_COLUMN`: the page's name without the college's, so the label stays on one line of
+  its column on paper; always prefixed "Proposed", always followed by "Not connected. Not built.", except a row whose proposal is about something that
+  exists, which says so with its `builtNote`: the Moodle import, "Built. T&I has not reviewed or approved it.";
+  Degree Works is "long term, not today's ask") and "The ask" (the smallest request and the office to ask). Rules:
+  words only (no sample data, mock screens, logos or sign-in buttons); nothing says or implies that the college or
+  an office runs, reviewed, approved or endorsed MakeItSo or agreed to anything; a proposal is what is asked of an
+  office, never a promise about what MakeItSo will do; every row cites the vendor's or college's own page with
+  `verifiedAt`; a route no page shows is "to be confirmed with <office>", never described (no vendor or mechanism
+  is named for Davidson Connect). A non-dismissable "Proposed, not agreed" notice comes first and names the one
+  thing already built. Gated by `requireFeature("roadmap")`, any signed-in
+  student; not a nav section, not in ⌘K or search; Profile links to it while it is on. Its path is
+  `ROADMAP_PATH` in `server/features.ts`, not `lib/routes.ts` (which ships in every page's client JS); `/roadmap`
+  itself is a legacy redirect to `/plan`. Prints on one or two pages (`app/(hub)/proposed/print.css`: shell left
+  out, light colours; three rows a sheet, never a row cut in two).
+- "Your paths" on `/careers` (`app/(hub)/careers/_lib/your-paths.ts`): the career paths in the student's
+  `interests` come first under that heading, with an "Edit" link to `/profile#interests`; they obey the URL filters
+  and stay in their clusters below too (the pinned card carries `data-your-path`, the cluster card `data-career`).
+  Nothing is rendered when none are chosen or the profile cannot be read. A lookup of stored slugs: no AI.
+- "Find Davidson alumni" (`server/content/alumni-channels.ts`, `careers/_components/career-alumni-channels.tsx`):
+  what a career page shows in place of "Alumni on this path" while `FEATURE_ALUMNI` is off. Plain links to the
+  channels Davidson's own pages point to (three of the four are not on davidson.edu, so the card never calls them
+  the college's own sites or says who runs them), each with the Davidson page that publishes it and `verifiedAt`;
+  no person, no AI, and the card says MakeItSo lists no alumni and is not connected to those sites.
+- Appointment prep sheet (`/plan/prep`, `lib/prep.ts`; "Prepare for an appointment" on My plan and each career
+  page): one printable page in two versions, "For your advisor" (the default) and "For the Matthews Center"
+  (`?for=career`). Built on the server from what the student typed and the curated content; nothing stored, no AI.
+  It is not a degree audit and never says met, on track or cleared: the scope line comes first at body size, and
+  the open requirements say "Unofficial. Verify in Degree Works." Degree Works is "the college's degree audit",
+  the Registrar's own description, never "the official audit" (the same words in `REQUIREMENTS_SCOPE` and on the
+  landing page). On paper it prints at a 14px root so both versions fit one Letter page for an ordinary plan (a
+  first-year with 12 open requirements, a double major with two minors: `tests/e2e/prep-sheet.spec.ts`); only a
+  sheet with long wrapped course titles on top of everything else runs on, and then it is the blank question lines
+  that move to a second page. Student-typed text wraps anywhere, so no title or name widens the page. Its link
+  builder is `prepHref()` in `lib/prep.ts`, not `lib/routes.ts` (client JS budget).
+- Calendar file (`GET /api/plan/calendar`, `lib/api/calendar-file.ts`, `server/calendar-file`; "Download as
+  calendar (.ics)" on Today's "Due for you"): the student's deadlines and the Registrar's rows for the next 60
+  days as a one-off download. No recurrence rules, no class times, no address to subscribe to. A window that holds
+  nothing gives no file (a calendar with no event is not valid iCalendar): `buildCalendarFile` returns null, the
+  route answers 404 and the panel says there is nothing to download instead of offering the link.
+- Public information pages (`app/(marketing)`, names and hrefs in `_lib/pages.ts`, linked from the public footers
+  and the privacy notice, never from the hub navigation): `/sources` ("Where MakeItSo's information comes from":
+  one row per source of `lib/sources.ts` whose flag is on, saying every channel that is read, shown or not, then
+  every office and program; `/sources/<office>` is one office's listing word for word: its entry, its programs as
+  stored, and "On career pages", every sentence of MakeItSo's own that a career page shows beside the office's
+  name, `careerSentences`) and `/staff` ("For Davidson faculty and staff", with the accessibility statement of
+  `staff/_lib/accessibility.ts`). They say the privacy notice's facts and follow the same switches, the mail
+  provider and `RMP_SUMMARIES_ENABLED` included (`reviewSummariesOn`: "no review text" is said only while it is
+  true). College data is named by all three of Davidson's classes above Public (Internal, Restricted,
+  Confidential), and a plan's statuses in full (failed, dropped and withdrawn too, and pass/fail): never "no
+  grades" alone.
+  Promises about the project's future go only in `server/content/owner-statements.ts`, which the owners fill.
+- One support contact (`server/support.ts` `loadSupportContact()`, read per request; `app/(auth)/_lib/support.ts`):
+  the `SUPPORT_EMAIL` address as a mailto whose text is the address, else the project's public GitHub page with
+  the warning to keep private details out of a public issue. Every contact link uses it: forgot password, sign-up,
+  the privacy notice, the alumni removal line, and "Report a correction" / "report the barrier" on `/sources`,
+  `/sources/<office>` and `/staff` (`app/(marketing)/_components/report-correction.tsx`).
 
 ## Syllabi and Moodle (`server/syllabi`, `server/moodle`, /syllabi)
 
@@ -355,7 +425,7 @@ Lakeside palette and Instrument Sans named in PLAN §1 ("Visual") and §7 ("Colo
   `aria-current`. The rail and the tabs show only the five parents, so a nested page highlights its parent there
   (`activeNavKey(path, "tabs")`: syllabi → plan, alumni → careers) and the parent's page header links to the
   child (a secondary "Syllabi" on My plan, "Alumni" on Careers while the Alumni section is on; beside it
-  "Davidson Connect preview" while FEATURE_ALUMNI_PREVIEW is on). A flagged-off section leaves every surface
+  "Alumni directory concept · sample data" while FEATURE_ALUMNI_PREVIEW is on). A flagged-off section leaves every surface
   (`hubNavKeys`); ⌘K's Pages lists all seven in sidebar reading order.
 - Provenance (owner's decision, 2026-10-28: quiet labels, minimal repetition; `components/ui/source-tag.tsx`). No
   boxed source tags anywhere. Every aggregated item carries `data-source="<id>"`, and its source is said in plain

@@ -24,17 +24,19 @@ import { foldText } from "@/server/content/define";
 import { HANDSHAKE, HANDSHAKE_DOCUMENTED_PATHS, PORTAL_LINKS } from "@/server/content/links";
 import { OFFICES, PROGRAMS } from "@/server/content/offices";
 import { GRADUATION_RULES } from "@/server/content/requirements";
+import { checkedDayProblem, expectCheckedDay, REAL_TODAY } from "./helpers/checked-day";
 
 /**
  * CI gate for curated content (PLAN §6.1 W4b). Reads only checked-in files: the course-schedule fixtures and the
  * content modules. Nothing here touches the network or a database.
  *   (a) every course code in server/content exists in some fixture term (and every subject is a real one);
  *   (b) alumni follow PLAN §1 (LinkedIn URL form, a non-LinkedIn source for attendance and every shown field,
- *       checked within 12 months of FIXTURES_NOW, no bio/location);
- *   (c) every salary, program, calendar, office and link entry has a source URL and verifiedAt, and cites the
- *       pages its text names;
+ *       checked no earlier than 12 months before FIXTURES_NOW, no bio/location);
+ *   (c) every salary, program, calendar, office and link entry has a source URL and verifiedAt (a real day, never
+ *       after today: tests/helpers/checked-day.ts), and cites the pages its text names;
  *   (d) no "best professor", difficulty or rating fields anywhere;
- *   (e) link rules: Handshake only at its base URL or a path a Davidson page publishes; no Moodle URLs.
+ *   (e) link rules: Handshake only at its base URL or a path a Davidson page publishes (its help center may be
+ *       cited as a source); no Moodle URLs.
  * Each rule is a pure check run on the real content (no problems) and on broken copies (the problem is found).
  */
 
@@ -321,11 +323,12 @@ const BANNED_ALUMNUS_KEYS = [
   "headline",
 ];
 
-const today = now();
-const ceiling = today.toISOString().slice(0, 10);
-const oneYearBefore = new Date(today);
+// The floor counts 12 months back from the fixtures' day (server "now" is pinned to it). The ceiling is the real
+// day, as for every checked date (tests/helpers/checked-day.ts): pinned too, no record could be checked again.
+const oneYearBefore = now();
 oneYearBefore.setUTCFullYear(oneYearBefore.getUTCFullYear() - 1);
 const floor = oneYearBefore.toISOString().slice(0, 10);
+const ceiling = REAL_TODAY;
 
 /** Pages that list trustees and college officers: anyone they back is "Notable", never cold-emailed. */
 const NOTABLE_ROSTERS = [
@@ -415,9 +418,9 @@ function directoryProblems(
 }
 
 describe("(b) alumni follow the PLAN §1 rules", () => {
-  it("is pinned to the fixtures' day", () => {
-    expect(ceiling).toBe("2026-09-30");
+  it("counts the 12 months back from the fixtures' day, up to the real day", () => {
     expect(floor).toBe("2025-09-30");
+    expect(ceiling).toBe(REAL_TODAY);
   });
 
   it.each(ALUMNI.map((a) => [a.id, a] as const))("%s", (_id, alumnus) => {
@@ -480,7 +483,7 @@ describe("(b) alumni follow the PLAN §1 rules", () => {
         expect.arrayContaining([
           "organization shown without a non-LinkedIn source",
           `organization cites LinkedIn or an aggregator: ${theorg}`,
-          "verifiedAt 2025-09-29 outside 2025-09-30..2026-09-30",
+          `verifiedAt 2025-09-29 outside 2025-09-30..${REAL_TODAY}`,
           "banned key: location",
           "linkedinUrl is not a /in/<slug>/ URL",
         ]),
@@ -597,7 +600,7 @@ const NAMED_PAGES: readonly [name: RegExp, cited: (url: string) => boolean][] = 
     /Matthews Center Internships page/,
     (u) =>
       u ===
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning",
   ],
   [
     /Key Programming page/,
@@ -609,7 +612,7 @@ const NAMED_PAGES: readonly [name: RegExp, cited: (url: string) => boolean][] = 
     /roadmap page/,
     (u) =>
       u ===
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
   ],
   [/WildcatSync profile/, (u) => u.startsWith("https://wildcatsync.davidson.edu/organization/")],
   [
@@ -682,9 +685,21 @@ describe("(c) every curated entry has a source URL and verifiedAt", () => {
     expect(entry.sources.length).toBeGreaterThan(0);
     for (const url of entry.sources) expect(url).toMatch(/^https:\/\//);
     expect(new Set(entry.sources).size).toBe(entry.sources.length);
-    expect(entry.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(entry.verifiedAt <= ceiling).toBe(true);
+    expectCheckedDay(entry.verifiedAt);
   }
+
+  it("a checked date is a real day, never after the day the tests run", () => {
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    // Later than the fixtures' day is fine: records are checked again after the fixtures were recorded.
+    for (const day of ["2026-09-30", "2026-11-30", REAL_TODAY]) {
+      expect([day, checkedDayProblem(day)]).toEqual([day, null]);
+    }
+    expect(checkedDayProblem(tomorrow)).toBe("after today");
+    expect(checkedDayProblem("2026-13-01")).toBe("not a calendar day");
+    for (const bad of ["last week", "2026-9-30", "", undefined]) {
+      expect([bad, checkedDayProblem(bad)]).toEqual([bad, "not an ISO day"]);
+    }
+  });
 
   it("careers, with BLS pay carrying its own URL and period", () => {
     expect(CAREERS).toHaveLength(24);
@@ -828,11 +843,16 @@ describe("(d) no invented ratings", () => {
 
 const URL_IN_TEXT = /https:\/\/[^\s"'<>()]+[^\s"'<>().,;:]/g;
 
+const HANDSHAKE_HELP_HOST = "support.joinhandshake.com";
+
 function linkProblems(texts: readonly (readonly [path: string, text: string])[]): string[] {
   const problems: string[] = [];
   for (const [path, text] of texts) {
     for (const [raw] of text.matchAll(URL_IN_TEXT)) {
       const url = new URL(raw);
+      // Handshake's public help center is documentation, cited as a source (server/content/roadmap.ts), not a way
+      // into Handshake: the rule below is about links a student follows into the app.
+      if (url.hostname === HANDSHAKE_HELP_HOST) continue;
       if (/(^|\.)joinhandshake\.com$/.test(url.hostname)) {
         const documented = url.pathname in HANDSHAKE_DOCUMENTED_PATHS;
         if (
@@ -868,6 +888,20 @@ describe("(e) link rules", () => {
       "Handshake URL not documented by Davidson: https://davidson.joinhandshake.com/job-search?query=data at a",
       "Handshake URL with a query: https://davidson.joinhandshake.com/?q=x at b",
       "Moodle URL (out of scope, PLAN §1): https://moodle.davidson.edu/course/view.php?id=11404 at c",
+    ]);
+  });
+
+  it("lets a text cite Handshake's help center, and nothing else on a Handshake host", () => {
+    expect(
+      linkProblems([
+        [
+          "a",
+          "https://support.joinhandshake.com/hc/en-us/articles/222083748-School-Settings-External-Feeds",
+        ],
+        ["b", "https://app.joinhandshake.com/appointments"],
+      ]),
+    ).toEqual([
+      "Handshake URL not documented by Davidson: https://app.joinhandshake.com/appointments at b",
     ]);
   });
 });

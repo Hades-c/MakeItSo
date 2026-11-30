@@ -2,6 +2,7 @@ import "server-only";
 import type mongoose from "mongoose";
 import { compareTerms, prevRegularTerm, termLabel, type TermCode } from "@/lib/term";
 import type { ReqCode, ResolvedTerms, Section } from "@/lib/types/catalog";
+import type { CalendarEvent } from "@/lib/types/content";
 import {
   WebTreeListSchema,
   type PlanItem,
@@ -369,7 +370,9 @@ export function formatWebTreeCopy(
 
 /**
  * The academic calendar's registration windows and deadlines for `registrationTerm`: rows of the term before it
- * (registration happens then) whose title is about WebTree, or that name the term with its schedules or add/drop.
+ * (registration happens then) whose title is about WebTree, or that name the term with its schedules or add/drop;
+ * then the term's own add/drop rows (it reopens before classes begin and runs through the last day to drop), so
+ * the list still has dates ahead once the earlier term's windows have passed.
  */
 export function registrationDeadlines(registrationTerm: TermCode): ContentDeadline[] {
   let during: TermCode;
@@ -379,16 +382,20 @@ export function registrationDeadlines(registrationTerm: TermCode): ContentDeadli
     return [];
   }
   const label = termLabel(registrationTerm);
-  return calendarForTerm(during)
-    .filter((event) => {
-      if (event.category !== "registration" && event.category !== "deadline") return false;
-      if (!isStudentFacing(event)) return false;
-      // A WebTree row by its title (a description may merely cite the WebTree overview page).
-      if (/webtree/i.test(event.title)) return true;
-      const text = `${event.title} ${event.description}`;
-      return text.includes(label) && /add\/drop|schedules? (?:become )?available/i.test(text);
-    })
-    .map(calendarDeadline);
+  const listed = (event: CalendarEvent) =>
+    (event.category === "registration" || event.category === "deadline") && isStudentFacing(event);
+  const before = calendarForTerm(during).filter((event) => {
+    if (!listed(event)) return false;
+    // A WebTree row by its title (a description may merely cite the WebTree overview page).
+    if (/webtree/i.test(event.title)) return true;
+    const text = `${event.title} ${event.description}`;
+    return text.includes(label) && /add\/drop|schedules? (?:become )?available/i.test(text);
+  });
+  // By title only: the term's own WebTree rows are about the term after it.
+  const own = calendarForTerm(registrationTerm).filter(
+    (event) => listed(event) && /add\/drop|last day to drop/i.test(event.title),
+  );
+  return [...before, ...own].map(calendarDeadline);
 }
 
 export interface WebTreeReportInput {

@@ -174,7 +174,7 @@ export function ForgotPasswordForm() {
     return (
       <AuthCard
         title="Choose a new password"
-        description="From the link in your reset e-mail."
+        description="From the link in your reset email."
         footer={footer}
       >
         <form onSubmit={resetWithLink} className="flex flex-col gap-4" noValidate>
@@ -244,7 +244,7 @@ export function ForgotPasswordForm() {
             />
           </Field>
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
-            {loading ? "Sending…" : "Send reset e-mail"}
+            {loading ? "Sending…" : "Send reset email"}
           </Button>
         </form>
       </AuthCard>

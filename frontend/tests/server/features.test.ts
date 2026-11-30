@@ -4,6 +4,7 @@ import * as alumniPreviewPage from "@/app/(hub)/alumni/preview/page";
 import * as careerPage from "@/app/(hub)/careers/[slug]/page";
 import * as careersPage from "@/app/(hub)/careers/page";
 import * as eventsPage from "@/app/(hub)/events/page";
+import * as roadmapPage from "@/app/(hub)/proposed/page";
 import { metadata as hubNotFoundMetadata } from "@/app/(hub)/not-found";
 import { getFlags } from "@/lib/flags";
 import type { NavKey } from "@/lib/nav";
@@ -15,6 +16,7 @@ import {
   hubNavKeys,
   loadFlags,
   requireFeature,
+  roadmapEnabled,
   type GatedPage,
 } from "@/server/features";
 
@@ -28,6 +30,11 @@ vi.mock("@/server/auth/session", async (importOriginal) => ({
     email: "sam@davidson.edu",
     name: "Sam Student",
   }),
+}));
+// "Your paths" reads the student's profile from the database; none chosen here.
+vi.mock("@/app/(hub)/careers/_lib/your-paths", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  loadYourPaths: async () => [],
 }));
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -86,7 +93,7 @@ describe("featureEnabled", () => {
     expect(featureEnabled({ careers: true, events: true, alumni: false }, "alumni")).toBe(false);
   });
 
-  it("opens the Davidson Connect preview with its own flag and Careers, whatever Alumni says", () => {
+  it("opens the alumni directory concept with its own flag and Careers, whatever Alumni says", () => {
     expect(alumniPreviewEnabled({ careers: true, alumniPreview: true })).toBe(true);
     expect(alumniPreviewEnabled({ careers: false, alumniPreview: true })).toBe(false);
     expect(alumniPreviewEnabled({ careers: true, alumniPreview: false })).toBe(false);
@@ -95,6 +102,19 @@ describe("featureEnabled", () => {
     expect(hubNavKeys(getFlags({ FEATURE_ALUMNI_PREVIEW: "false" }))).toEqual(
       hubNavKeys(getFlags({})),
     );
+  });
+
+  it("keeps “What Davidson’s support would add” off until its own flag is on, whatever the sections say", () => {
+    expect(roadmapEnabled(getFlags({}))).toBe(false);
+    expect(roadmapEnabled(getFlags({ FEATURE_ROADMAP: "true" }))).toBe(true);
+    // It needs no section: the page is words, and each row checks its own feature.
+    expect(
+      roadmapEnabled(
+        getFlags({ FEATURE_ROADMAP: "true", FEATURE_CAREERS: "false", FEATURE_EVENTS: "false" }),
+      ),
+    ).toBe(true);
+    // A page, not a nav section: the shell's sections never change with it.
+    expect(hubNavKeys(getFlags({ FEATURE_ROADMAP: "true" }))).toEqual(hubNavKeys(getFlags({})));
   });
 });
 
@@ -120,6 +140,7 @@ describe("loadFlags", () => {
       events: true,
       alumni: true,
       alumniPreview: true,
+      roadmap: false,
       ai: true,
       moodle: true,
       rmp: true,
@@ -140,6 +161,7 @@ describe("loadFlags", () => {
         "FEATURE_CAREERS",
         "FEATURE_EVENTS",
         "FEATURE_ALUMNI",
+        "FEATURE_ROADMAP",
         "AI_ENABLED",
         "RMP_ENABLED",
         "RMP_SUMMARIES_ENABLED",
@@ -187,6 +209,10 @@ describe("requireFeature", () => {
     ["alumniPreview", { FEATURE_ALUMNI_PREVIEW: "false" }, false],
     ["alumniPreview", { FEATURE_CAREERS: "false" }, false],
     ["alumniPreview", { FEATURE_ALUMNI: "false" }, true],
+    ["roadmap", {}, false],
+    ["roadmap", { FEATURE_ROADMAP: "false" }, false],
+    ["roadmap", { FEATURE_ROADMAP: "true" }, true],
+    ["roadmap", { FEATURE_ROADMAP: "true", FEATURE_CAREERS: "false" }, true],
   ];
 
   it.each(cases)("%s with %j: open %s", async (feature, env, open) => {
@@ -246,14 +272,14 @@ describe("flagged hub pages", () => {
       "/alumni/preview",
       "FEATURE_ALUMNI_PREVIEW",
       alumniPreviewPage,
-      "Davidson Connect preview · sample data",
+      "Alumni directory concept · sample data",
       () => alumniPreviewPage.default(),
     ],
     [
       "/alumni/preview",
       "FEATURE_CAREERS",
       alumniPreviewPage,
-      "Davidson Connect preview · sample data",
+      "Alumni directory concept · sample data",
       () => alumniPreviewPage.default(),
     ],
   ] as const)("%s answers 404 while %s is off", async (_route, name, page, title, render) => {
@@ -265,5 +291,23 @@ describe("flagged hub pages", () => {
     // the browser tab and to screen readers. generateMetadata answers 404 instead, so the not-found title is used.
     expect(page).not.toHaveProperty("metadata");
     await expect(page.generateMetadata()).rejects.toMatchObject(NOT_FOUND);
+  });
+
+  it("/proposed answers 404 until FEATURE_ROADMAP is on (default off), title included", async () => {
+    await expect(roadmapPage.default()).rejects.toMatchObject(NOT_FOUND);
+    expect(roadmapPage).not.toHaveProperty("metadata");
+    await expect(roadmapPage.generateMetadata()).rejects.toMatchObject(NOT_FOUND);
+    vi.stubEnv("FEATURE_ROADMAP", "true");
+    await expect(roadmapPage.default()).resolves.toBeTruthy();
+    await expect(roadmapPage.generateMetadata()).resolves.toEqual({
+      title: "What Davidson’s support would add",
+    });
+  });
+
+  it("a malformed FEATURE_ROADMAP takes its default, off, and is logged", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("FEATURE_ROADMAP", "for the meeting");
+    await expect(roadmapPage.default()).rejects.toMatchObject(NOT_FOUND);
+    expect(log).toHaveBeenCalled();
   });
 });

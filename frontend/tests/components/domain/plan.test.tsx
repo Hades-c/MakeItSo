@@ -15,7 +15,11 @@ import {
   safeRmpUrl,
   shownTags,
 } from "@/components/domain/rating-summary";
-import { RequirementSlots, type RequirementSlot } from "@/components/domain/requirement-slots";
+import {
+  REQUIREMENTS_SCOPE,
+  RequirementSlots,
+  type RequirementSlot,
+} from "@/components/domain/requirement-slots";
 import { SeatBar, seatSummary } from "@/components/domain/seat-bar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { seenText, spokenText } from "../../helpers/text";
@@ -292,6 +296,18 @@ describe("RequirementSlots", () => {
       screen.getByText("Unofficial — verify in Degree Works.").parentElement,
     ).toHaveTextContent("Unofficial — verify in Degree Works. Each course fills one slot.");
     expect(screen.getByRole("list", { name: "Key" })).toHaveTextContent("DoneThis termPlannedOpen");
+  });
+
+  it("always says what it checks and what it does not, at body size", () => {
+    render(<RequirementSlots slots={SLOTS} />);
+    const scope = screen.getByTestId("requirements-scope");
+    expect(scope).toHaveTextContent(
+      "Not a degree audit. MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the college’s degree audit.",
+    );
+    expect(scope).toHaveTextContent(`${REQUIREMENTS_SCOPE.lead} ${REQUIREMENTS_SCOPE.body}`);
+    // Body size (14px), not the 12px of the quiet notes.
+    expect(scope).toHaveClass("text-sm");
+    expect(scope).not.toHaveClass("text-xs");
   });
 
   it("highlights the slots a candidate course would fill in its course colour", () => {

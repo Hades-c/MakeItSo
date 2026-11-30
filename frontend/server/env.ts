@@ -185,6 +185,17 @@ export const envSchema = z.object({
       .optional(),
   ),
 
+  // --- Contact --------------------------------------------------------------------------------------------------------
+  /**
+   * The address people write to with questions, removal or correction requests and account problems. Optional:
+   * while it is unset the only published contact is the project's public GitHub page (server/support.ts). Set it
+   * only to an inbox somebody reads: every contact link becomes a mailto to it and the pages print the address.
+   */
+  SUPPORT_EMAIL: z.preprocess(
+    (value) => unsetIfBlank(typeof value === "string" ? value.trim() : value),
+    z.email({ error: "must be one e-mail address such as help@example.org" }).optional(),
+  ),
+
   // --- Moodle calendar import (/syllabi) ------------------------------------------------------------------------------
   /**
    * Key material for encrypting each student's Moodle calendar URL at rest (server/moodle/crypto.ts: AES-256-GCM
@@ -201,11 +212,17 @@ export const envSchema = z.object({
   FEATURE_EVENTS: flag(true),
   FEATURE_ALUMNI: flag(true),
   /**
-   * The Davidson Connect preview (/alumni/preview): fictional sample profiles that show how the college's alumni
-   * platform could look here if it were connected, for pitching. Holds no personal data. Default on; turn it off
-   * if a real integration ever lands.
+   * The alumni directory concept (/alumni/preview, "Alumni directory concept · sample data"): fictional sample
+   * profiles that show how an alumni directory could look here, for pitching. Holds no personal data. Default
+   * on; turn it off to show no fictional people, or if a real integration ever lands.
    */
   FEATURE_ALUMNI_PREVIEW: flag(true),
+  /**
+   * "What Davidson's support would add" (/proposed): one signed-in page that sets what is live beside what is
+   * proposed and the smallest ask of each college office. Words only; nothing on it is agreed. Default OFF: it
+   * names offices that may not have heard the ask yet, so the owners switch it on when they present it.
+   */
+  FEATURE_ROADMAP: flag(false),
   /** Moodle calendar import on /syllabi (connect, sync, Today's Moodle deadlines). Default on. */
   MOODLE_IMPORT_ENABLED: flag(true),
   RMP_ENABLED: flag(true),

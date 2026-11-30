@@ -261,7 +261,7 @@ describe("the header", () => {
     await show(header());
     const line = screen.getByTestId("due-for-you-line");
     expect(line).toHaveTextContent(/^\d+ due for you in the next two weeks$/);
-    expect(line).toHaveAttribute("href", "#due-soon");
+    expect(line).toHaveAttribute("href", "#due-soon-title");
     expect(screen.queryByTestId("webtree-window")).toBeNull();
   });
 
@@ -760,6 +760,42 @@ describe("Due for you", () => {
       "Add your syllabi to see your class deadlines here",
     );
     vi.unstubAllEnvs();
+  });
+
+  it("ends with the calendar file: a plain download link and what is in it", async () => {
+    await show(DueSoonPanel({ userId: USER, now: NOON }));
+    const block = screen.getByTestId("calendar-file");
+    const link = within(block).getByRole("link", { name: "Download as calendar (.ics)" });
+    // A plain link to the signed-in route: no script, and the browser saves the file.
+    expect(link).toHaveAttribute("href", "/api/plan/calendar");
+    expect(link).toHaveAttribute("download");
+    expect(link).not.toHaveAttribute("target");
+    expect(block).toHaveTextContent(
+      "Your deadlines and the Registrar’s dates for the next 60 days, to add to your own calendar. No class times.",
+    );
+    // After the list and the syllabi pointer, inside the card.
+    const card = block.closest("section");
+    expect(card).toHaveAccessibleName(/^Due for you/);
+    expect(card?.lastElementChild).toBe(block);
+  });
+
+  it("offers no download when the next 60 days hold nothing: it says so instead", async () => {
+    // After the curated academic calendar's last row, for a student with no deadlines: the file would have no
+    // event, which is not a valid calendar (server/calendar-file).
+    state.plan = ok(plan({ items: [], deadlines: [] }));
+    await show(DueSoonPanel({ userId: USER, now: new Date("2027-08-20T12:00:00-04:00") }));
+    const block = screen.getByTestId("calendar-file");
+    expect(within(block).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByTestId("calendar-file-empty")).toHaveTextContent(
+      "No calendar file to download: you have no deadlines, and MakeItSo has no Registrar dates, in the next 60 days.",
+    );
+  });
+
+  it("leaves the calendar file out while the plan it is made from cannot load", async () => {
+    state.plan = FAIL;
+    await show(DueSoonPanel({ userId: USER, now: NOON }));
+    expect(screen.queryByTestId("calendar-file")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Download as calendar/ })).not.toBeInTheDocument();
   });
 
   it("degrades to a small error state when building the list throws", async () => {

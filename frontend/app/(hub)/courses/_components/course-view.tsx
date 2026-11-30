@@ -15,7 +15,7 @@ import { requirementGroups } from "../_lib/format";
 /**
  * The course page's body (app/(hub)/courses/[term]/[code]/page.tsx resolves the data and the 404s first):
  * breadcrumb, the index-card header, then the summary beside Add to plan, Sections and Other terms beside the week
- * grid. When the AI summary can load ("ready"), it leads, what the course counts for follows it, and the official
+ * grid. When the AI summary can load ("ready"), it leads, the course facts (requirements, program mentions, prerequisites) follow it, and the official
  * description moves to the bottom; if the panel then ends in anything but the summary (quota, a budget pause, an
  * outage, a consent change), the description comes back to the top, above the panel (about-outcome.tsx); otherwise (AI off, or a verify/consent step first) the official About card
  * leads and the AI panel sits after Sections, so no one meets a lock notice where the description should be.

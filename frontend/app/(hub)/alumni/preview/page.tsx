@@ -7,11 +7,11 @@ import { routes } from "@/lib/routes";
 import { requireUser } from "@/server/auth/session";
 import { featureEnabled, featureMetadata, loadFlags, requireFeature } from "@/server/features";
 import type { SearchParamsRecord } from "@/app/(hub)/careers/_lib/filters";
-import { PREVIEW_NOTICE_TITLE, PreviewNotice } from "./_components/preview-notice";
+import { PREVIEW_NAME, PREVIEW_NOTICE_TITLE, PreviewNotice } from "./_components/preview-notice";
 import { SampleDirectory } from "./_components/sample-directory";
 
 /**
- * /alumni/preview: the Davidson Connect preview (owner's request, for pitching). FICTIONAL sample profiles
+ * /alumni/preview: the alumni directory concept (owner's request, for pitching). FICTIONAL sample profiles
  * (server/content/alumni-sample.ts) laid out as the college's alumni platform could be if it were connected; MakeItSo
  * has no Davidson Connect data, no connection to it and no agreement to connect. Its copy stays conditional
  * ("could", "if it were connected"): nothing here promises an integration.
@@ -41,8 +41,8 @@ export default async function AlumniPreviewPage({
   return (
     <>
       <PageHeader
-        title="Davidson Connect preview"
-        subtitle="How alumni on Davidson Connect, the college’s alumni platform, could appear here if it were connected."
+        title={PREVIEW_NAME}
+        subtitle="How an alumni directory could look here, shown with fictional profiles. MakeItSo is not connected to Davidson Connect, the college’s alumni platform."
         actions={
           featureEnabled(loadFlags(), "alumni") ? (
             <Button asChild variant="secondary">

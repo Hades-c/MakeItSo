@@ -1,11 +1,13 @@
 import type { CareerSummer, Office, Program, ProgramSource } from "@/lib/types/content";
 import { officeShortName } from "@/server/content/offices";
+import { deadlinesPassed } from "./resources";
 
 /**
  * A career's "Summers" entries as the card shows them (PLAN §3 /careers/[slug]; owner request 2026-10-29). An
  * office program is resolved to the curated record (server/content/offices.ts): its own name, page, audience,
  * deadlines as published, source and verifiedAt; only the one-line description is the career's. An outside program
- * keeps its own fields. Pure: the programs and offices come in as arguments.
+ * keeps its own fields. Pure: the programs and offices come in as arguments, and so does `today` (the Davidson
+ * day, for the "Passed" beside an office program's deadlines; without it nothing is marked).
  */
 
 export interface SummerView {
@@ -17,6 +19,12 @@ export interface SummerView {
   audience: string | null;
   /** Deadlines (an office program's deadline text) or timing (an outside program's), as published. */
   timing: { label: "Deadlines" | "Timing"; text: string } | null;
+  /**
+   * An office program whose pinned deadline days are all before `today` (resources.ts deadlinesPassed): the card
+   * says "Passed" beside the text. Always false for an outside program, whose timing is free text with no date
+   * of its own to compare.
+   */
+  deadlinePassed: boolean;
   /** The curated source id of an office program; null for an outside program (no source id covers it). */
   source: ProgramSource | null;
   /** The office's name beside a DAVIDSON OFFICES source (officeShortName); null otherwise. */
@@ -30,6 +38,7 @@ export function resolveSummers(
   entries: readonly CareerSummer[] | undefined,
   programs: readonly Program[],
   offices: readonly Office[],
+  today?: string,
 ): SummerView[] {
   const bySlug = new Map(programs.map((program) => [program.slug, program]));
   const officeBySlug = new Map(offices.map((office) => [office.slug, office]));
@@ -43,6 +52,7 @@ export function resolveSummers(
           description: entry.description,
           audience: entry.eligibility,
           timing: entry.timing ? { label: "Timing", text: entry.timing } : null,
+          deadlinePassed: false,
           source: null,
           officeName: null,
           by: entry.by,
@@ -62,6 +72,8 @@ export function resolveSummers(
         description: entry.description,
         audience: program.audience,
         timing: program.deadlineText ? { label: "Deadlines", text: program.deadlineText } : null,
+        deadlinePassed:
+          today !== undefined && program.deadlineText !== null && deadlinesPassed(program, today),
         source: program.source,
         officeName:
           program.source === "davidson-offices" && office ? officeShortName(office) : null,

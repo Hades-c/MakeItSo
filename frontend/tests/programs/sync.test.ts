@@ -7,9 +7,16 @@ import SourceSync from "@/models/SourceSync";
 import { now } from "@/server/clock";
 import { getDb, trusted } from "@/server/db";
 import * as z from "zod";
+import * as programsCronRoute from "@/app/api/cron/programs/route";
 import { ExternalFetchError, MissingFixtureError } from "@/server/http";
+import { DEFAULT_EXTERNAL_TIMEOUT_MS } from "@/server/http/external";
 import { getProgram, listPrograms, programNames } from "@/server/programs";
-import { MAX_LIST_DROP_SHARE, programListUrl } from "@/server/programs/catalog-info";
+import {
+  MAX_LIST_DROP_SHARE,
+  programListUrl,
+  SYNC_DETAIL_BUDGET_MS,
+  SYNC_DETAIL_CONCURRENCY,
+} from "@/server/programs/catalog-info";
 import { getProgramWith, type ProgramsDeps, runProgramSync } from "@/server/programs/service";
 import { type CatalogFetcher, fetchCatalog, type RawResponse } from "@/server/programs/upstream";
 import { getSourceStatuses } from "@/server/sync";
@@ -393,6 +400,52 @@ describe("syncPrograms (weekly list refresh)", () => {
     const doc = await Program.findOne({ acalogId: 172 }).lean();
     expect(doc?.offerings).toHaveLength(2);
     expect(doc?.lastDetailError).toMatch(/bot challenge/);
+  });
+
+  it("reads one program page at a time (the catalog asks crawlers to go slowly)", async () => {
+    expect(SYNC_DETAIL_CONCURRENCY).toBe(1);
+    let inFlight = 0;
+    let most = 0;
+    const reads: string[] = [];
+    const fetcher: CatalogFetcher = async (url) => {
+      if (url === programListUrl()) return listResponse(LIST["program-list"]);
+      inFlight += 1;
+      most = Math.max(most, inFlight);
+      reads.push(url);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      inFlight -= 1;
+      return { status: 404, headers: new Headers(), text: "" };
+    };
+    const result = await runProgramSync(deps(fetcher));
+    expect(reads).toHaveLength(51);
+    expect(most).toBe(1);
+    expect(result.pages).toEqual({ updated: 0, failed: 51, deferred: 0 });
+  });
+
+  it("ends inside the route's 60 s limit even when every page read takes the full 8 s timeout", async () => {
+    // The limits this rests on: no read starts after the budget, a read cannot outlast fetchExternal's timeout,
+    // and one read is in flight at a time, so the last one ends by budget + timeout.
+    const limitMs = programsCronRoute.maxDuration * 1000;
+    expect(SYNC_DETAIL_BUDGET_MS + DEFAULT_EXTERNAL_TIMEOUT_MS).toBeLessThan(limitMs);
+    // A virtual clock: the list arrives at once, then every page read costs the whole timeout.
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    const startedAt: number[] = [];
+    const fetcher: CatalogFetcher = async (url) => {
+      if (url === programListUrl()) return listResponse(LIST["program-list"]);
+      startedAt.push(clock);
+      clock += DEFAULT_EXTERNAL_TIMEOUT_MS;
+      return { status: 404, headers: new Headers(), text: "" };
+    };
+    const result = await runProgramSync(deps(fetcher));
+    // Reads start at 0, 8, 16, 24, 32 and 40 s; the 7th would start at 48 s, past the budget.
+    expect(startedAt).toEqual([0, 8_000, 16_000, 24_000, 32_000, 40_000]);
+    expect(Math.max(...startedAt)).toBeLessThanOrEqual(SYNC_DETAIL_BUDGET_MS);
+    expect(clock).toBe(48_000);
+    expect(clock).toBeLessThan(limitMs);
+    // The run still ends normally: what it could not start is left for the next run or an on-demand read.
+    expect(result).toMatchObject({ ok: true, pages: { updated: 0, failed: 6, deferred: 45 } });
+    expect((await catalogStatus())?.status).toBe("ok");
   });
 
   it("leaves pages for later once the time budget is spent", async () => {

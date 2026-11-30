@@ -19,7 +19,7 @@ import { search as careersSearch } from "@/server/search/providers/careers";
 import { search as pagesSearch } from "@/server/search/providers/pages";
 
 /**
- * The Davidson Connect preview's sample profiles never leave the preview (owner's rule: anything not real is
+ * The alumni directory concept's sample profiles never leave the preview (owner's rule: anything not real is
  * labelled wherever it appears, so it must not appear anywhere unlabelled). Checked two ways:
  *
  * - statically: only the preview page's own files and the career pages' preview link import
@@ -57,6 +57,7 @@ const ALL_ON: Flags = {
   events: true,
   alumni: true,
   alumniPreview: true,
+  roadmap: false,
   ai: true,
   moodle: true,
   rmp: true,

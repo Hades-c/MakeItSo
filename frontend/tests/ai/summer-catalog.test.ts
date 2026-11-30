@@ -70,6 +70,32 @@ describe("summerCatalog", () => {
     expect(JSON.stringify(optionPayloads(catalog))).not.toMatch(/https?:|www\./);
   });
 
+  it("with the day, marks an office program whose deadlines are behind it, as the Summers card does", () => {
+    const law = getCareer("law")!;
+    const diw = (today?: string) =>
+      summerCatalog(law, CAREERS, today).find(
+        (e) => e.option.id === "program:davidson-in-washington-diw",
+      )!.option;
+    // Its published deadline: Friday, November 6, 2026.
+    expect(diw("2026-11-06").deadlinePassed).toBe(false);
+    expect(diw("2026-11-07").deadlinePassed).toBe(true);
+    expect(diw().deadlinePassed).toBe(false);
+    // The same flag the card shows for the same day, option by option.
+    const today = "2026-12-03";
+    const card = resolveSummers(law.summer, PROGRAMS, OFFICES, today);
+    expect(card.some((view) => view.deadlinePassed)).toBe(true);
+    const own = summerCatalog(law, CAREERS, today).filter((e) => e.option.onThisPage);
+    expect(own.map((e) => e.option.deadlinePassed)).toEqual(card.map((v) => v.deadlinePassed));
+    // An outside program's timing is free text with no date: never marked.
+    for (const entry of summerCatalog(law, CAREERS, "2099-01-01")) {
+      if (entry.option.id.startsWith("outside:")) expect(entry.option.deadlinePassed).toBe(false);
+    }
+    // What the model reads (and the cache key is made of) does not change with the day.
+    expect(optionPayloads(summerCatalog(law, CAREERS, today))).toEqual(
+      optionPayloads(summerCatalog(law)),
+    );
+  });
+
   it("every office program for any path exists and is a summer option on its own page", () => {
     for (const slug of SUMMER_OFFICE_PROGRAMS) {
       const program = getProgram(slug);
