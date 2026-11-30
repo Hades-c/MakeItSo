@@ -22,9 +22,10 @@ import { pickItemUrl, safeItemUrl, urlDedupeKey } from "@/server/feeds/urls";
  * America/New_York, no end time given). Issues older than 60 days before the newest are skipped (stale), the same
  * event listed in several issues is kept once (newest issue wins), and events that ended before today are
  * dropped. An event page a newer issue lists is never taken from an older issue: when an event is moved or
- * retitled, the older issues still carry the withdrawn time, and it must not show beside the current one. An issue with no dated entry (headings such as "Quick Links" do not count) is kept as a "news" item on
- * channel "issues", and when that is the newest issue normalizeDigest returns a `warning` (the sync records the
- * source as failing), so a Mailchimp layout or date-format change never silently empties the source.
+ * retitled, the older issues still carry the withdrawn time, and it must not show beside the current one. An
+ * issue with no dated entry (headings such as "Quick Links" do not count) is kept as a "news" item on channel
+ * "issues", and when that is the newest issue normalizeDigest returns a `warning` (the sync records the source as
+ * failing), so a Mailchimp layout or date-format change never silently empties the source.
  */
 
 /** Only the start of the text after an entry's heading is read for its date (it follows the heading). */
