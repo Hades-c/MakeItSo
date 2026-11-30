@@ -35,6 +35,12 @@ import { addDaysToKey, todayKey, zonedInstant } from "@/server/plan/time";
  * the Reading Day are where calendar exports go wrong), another student's data (the route reads only the
  * signed-in student's plan), and anything AI wrote.
  *
+ * An empty window gives no file. RFC 5545 (section 3.6) requires a calendar to hold at least one component, so a
+ * VCALENDAR with no event is not valid iCalendar and strict readers refuse it. When the CALENDAR_FILE_DAYS days
+ * hold no deadline of the student's and no Registrar row (possible only once the curated academic calendar has
+ * run out, after its last row), `calendarFileEvents` is empty: Today's panel says so instead of offering the
+ * link, and the route answers 404.
+ *
  * UIDs are stable ("deadline-<id>@…", "registrar-<row id>@…"), so importing a newer file updates the events of
  * an older one instead of doubling them, in the clients that match by UID. The host part is the reserved
  * ".invalid" domain (RFC 2606): MakeItSo owns no domain to name there, and it must never look like Davidson's.
@@ -164,24 +170,36 @@ export interface CalendarFileInput {
   calendar?: readonly CalendarEvent[];
 }
 
-/** The file for one student at `now`: their deadlines and the Registrar's rows, in date order. Pure. */
-export function buildCalendarFile(input: CalendarFileInput): CalendarFile {
+/**
+ * What the file would hold for one student at `now`: their deadlines and the Registrar's rows, in date order.
+ * Empty when the window holds neither: then there is no file (see the module comment). Pure.
+ */
+export function calendarFileEvents(input: CalendarFileInput): IcsEvent[] {
   const range = calendarFileRange(input.now);
-  const events = [
+  return [
     ...studentDeadlineEvents(input.studentDeadlines, range),
     ...registrarEvents(range, input.calendar),
   ].sort(
     (a, b) =>
       startOf(a) - startOf(b) || a.summary.localeCompare(b.summary) || a.uid.localeCompare(b.uid),
   );
+}
+
+/**
+ * The file for one student at `now`, or null when there is nothing to put in it: a calendar with no event is
+ * not valid iCalendar, so none is written. Pure.
+ */
+export function buildCalendarFile(input: CalendarFileInput): CalendarFile | null {
+  const events = calendarFileEvents(input);
+  if (events.length === 0) return null;
   return {
-    filename: `makeitso-deadlines-${range.from}.ics`,
+    filename: `makeitso-deadlines-${calendarFileRange(input.now).from}.ics`,
     text: writeIcsCalendar({ prodId: PROD_ID, name: CALENDAR_FILE_NAME, stamp: input.now, events }),
     events,
   };
 }
 
-/** The signed-in student's calendar file, as of the server's `now()`. */
-export async function loadCalendarFile(userId: string): Promise<CalendarFile> {
+/** The signed-in student's calendar file, as of the server's `now()`; null when the window is empty. */
+export async function loadCalendarFile(userId: string): Promise<CalendarFile | null> {
   return buildCalendarFile({ now: now(), studentDeadlines: await listDeadlines(userId) });
 }

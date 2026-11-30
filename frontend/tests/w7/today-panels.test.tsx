@@ -779,6 +779,18 @@ describe("Due for you", () => {
     expect(card?.lastElementChild).toBe(block);
   });
 
+  it("offers no download when the next 60 days hold nothing: it says so instead", async () => {
+    // After the curated academic calendar's last row, for a student with no deadlines: the file would have no
+    // event, which is not a valid calendar (server/calendar-file).
+    state.plan = ok(plan({ items: [], deadlines: [] }));
+    await show(DueSoonPanel({ userId: USER, now: new Date("2027-08-20T12:00:00-04:00") }));
+    const block = screen.getByTestId("calendar-file");
+    expect(within(block).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByTestId("calendar-file-empty")).toHaveTextContent(
+      "No calendar file to download: you have no deadlines, and MakeItSo has no Registrar dates, in the next 60 days.",
+    );
+  });
+
   it("leaves the calendar file out while the plan it is made from cannot load", async () => {
     state.plan = FAIL;
     await show(DueSoonPanel({ userId: USER, now: NOON }));
