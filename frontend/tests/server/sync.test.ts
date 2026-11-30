@@ -78,6 +78,23 @@ describe("recordSync / getSourceStatuses (PLAN §4.1.11)", () => {
     expect((await getSourceStatuses(later))[0]?.status).toBe("stale");
   });
 
+  it("a source only the daily cron refreshed overnight is still current 25 hours later", async () => {
+    // With nobody reading, the course schedule and the event feeds are refreshed once a day (vercel.json), and a
+    // cron may start up to an hour late: the first page after a quiet night must not warn.
+    const last = at("2026-09-29T07:13:00Z");
+    const refreshedOnRead = ["course-schedule", "wildcatsync", "hurt-hub", "library"] as const;
+    for (const id of refreshedOnRead) await recordSync(id, { ok: true, count: 5, at: last });
+    const nextDay = new Date(last.getTime() + 25 * 60 * 60_000);
+    const rows = await getSourceStatuses(nextDay);
+    expect(rows.map((row) => [row.id, row.status]).sort()).toEqual(
+      [...refreshedOnRead].sort().map((id) => [id, "ok"]),
+    );
+    // A failed attempt still shows at once, whatever the age of the last success.
+    await recordSync("library", { ok: false, count: 0, error: "upstream 503", at: nextDay });
+    const failing = (await getSourceStatuses(nextDay)).find((row) => row.id === "library");
+    expect(failing?.status).toBe("error");
+  });
+
   it("records a source that never succeeded as an error with no last sync", async () => {
     await recordSync("davidsonian", { ok: false, count: 0 });
     const [row] = await getSourceStatuses();
