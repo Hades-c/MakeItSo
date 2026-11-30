@@ -8,7 +8,12 @@ export const metadata: Metadata = {
   title: { default: "MakeItSo", template: "%s · MakeItSo" },
   description:
     "Courses, your four-year plan, careers and campus events for Davidson College students, in one place.",
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
+  // The app's own mark (public/icon.svg). public/favicon.ico is the same mark for a browser that asks for that
+  // path by itself (one without SVG icons, or any browser on a response that is not a page), so it needs no link.
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {

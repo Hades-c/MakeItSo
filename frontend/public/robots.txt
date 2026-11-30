@@ -1,0 +1,16 @@
+# MakeItSo is an independent student project for Davidson College students.
+# The public pages (the landing page, /privacy, /sources, /staff and the sign-in pages) may be read by crawlers.
+# Everything below needs an account or is the app's API: there is nothing there for a crawler.
+User-agent: *
+Disallow: /api/
+Disallow: /alumni
+Disallow: /careers
+Disallow: /courses
+Disallow: /events
+Disallow: /onboarding
+Disallow: /plan
+Disallow: /profile
+Disallow: /proposed
+Disallow: /syllabi
+Disallow: /today
+Disallow: /verify

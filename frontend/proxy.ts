@@ -12,7 +12,7 @@ import { RETURN_PATH_HEADER, returnPathOf } from "@/lib/routes";
  * - It runs on every request that can render a page, dots in the path included (/careers/x.y and
  *   /courses/202602/CSC-221.json reach the hub layout like any other page path). `config.matcher` skips only what
  *   never renders a layout: /api (route handlers), /_next (build assets; `_` folders are never routes) and the real
- *   files in public/ plus favicon.ico. A new public/ file may join that list; the proxy is harmless on it anyway.
+ *   files in public/ (the icons and robots.txt). A new public/ file joins that list (tests/proxy.test.ts).
  * - No auth, no database, no network, so running on every page request costs next to nothing.
  *
  * Two guards ride along:
@@ -72,7 +72,7 @@ export function isRouterStateHeader(value: string): boolean {
 
 export const config = {
   matcher: [
-    "/((?!api(?:/|$)|_next(?:/|$)|favicon\\.ico$|icon\\.svg$).*)",
+    "/((?!api(?:/|$)|_next(?:/|$)|favicon\\.ico$|icon\\.svg$|apple-touch-icon\\.png$|robots\\.txt$).*)",
     "/api/auth/test-mailbox",
   ],
 };
