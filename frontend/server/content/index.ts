@@ -13,7 +13,8 @@ import { REQUIREMENTS_VERIFIED_AT } from "@/server/content/requirements";
  *   requirements       official requirement codes and graduation rules by catalog year (W5's engine reads these)
  *   careers            the 24 career paths
  *   alumni             verified alumni (PLAN §1 rules applied; verified @davidson.edu viewers only)
- *   alumni-channels    Davidson's own alumni channels, linked from career pages while the directory is off
+ *   alumni-channels    the alumni channels Davidson's pages point to, linked from career pages while the
+ *                      directory is off
  *   offices            offices and their programs (amounts/deadlines as published)
  *   links              portal link-outs and the Handshake entry point
  *   deadlines          calendar + program deadlines merged for Due soon
