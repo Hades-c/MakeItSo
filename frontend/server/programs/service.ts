@@ -122,7 +122,7 @@ export async function catalogRows(): Promise<CatalogRow[]> {
   const docs = (await Program.find(
     { catalogId: ACALOG_CATALOG.id },
     ROW_PROJECTION,
-  ).lean()) as ProgramLean[];
+  ).lean()) as unknown as ProgramLean[];
   const snapshot = programSnapshot();
   const snapshotById = new Map(snapshot.programs.map((program) => [program.acalogId, program]));
   const synced = docs.some((doc) => doc.listSyncedAt);

@@ -11,6 +11,7 @@ import {
 import { CAREER_ACTIVITIES } from "@/server/content/career-activities";
 import { CAREERS, getCareer } from "@/server/content/careers";
 import { getProgram, OFFICES, PROGRAMS } from "@/server/content/offices";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 /**
  * The careers' "On campus" and "Summers" entries (owner request, 2026-10-29): every entry sourced (an https page on
@@ -18,10 +19,6 @@ import { getProgram, OFFICES, PROGRAMS } from "@/server/content/offices";
  * other cards, and none of the hackathon-era invented text (named faculty, "best professor" picks, made-up
  * fellowships, "top destinations").
  */
-
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-/** No entry claims a check later than today (the real day: these dates are when a person read the page). */
-const TODAY = new Date().toISOString().slice(0, 10);
 
 const onCampus = CAREERS.flatMap((career) =>
   (career.onCampus ?? []).map((entry) => ({ slug: career.slug, entry })),
@@ -44,8 +41,7 @@ describe("career on-campus entries", () => {
           /^https:\/\/wildcatsync\.davidson\.edu\/organization\/[A-Za-z0-9_-]+$/,
         );
       }
-      expect(entry.verifiedAt, slug).toMatch(ISO_DAY);
-      expect(entry.verifiedAt <= TODAY, slug).toBe(true);
+      expectCheckedDay(entry.verifiedAt, slug);
     }
   });
 
@@ -81,12 +77,11 @@ describe("career summer entries", () => {
         const program = getProgram(entry.program);
         expect(program, `${slug}: ${entry.program}`).toBeDefined();
         expect(program!.url).toMatch(/^https:\/\//);
-        expect(program!.verifiedAt).toMatch(ISO_DAY);
+        expectCheckedDay(program!.verifiedAt, entry.program);
       } else {
         expect(entry.url, slug).toMatch(/^https:\/\//);
         expect(urlOnHost(entry.url, SUMMER_PROGRAM_HOSTS), `${slug}: ${entry.url}`).toBe(true);
-        expect(entry.verifiedAt, slug).toMatch(ISO_DAY);
-        expect(entry.verifiedAt <= TODAY, slug).toBe(true);
+        expectCheckedDay(entry.verifiedAt, slug);
       }
     }
   });

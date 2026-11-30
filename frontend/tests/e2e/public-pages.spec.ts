@@ -246,3 +246,34 @@ test("the public footers and the privacy notice link both pages; the signed-in n
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator('nav a[href^="/sources"], nav a[href="/staff"]')).toHaveCount(0);
 });
+
+test("the icons and robots.txt are real files, so no response logs a missing /favicon.ico", async ({
+  page,
+  request,
+}) => {
+  for (const [path, type] of [
+    ["/icon.svg", /^image\/svg\+xml/],
+    ["/favicon.ico", /^image\/(x-icon|vnd\.microsoft\.icon)/],
+    ["/apple-touch-icon.png", /^image\/png/],
+    ["/robots.txt", /^text\/plain/],
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).toMatch(type);
+  }
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /api/");
+  expect(robots).toContain("Disallow: /today");
+
+  await page.goto("/");
+  await expect(page.locator('head link[rel="apple-touch-icon"]')).toHaveAttribute(
+    "href",
+    "/apple-touch-icon.png",
+  );
+  // On a response that is not a page the browser asks for /favicon.ico by itself: that used to be a 404 and a
+  // console error (the "no console errors" checks of other specs could trip on it).
+  const errors = collectErrors(page);
+  await page.goto("/robots.txt");
+  await expect(page.locator("body")).toContainText("User-agent: *");
+  expect(errors).toEqual([]);
+});

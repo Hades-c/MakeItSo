@@ -31,7 +31,8 @@ alumni and campus events.
 
 ```
 MakeItSo/
-├── .github/workflows/ci.yml   CI: npm ci → typecheck → lint → format → test → build → CSS check → e2e
+├── .github/workflows/ci.yml   CI: npm ci → typecheck → lint → format → test → build → CSS and JS checks → e2e,
+│                              and the production dependency audit as a job of its own
 ├── .nvmrc                     Node 24
 └── frontend/                  the Next.js app
     ├── proxy.ts               request proxy: passes the requested path to layouts, so a signed-out deep link
@@ -254,18 +255,19 @@ server log naming the variable; it never fails the build.
   warn; once one reads in order it passes with a note to remove its entry, which makes it fail on the next
   mismatch.
 
-CI (`.github/workflows/ci.yml`) runs all of the above on every pull request and on pushes to `main`, plus
-`npm audit --omit=dev --audit-level=high`. It needs no secrets.
+CI (`.github/workflows/ci.yml`) runs all of the above on every pull request, on pushes to `main` and once a day on
+`main` (so a failure that needs no commit, such as a fixture date the calendar has passed, shows within a day).
+`npm audit --omit=dev --audit-level=high` runs beside it as a job of its own: a new advisory fails that check
+alone, and the tests still run. It needs no secrets.
 
-**Known dev-only advisory.** A full `npm audit` (dev dependencies included) reports
-[GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) (high: stack exhaustion on deeply nested
-brace patterns) in `braces`, through `eslint-config-next` → `@next/eslint-plugin-next` → `fast-glob` → `micromatch`.
-It waits for an upstream fix: the advisory covers every release up to 3.0.3, the latest `braces`, so an npm
-`overrides` entry has nothing safe to pin; `npm audit fix --force` would downgrade `eslint-config-next` to 14,
-which does not support Next.js 16; and swapping `fast-glob` for another globber under the ESLint plugin is not an
-API-compatible override. The package only runs at lint time on this repository's own glob patterns, never ships
-to users and never sees request input. Revisit when `braces` publishes a fix (an override to it is then enough)
-or `@next/eslint-plugin-next` drops `fast-glob`.
+**Known dev-only advisories.** The production audit (`npm audit --omit=dev`) reports nothing. A full `npm audit`
+(dev dependencies included, last read 2026-11-30) reports two packages that never ship to users and never see request input:
+`follow-redirects` 1.16.1 ([GHSA-mrwp-f3q8-3g9p](https://github.com/advisories/GHSA-mrwp-f3q8-3g9p), high), which
+`mongodb-memory-server` uses only to download the tests' `mongod` binary, and `minimatch` 10.2.6
+([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), moderate) under `typescript-eslint`,
+which runs at lint time on this repository's own files. `npm audit fix` resolves both inside the current ranges
+(lockfile only). It has not been run yet because it moves the linter's parser and the test database's downloader:
+do it as a change of its own with a full CI run.
 
 ---
 

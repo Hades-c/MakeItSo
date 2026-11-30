@@ -215,6 +215,28 @@ export function collectErrors(page: Page): string[] {
 }
 
 /**
+ * Switch the emulated theme on a loaded page and wait until the page is drawn in it. Colours change over a
+ * transition (globals.css), and right after emulateMedia a control still computes the old theme's colours, so axe
+ * run at once could report a contrast failure the painted page does not have (it passed on every retry). Reduced
+ * motion cuts the transitions to 0.01 ms; two frames and the end of any transition make the new colours the
+ * computed ones. Reduced motion stays on for the rest of the page's life.
+ */
+export async function setColorScheme(page: Page, colorScheme: "light" | "dark"): Promise<void> {
+  await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+  await page.evaluate(async () => {
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await frame();
+    await frame();
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+}
+
+/**
  * axe violations of serious or critical impact (WCAG 2.2 AA tags), as readable lines. `include` limits the scan
  * to one part of the page (a CSS selector).
  */

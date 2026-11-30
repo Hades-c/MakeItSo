@@ -5,21 +5,27 @@
 // by hand) an in-memory one on a free port. Stops both when either exits or when Playwright sends SIGTERM.
 // With EXTERNAL_MODE=fixtures (always, from playwright.config.ts) the server process preloads fetch-guard.mjs, so
 // an outbound fetch to anything but localhost fails instead of reaching a real upstream.
+// The in-memory MongoDB runs without its TTL monitor: the server's clock is pinned to the fixtures' day
+// (FIXTURES_NOW) but mongod expires documents on the real clock, so once the real date passed a fixture event's
+// end + 60 days (FeedItem.expiresAt) the monitor deleted it within a minute of the sync and the events specs failed.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { MongoMemoryServer } from "mongodb-memory-server";
 
 const require = createRequire(import.meta.url);
 const port = process.env.E2E_PORT ?? "3210";
+const mongoArgs = ["--setParameter", "ttlMonitorEnabled=false"];
 
 let mongo;
 let mongoUri = process.env.E2E_MONGODB_URI;
 const mongoPort = Number(process.env.E2E_START_MONGO);
 if (mongoUri && Number.isInteger(mongoPort) && mongoPort > 0) {
-  mongo = await MongoMemoryServer.create({ instance: { ip: "127.0.0.1", port: mongoPort } });
+  mongo = await MongoMemoryServer.create({
+    instance: { ip: "127.0.0.1", port: mongoPort, args: mongoArgs },
+  });
   console.log(`[e2e] in-memory MongoDB at ${mongoUri}`);
 } else if (!mongoUri) {
-  mongo = await MongoMemoryServer.create();
+  mongo = await MongoMemoryServer.create({ instance: { args: mongoArgs } });
   mongoUri = mongo.getUri("makeitso-e2e");
   console.log(`[e2e] in-memory MongoDB at ${mongoUri}`);
 }
