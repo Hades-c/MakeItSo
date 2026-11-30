@@ -120,7 +120,7 @@ describe("/staff", () => {
       "Moodle calendar, only where a student connected it earlier: the import is switched off, so nobody can connect a Moodle calendar and MakeItSo reads none.",
     );
     expect(moodleOff).toHaveTextContent(
-      /saved earlier is still stored, encrypted, .* until the student disconnects it or deletes their account/,
+      /saved earlier is still stored, encrypted, until the student disconnects it or deletes their account, and the due dates it brought in stay in that student’s plan\./,
     );
     const text = (document.body.textContent ?? "")
       .replace(moodleOff.textContent ?? "", "")

@@ -176,8 +176,9 @@ export default async function StaffPage() {
             <li data-testid="staff-moodle-off">
               <b>Moodle calendar, only where a student connected it earlier:</b> the import is
               switched off, so nobody can connect a Moodle calendar and MakeItSo reads none. A
-              calendar link saved earlier is still stored, encrypted, with the due dates it brought
-              in, until the student disconnects it or deletes their account.
+              calendar link saved earlier is still stored, encrypted, until the student disconnects
+              it or deletes their account, and the due dates it brought in stay in that student’s
+              plan.
             </li>
           )}
         </ul>
