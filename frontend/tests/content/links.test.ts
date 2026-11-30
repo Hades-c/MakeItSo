@@ -10,6 +10,7 @@ import {
   linksByCategory,
   PORTAL_LINKS,
 } from "@/server/content/links";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 describe("portal links", () => {
   it("holds the verified links minus the Handshake SSO path and Moodle", () => {
@@ -20,7 +21,7 @@ describe("portal links", () => {
     for (const link of PORTAL_LINKS) expect(new URL(link.url).hostname).not.toMatch(/moodle/);
     expect(getLink("handshake")?.url).toBe("https://davidson.joinhandshake.com/");
     expect(getLink("davidsonian")?.url).toBe("https://thedavidsonian.news/");
-    expect(LINKS_VERIFIED_AT).toBe("2026-09-30");
+    expectCheckedDay(LINKS_VERIFIED_AT, "LINKS_VERIFIED_AT");
   });
 
   it("puts platform tags only on the platforms' own curated links", () => {

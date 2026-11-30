@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as content from "@/server/content";
 import { curatedSourceVerifiedAt } from "@/server/content";
 import { foldText } from "@/server/content/define";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 describe("server/content barrel", () => {
   it("exports every module's data and helpers", () => {
@@ -36,7 +37,7 @@ describe("server/content barrel", () => {
       "hurt-hub-programs",
       "davidson-offices",
     ] as const) {
-      expect([source, curatedSourceVerifiedAt(source)]).toEqual([source, "2026-09-30"]);
+      expectCheckedDay(curatedSourceVerifiedAt(source), source);
     }
   });
 

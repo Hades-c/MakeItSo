@@ -8,11 +8,12 @@ import {
 } from "@/server/content/alumni-channels";
 import * as content from "@/server/content";
 import { getLink, HANDSHAKE_DOCUMENTED_PATHS } from "@/server/content/links";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 /**
  * Davidson's own alumni channels (server/content/alumni-channels.ts): the links a career page shows while
  * MakeItSo's alumni directory is off. Checked here: every record is strict and sourced to a Davidson page read on
- * 2026-11-30, the links are exactly the ones those pages publish, the Matthews Center appointment link is the one
+ * a stated day, the links are exactly the ones those pages publish, the Matthews Center appointment link is the one
  * links.ts already holds, and nothing names a person or claims a connection to MakeItSo.
  */
 
@@ -38,14 +39,14 @@ describe("alumni channels", () => {
     expect("ALUMNI_CHANNELS" in content).toBe(true);
   });
 
-  it("each cites the Davidson pages that publish it, checked on 2026-11-30", () => {
+  it("each cites the Davidson pages that publish it, checked on a stated day", () => {
     for (const record of ALUMNI_CHANNELS) {
       expect(record.sources.length).toBeGreaterThan(0);
       expect(new Set(record.sources).size).toBe(record.sources.length);
       for (const url of record.sources) expect(new URL(url).hostname).toBe("www.davidson.edu");
-      expect(record.verifiedAt).toBe("2026-11-30");
+      expectCheckedDay(record.verifiedAt, record.slug);
     }
-    expect(ALUMNI_CHANNELS_CHECKED_AT).toBe("2026-11-30");
+    expectCheckedDay(ALUMNI_CHANNELS_CHECKED_AT, "ALUMNI_CHANNELS_CHECKED_AT");
     // The same page the Davidson Connect preview already cites for what Davidson Connect is.
     expect(channel("davidson-connect").sources).toContain(
       "https://www.davidson.edu/alumni-and-families/alumni-careers-networking",

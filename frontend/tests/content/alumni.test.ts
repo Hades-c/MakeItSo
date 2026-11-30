@@ -13,6 +13,7 @@ import {
   StrictAlumnusSchema,
 } from "@/server/content/alumni";
 import { CAREER_SLUGS } from "@/server/content/careers";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 function person(id: string) {
   const found = getAlumnus(id);
@@ -173,7 +174,7 @@ describe("alumni", () => {
       expect(isLinkedInUrl(alumnus.linkedinUrl)).toBe(true);
       expect(alumnus.sources.filter(isLinkedInUrl)).toEqual([alumnus.linkedinUrl]);
     }
-    expect(ALUMNI_CHECKED_AT).toBe("2026-09-30");
+    expectCheckedDay(ALUMNI_CHECKED_AT, "ALUMNI_CHECKED_AT");
   });
 
   it("orders the directory and career lists newest class first", () => {

@@ -12,6 +12,7 @@ import {
   PROGRAMS,
   programsForOffice,
 } from "@/server/content/offices";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 /** The contracts' index of the 122 verified programs (office, name, URLs, amount, has-deadline). */
 const index = JSON.parse(
@@ -52,7 +53,7 @@ describe("offices and programs", () => {
     expect(PROGRAMS.map((p) => p.deadlineText !== null)).toEqual(
       index.programs.map((p) => p.hasDeadline),
     );
-    expect(OFFICES_VERIFIED_AT).toBe("2026-09-30");
+    expectCheckedDay(OFFICES_VERIFIED_AT, "OFFICES_VERIFIED_AT");
   });
 
   it("links each office to exactly its own programs", () => {

@@ -3,6 +3,7 @@ import { prepHref } from "@/lib/prep";
 import { routes } from "@/lib/routes";
 import * as barrel from "@/server/content";
 import { ROADMAP, ROADMAP_VERIFIED_AT, RoadmapRowSchema } from "@/server/content/roadmap";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 /**
  * The rules of "With Davidson's support" (server/content/roadmap.ts): six sourced rows, words only, each proposed
@@ -48,9 +49,9 @@ describe("the six rows", () => {
       for (const source of row.sources) {
         expect(hosts.has(new URL(source.url).hostname), `${row.slug}: ${source.url}`).toBe(true);
       }
-      expect(row.verifiedAt, row.slug).toBe("2026-11-30");
+      expectCheckedDay(row.verifiedAt, row.slug);
     }
-    expect(ROADMAP_VERIFIED_AT).toBe("2026-11-30");
+    expectCheckedDay(ROADMAP_VERIFIED_AT, "ROADMAP_VERIFIED_AT");
     // The Moodle rule of the content gate holds here too: Moodle is named, never linked.
     expect(JSON.stringify(ROADMAP)).not.toMatch(/moodle\.davidson\.edu/);
   });

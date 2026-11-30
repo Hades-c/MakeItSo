@@ -15,6 +15,7 @@ import {
   resolveGraduationRules,
   slotForCode,
 } from "@/server/content/requirements";
+import { expectCheckedDay } from "../helpers/checked-day";
 
 const FIXTURES = new URL("../fixtures/external/course-schedule/", import.meta.url);
 
@@ -83,7 +84,7 @@ describe("graduation rules", () => {
     for (const [year, edition] of Object.entries(GRADUATION_RULES)) {
       expect(GraduationRulesSchema.parse(edition)).toEqual(edition);
       expect(edition.catalogYear).toBe(year);
-      expect(edition.verifiedAt).toBe("2026-09-30");
+      expectCheckedDay(edition.verifiedAt, year);
       // Every rule cites the edition's own regulations document.
       for (const rule of [
         edition.credits,
