@@ -6,11 +6,13 @@ import { FooterLinks } from "@/app/(marketing)/_components/footer-links";
 import { InfoSection as Section } from "@/app/(marketing)/_components/info-page";
 import { joinWords } from "@/app/(marketing)/_lib/claims";
 import { publicPages } from "@/app/(marketing)/_lib/pages";
+import { REVIEW_SUMMARIES_SENTENCE, reviewSummariesOn } from "@/app/(marketing)/sources/_lib/rows";
 import { Wordmark } from "@/components/app/wordmark";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import { MAX_SYLLABUS_CHARS } from "@/lib/syllabus-text";
 import { loadAiAllowsUnverified } from "@/server/ai/access";
+import { isMailAvailable } from "@/server/auth/mailer";
 import { alumniPreviewEnabled, featureEnabled, loadFlags } from "@/server/features";
 import { loadSupportContact } from "@/server/support";
 
@@ -28,9 +30,9 @@ export const metadata: Metadata = {
 const LAST_UPDATED = "November 30, 2026";
 
 /**
- * /privacy (PLAN §3, §6.1 W3): the Lakeside privacy notice. Rendered per request only because of the owner's
- * temporary AI_ALLOW_UNVERIFIED switch (server/ai/access.ts), which changes who may use AI: the notice says which
- * accounts the AI features need in either state. Every statement here must stay true: the
+ * /privacy (PLAN §3, §6.1 W3): the Lakeside privacy notice. Rendered per request, because what it says follows the
+ * switches below and the owner's temporary AI_ALLOW_UNVERIFIED switch (server/ai/access.ts), which changes who may
+ * use AI: the notice says which accounts the AI features need in either state. Every statement here must stay true: the
  * retention periods match the models (verification codes valid 15 min and deleted after 24 h, per-user AI cache
  * 30 days, feed items 60 days, rate limits by window), the AI payload allow-list (server/ai/payloads.ts), the
  * account data registry (server/account/erasers.ts: the built-in legacy erasers cover `courseplans`,
@@ -45,14 +47,25 @@ const LAST_UPDATED = "November 30, 2026";
  *   - RMP_ENABLED: RateMyProfessors is named as a source only while ratings are on. Off, the notice says that no
  *     professor ratings are shown (nothing about what is or is not stored: that is the owner's to state);
  *   - FEATURE_ALUMNI (with Careers): the alumni directory's paragraphs, and "the alumni network" among the things
- *     cold-email drafts use. Off, the section says there is no alumni directory and that career pages only link
- *     Davidson's own channels (server/content/alumni-channels.ts), and still says how a person listed earlier asks
- *     for removal;
+ *     cold-email drafts use. Off, the section says that no alumni directory, list or profile is shown (never
+ *     "no information about any graduate": program and fund names shown to students carry graduates' names and
+ *     class years, as their offices publish them) and that career pages only link the channels Davidson's own
+ *     pages point to (server/content/alumni-channels.ts), and still says how a person listed earlier asks for
+ *     removal;
  *   - MOODLE_IMPORT_ENABLED: on, how the import works, in the present tense; off, that it is not available, what
  *     an earlier connection still holds, and how to remove it. The "what we store" and retention rows about the
  *     saved link stay in both states, because a link saved earlier is still stored until the student disconnects;
- *   - FEATURE_ALUMNI_PREVIEW: the Davidson Connect preview paragraph (sample profiles only: no real person's data,
+ *   - FEATURE_ALUMNI_PREVIEW: the alumni directory concept paragraph (sample profiles only: no real person's data,
  *     nothing sent);
+ *   - RMP_SUMMARIES_ENABLED (with RMP_ENABLED and AI_ENABLED; default off): on, the AI section says that review
+ *     text is read from RateMyProfessors and sent to Anthropic for a summary, and that it is not stored;
+ *   - FEATURE_EVENTS: "event" information and "public campus feeds" are named as a source only while Events is on
+ *     (off, no feed is read: app/api/cron/feeds, server/feeds);
+ *   - the mail provider (server/auth/mailer.ts isMailAvailable; MAIL_PROVIDER unset or "none" in production means
+ *     no email is sent): on, verification and password-reset emails are described in the present tense; off, the
+ *     notice says MakeItSo sends no email, and what that means for verifying an address. The AI sentence is worded
+ *     from both this and AI_ALLOW_UNVERIFIED (four states), and the "Unverified sign-ups" row says that a sign-up
+ *     made while no code is sent is never replaced;
  *   - SUPPORT_EMAIL: the Contact section prints the address as a mailto link; without it, the project's public
  *     GitHub page with the warning not to post private details there.
  * tests/w3/privacy-page.test.tsx pins the text of every state.
@@ -79,7 +92,23 @@ export default async function PrivacyPage() {
   const ratingsOn = flags.rmp;
   const alumniOn = featureEnabled(flags, "alumni");
   const alumniPreviewOn = alumniPreviewEnabled(flags);
+  const eventsOn = featureEnabled(flags, "events");
+  const reviewSummaries = reviewSummariesOn(flags);
+  const mailOn = isMailAvailable();
   const contact = loadSupportContact();
+  // What comes from public sources with these switches, and from where.
+  const publicKinds = [
+    "Course",
+    "catalog",
+    ...(ratingsOn ? ["rating"] : []),
+    ...(eventsOn ? ["event"] : []),
+  ];
+  const publicSources = [
+    "Davidson’s public course schedule",
+    "its online catalog",
+    ...(ratingsOn ? ["RateMyProfessors"] : []),
+    ...(eventsOn ? ["public campus feeds"] : []),
+  ];
   // The AI features a student could use with these switches (server/ai/gate.ts aiFeatureEnabled): the career ones
   // need Careers, cold-email drafts the alumni directory.
   const careersOn = featureEnabled(flags, "careers");
@@ -159,9 +188,11 @@ export default async function PrivacyPage() {
                 and when you turned AI features on and confirmed you are 18 or older.
               </li>
               <li>
-                <b>Your plan:</b> the courses you add (term, course, credits and a status such as
-                planned or completed), your WebTree list, the deadlines and summer activities you
-                enter, and plan suggestions you asked for. We never store grades.
+                <b>Your plan:</b> the courses you add (term, course, credits, a status you set
+                yourself: planned, registered, in progress, completed, failed, dropped or withdrawn,
+                and whether you chose pass/fail), your WebTree list, the deadlines and summer
+                activities you enter, and plan suggestions you asked for. No letter grades, GPA or
+                transcripts.
               </li>
               <li>
                 <b>Syllabi:</b> for each syllabus you paste, its course, term, when you added it and
@@ -202,9 +233,11 @@ export default async function PrivacyPage() {
               saved in your own browser. There are no advertising or analytics trackers, and our
               fonts are served by MakeItSo itself.
             </p>
-            <p>
-              <b>Email:</b> once email verification is turned on, verification and password-reset
-              emails are sent through{" "}
+            <p data-testid="privacy-email">
+              <b>Email:</b>{" "}
+              {mailOn
+                ? "Verification and password-reset emails are sent through"
+                : "MakeItSo sends no email right now, so an email address cannot be verified and a password cannot be reset by email. When they are sent, verification and password-reset emails go through"}{" "}
               <a
                 href="https://resend.com/legal/privacy-policy"
                 className="font-semibold link"
@@ -216,28 +249,19 @@ export default async function PrivacyPage() {
               , an email delivery service, which receives your email address and the message
               (including its one-time code or reset link). MakeItSo sends no other email.
             </p>
-            <p>
-              MakeItSo is not an approved Davidson tool for Internal or Restricted college data.
-              Please do not paste Degree Works reports, grades or other college records into it: the
-              Syllabi page is for a course syllabus, the kind of schedule your instructor hands out.
+            <p data-testid="privacy-college-data">
+              MakeItSo is not a college-provided or approved tool: do not put Internal, Restricted
+              or Confidential college data in it. Please do not paste Degree Works reports, grades
+              or other college records into it: the Syllabi page is for a course syllabus, the kind
+              of schedule your instructor hands out.
             </p>
             <p data-testid="privacy-sources">
-              {ratingsOn ? (
-                <>
-                  Course, catalog, rating and event information comes from public sources
-                  (Davidson&apos;s public course schedule and catalog, RateMyProfessors, and public
-                  campus feeds).
-                </>
-              ) : (
-                <>
-                  Course, catalog and event information comes from public sources (Davidson&apos;s
-                  public course schedule and catalog, and public campus feeds). MakeItSo shows no
-                  professor ratings.
-                </>
-              )}{" "}
-              Each says where it came from: once for a list from one source (&ldquo;Course schedule
-              &middot; seats as of &hellip;&rdquo;), or on the item itself where a list mixes
-              sources (&ldquo;via Registrar&rdquo;
+              {joinWords(publicKinds)} information comes from public sources (
+              {joinWords(publicSources)}).
+              {ratingsOn ? null : " MakeItSo shows no professor ratings."} Each says where it came
+              from: once for a list from one source (&ldquo;Course schedule &middot; seats as of
+              &hellip;&rdquo;), or on the item itself where a list mixes sources (&ldquo;via
+              Registrar&rdquo;
               {moodleOn ? <>, &ldquo;via Moodle&rdquo;</> : null}
               ). Deadlines you type in are yours and carry no label, and anything an AI wrote or
               read carries the AI mark. Every source, how often it is read and when that last worked
@@ -260,15 +284,21 @@ export default async function PrivacyPage() {
               MakeItSo&apos;s AI features ({joinWords(aiFeatureNames)}) use{" "}
               <b>Claude, a model made by Anthropic</b>. They are <b>off until you turn them on</b>{" "}
               in your profile, which asks you to confirm that you are 18 or older, and they need{" "}
-              {aiWithoutVerifying ? (
-                <>
-                  an @davidson.edu account. For now, while email verification is being set up, the
-                  address does not have to be verified yet
-                  {alumniOn ? ", except for cold-email drafts, which need a verified one" : null}.
-                </>
-              ) : (
-                "a verified @davidson.edu account."
-              )}{" "}
+              <span data-testid="privacy-ai-account">
+                {aiWithoutVerifying ? (
+                  <>
+                    an @davidson.edu account.{" "}
+                    {mailOn
+                      ? "The address does not have to be verified"
+                      : "The address does not have to be verified while MakeItSo sends no verification email"}
+                    {alumniOn ? ", except for cold-email drafts, which need a verified one" : null}.
+                  </>
+                ) : mailOn ? (
+                  "a verified @davidson.edu account."
+                ) : (
+                  "a verified @davidson.edu account. MakeItSo sends no verification email right now, so an account whose address is not already verified cannot use them."
+                )}
+              </span>{" "}
               You can turn them off again at any time.
             </p>
             <p>
@@ -292,6 +322,12 @@ export default async function PrivacyPage() {
                 before any reach your plan.
               </li>
             </ul>
+            {reviewSummaries ? (
+              <p data-testid="privacy-review-summaries">
+                One thing is sent that is not about you and that no student asks for.{" "}
+                {REVIEW_SUMMARIES_SENTENCE}
+              </p>
+            ) : null}
             <p>
               It <b>never sends your name, your email address, your account id or any grades</b>.{" "}
               {alumniOn
@@ -385,19 +421,19 @@ export default async function PrivacyPage() {
               <p data-testid="privacy-alumni-off">
                 <b>MakeItSo shows no alumni directory.</b>{" "}
                 {careersOn
-                  ? "Its career pages link to Davidson’s own alumni channels instead, and no information about any graduate is shown on this site. "
-                  : "No information about any graduate is shown on this site. "}
+                  ? "It shows no list of alumni and no alumni profiles. Its career pages link to the alumni channels Davidson’s own pages point to instead. "
+                  : "It shows no list of alumni and no alumni profiles. "}
                 If an earlier version of MakeItSo listed you and you have a question or want
                 something removed, contact us (below).
               </p>
             )}
             {alumniPreviewOn ? (
               <p data-testid="privacy-alumni-preview">
-                <b>Davidson Connect preview.</b> Careers also has a preview with sample data of how
-                Davidson Connect, the college’s alumni platform, could appear here. Its profiles are
-                fictional and say so; they are not real alumni. MakeItSo is not connected to
-                Davidson Connect and receives none of its data, and the preview sends nothing to
-                anyone.
+                <b>Alumni directory concept.</b> Careers also has a concept page with sample data of
+                how an alumni directory could look here. Its profiles are fictional and say so; they
+                are not real alumni. MakeItSo is not connected to Davidson Connect, the college’s
+                alumni platform, and receives none of its data, and the concept page sends nothing
+                to anyone.
               </p>
             ) : null}
           </Section>
@@ -423,7 +459,11 @@ export default async function PrivacyPage() {
               />
               <Retention
                 what="Unverified sign-ups"
-                how="Once email verification is available: if a sign-up was emailed a code and is still not verified 24 hours later, a new sign-up with the same address can replace it, and the old account's data is deleted. A sign-up that was never sent a code is never replaced."
+                how={
+                  mailOn
+                    ? "If a sign-up was emailed a code and is still not verified 24 hours later, a new sign-up with the same address can replace it, and the old account's data is deleted. A sign-up that was never sent a code is never replaced."
+                    : "Only a sign-up that was emailed a code can be replaced: if it is still not verified 24 hours later, a new sign-up with the same address can replace it, and the old account's data is deleted. MakeItSo sends no codes right now, so a sign-up made now is never replaced."
+                }
               />
               <Retention
                 what="Rate-limit counters"
@@ -480,7 +520,7 @@ export default async function PrivacyPage() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-6 text-xs text-fg-3 md:px-6">
-          <span>An independent student project, not an official Davidson College service.</span>
+          <span>An independent student project, not a Davidson College service.</span>
           <FooterLinks />
         </div>
       </footer>

@@ -1,8 +1,13 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import StaffPage from "@/app/(marketing)/staff/page";
 import { NOT_TESTED, TESTED } from "@/app/(marketing)/staff/_lib/accessibility";
 import { SUPPORT_CONTACT } from "@/app/(auth)/_lib/support";
+import { STATUS_LABELS } from "@/app/(hub)/plan/_lib/labels";
+import { PREP_UNOFFICIAL } from "@/app/(hub)/plan/prep/_lib/sheet";
+import { PROGRAMS } from "@/server/content/offices";
 
 /**
  * /staff (app/(marketing)/staff): for Davidson faculty and staff. What MakeItSo is and is not, what it stores and
@@ -44,19 +49,65 @@ describe("/staff", () => {
     expect(is).toMatch(/No Davidson office is responsible for it/);
     expect(is).toMatch(/never asks for a Davidson password/);
     expect(is).toMatch(/not connected to Banner, Degree Works or WebTree/);
-    expect(is).toMatch(/stores no grades, transcripts or degree audits/);
     expect(is).toMatch(/not a degree audit/);
     expect(is).toMatch(/MakeItSo is the one that is wrong/);
-    expect(is).toMatch(/not an approved Davidson tool for Internal or Restricted college data/);
+  });
+
+  it("says what a plan really holds: every status a student can set, and pass/fail, never just “no grades”", async () => {
+    render(await StaffPage());
+    // A registrar counts a self-reported "failed" or "withdrawn" and a pass/fail election as grade information.
+    const statuses = Object.values(STATUS_LABELS).map((label) => label.toLowerCase());
+    expect(statuses).toEqual([
+      "planned",
+      "registered",
+      "in progress",
+      "completed",
+      "failed",
+      "dropped",
+      "withdrawn",
+    ]);
+    const listed = "planned, registered, in progress, completed, failed, dropped or withdrawn";
+    expect(screen.getByTestId("staff-records")).toHaveTextContent(
+      `No college records. It is not connected to Banner, Degree Works or WebTree, and it stores no letter grades, GPA, transcripts or degree audits. A student’s plan is what that student typed in, including a status the student sets for each course (${listed}) and whether they chose pass/fail.`,
+    );
+    expect(section("what-it-stores")).toContain(
+      `Plan: the courses the student adds, each with a status the student sets themselves (${listed}) and whether they chose pass/fail, their WebTree list, and the deadlines and summer activities they enter. No letter grades, GPA or transcripts.`,
+    );
+    const text = (document.body.textContent ?? "").replace(/\s+/g, " ");
+    expect(text).not.toMatch(/Never grades|stores no grades|No grades and no/);
+  });
+
+  it("names every class of college data above Public: Internal, Restricted and Confidential", async () => {
+    render(await StaffPage());
+    expect(screen.getByTestId("staff-college-data")).toHaveTextContent(
+      "Not approved for college data. MakeItSo is not a college-provided or approved tool: do not put Internal, Restricted or Confidential college data in it. It asks students not to paste college records into it.",
+    );
+  });
+
+  it("says where the tracker says it is unofficial, and no more than that", async () => {
+    render(await StaffPage());
+    expect(screen.getByTestId("staff-unofficial")).toHaveTextContent(
+      "Not the official word. Its requirement tracker is not a degree audit. In a student’s plan and on the appointment prep sheet a student may bring to you, it says that it is unofficial and to verify in Degree Works.",
+    );
+    // The two places it names carry those words: the tracker's own note, and the prep sheet's requirement list.
+    const tracker = readFileSync(
+      path.join(process.cwd(), "components/domain/requirement-slots.tsx"),
+      "utf8",
+    );
+    expect(tracker).toContain("Unofficial — verify in Degree Works.");
+    expect(PREP_UNOFFICIAL).toBe("Unofficial. Verify in Degree Works.");
+    expect(document.body.textContent).not.toMatch(/wherever it appears/);
   });
 
   it("never says or implies the College runs, endorses or is connected to it", async () => {
     render(await StaffPage());
     const all = (document.body.textContent ?? "").replace(/\s+/g, " ");
-    // The one line that uses the word "official" denies it (the footer).
-    const denial = "not an official Davidson College service";
-    expect(all).toContain(denial);
-    const text = all.replace(denial, "");
+    // The footer says it in the words of the page itself: never "not an official … service", which can be read
+    // as an unofficial Davidson service.
+    expect(document.querySelector("footer")).toHaveTextContent(
+      "An independent student project, not a Davidson College service.",
+    );
+    const text = all;
     expect(text).not.toMatch(/official (Davidson|college|partner)/i);
     expect(text).not.toMatch(
       /\b(partner(ship|ed)?|endorsed by|approved by|in collaboration with)\b/i,
@@ -68,7 +119,6 @@ describe("/staff", () => {
     render(await StaffPage());
     const stored = section("what-it-stores");
     expect(stored).toMatch(/one-way hash of the password/);
-    expect(stored).toMatch(/Never grades/);
     expect(stored).toMatch(/not the pasted text/);
     expect(stored).toMatch(/stored encrypted/);
     expect(stored).toMatch(/no advertising or analytics trackers/);
@@ -88,7 +138,12 @@ describe("/staff", () => {
 
   it("describes a flagged feature only while it is on", async () => {
     const { unmount } = render(await StaffPage());
-    expect(screen.getByTestId("staff-ratings")).toHaveTextContent(/copies no review text/);
+    expect(screen.getByTestId("staff-ratings")).toHaveTextContent(
+      /It stores and shows no review text, and it shows nothing when a name cannot be matched with confidence\.$/,
+    );
+    // RMP_SUMMARIES_ENABLED is off by default: nothing about review text being read or sent.
+    expect(screen.queryByTestId("staff-review-summaries")).toBeNull();
+    expect(screen.queryByTestId("staff-ai-review-summaries")).toBeNull();
     expect(screen.getByTestId("staff-moodle")).toHaveTextContent(
       /never asks for a Moodle password/,
     );
@@ -137,9 +192,29 @@ describe("/staff", () => {
     render(await StaffPage());
     expect(screen.queryByTestId("staff-alumni")).toBeNull();
     expect(screen.getByTestId("staff-alumni-off")).toHaveTextContent(
-      "Alumni. MakeItSo shows no alumni directory and no information about any graduate. Its career pages link to Davidson’s own alumni channels instead.",
+      "Alumni. MakeItSo shows no alumni directory, no list of alumni and no alumni profiles. Its career pages link to the alumni channels Davidson’s own pages point to instead.",
     );
+    // Not the absolute: program and fund names shown to students name graduates with their class years.
+    expect(document.body.textContent).not.toMatch(/no information about any graduate/i);
+    expect(PROGRAMS.some((program) => /’\d{2}\b|'\d{2}\b/.test(program.name))).toBe(true);
     expect(section("corrections")).not.toMatch(/alumni directory/);
+  });
+
+  it("says that review text is read and sent for AI summaries while RMP_SUMMARIES_ENABLED is on", async () => {
+    vi.stubEnv("RMP_SUMMARIES_ENABLED", "true");
+    const on = render(await StaffPage());
+    expect(screen.getByTestId("staff-ratings")).toHaveTextContent(
+      "It stores and shows no review text, and it shows nothing when a name cannot be matched with confidence. While AI summaries of reviews are switched on, a job reads the review text of matched instructors with at least 5 ratings from RateMyProfessors and sends it to the AI provider to write a short summary. The review text is not stored.",
+    );
+    expect(screen.getByTestId("staff-ai-review-summaries")).toHaveTextContent(
+      /^One thing is sent that no student asks for\. While AI summaries of reviews are switched on, a job reads the review text/,
+    );
+    on.unmount();
+    // The summaries need AI: with it off, nothing is sent and nothing is said.
+    vi.stubEnv("AI_ENABLED", "false");
+    render(await StaffPage());
+    expect(screen.queryByTestId("staff-review-summaries")).toBeNull();
+    expect(screen.getByTestId("staff-ai-off")).toBeInTheDocument();
   });
 
   it("sends corrections and barrier reports to the published address when SUPPORT_EMAIL is set", async () => {

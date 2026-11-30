@@ -87,11 +87,23 @@ export const TESTED: readonly AccessibilityCheck[] = [
     id: "keyboard",
     title: "Keyboard",
     text:
-      "Browser tests open and use the search dialog from the keyboard, check that each control reached with the " +
-      "Tab key shows the focus ring, and check that on Today, Courses, My plan and Careers the focused control is " +
-      "never hidden behind the top bar or the phone’s tab bar. On the signed-in pages a “Skip to content” link " +
-      "is the first stop.",
+      "Browser tests open and use the search dialog from the keyboard. In a desktop window, one test checks that " +
+      "the first controls reached with the Tab key on a signed-in page (the top bar and the first sidebar links) " +
+      "show the focus ring; it does not tab through every control on every page. Another checks that on Today, " +
+      "Courses, My plan and Careers the focused control is never hidden behind the top bar or the phone’s tab " +
+      "bar. On the signed-in pages a “Skip to content” link is the first stop.",
     evidence: [
+      // The focus-ring test: desktop only, the skip link and then six Tab presses on the page sign-in lands on.
+      {
+        file: "tests/e2e/shell.spec.ts",
+        contains: 'test.skip(isMobile(page), "keyboard navigation is checked on desktop");',
+      },
+      {
+        file: "tests/e2e/shell.spec.ts",
+        contains:
+          "// Skip link first, then the wordmark, search, theme toggle, account menu and the sidebar links.",
+      },
+      { file: "tests/e2e/shell.spec.ts", contains: "for (let i = 0; i < 6; i++) {" },
       {
         file: "tests/e2e/shell.spec.ts",
         contains: 'await page.keyboard.press("ControlOrMeta+k");',

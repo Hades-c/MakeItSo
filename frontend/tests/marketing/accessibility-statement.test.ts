@@ -54,6 +54,26 @@ describe("accessibility statement", () => {
     expect(NOT_TESTED.join(" ")).toMatch(/verification and password-reset pages are not/);
   });
 
+  it("says how far the focus-ring test goes: the first controls of one signed-in page, on desktop", () => {
+    const keyboard = TESTED.find((check) => check.id === "keyboard")!;
+    expect(keyboard.text).toContain(
+      "the first controls reached with the Tab key on a signed-in page (the top bar and the first sidebar links)",
+    );
+    expect(keyboard.text).toContain("In a desktop window");
+    expect(keyboard.text).toContain("it does not tab through every control on every page");
+    // Never the claim the test does not make.
+    expect(keyboard.text).not.toMatch(/\b(each|every|all) controls? reached\b/i);
+    // The test presses Tab a fixed number of times on the page it lands on, and is skipped on the phone.
+    const shell = readFileSync(path.join(root, "tests/e2e/shell.spec.ts"), "utf8");
+    const test = shell.slice(
+      shell.indexOf('test("keyboard focus shows a Lake Blue ring straight away, never red"'),
+      shell.indexOf('test("keyboard focus is never hidden under the bottom tabs'),
+    );
+    expect(test).toContain("for (let i = 0; i < 6; i++) {");
+    expect(test).toContain("test.skip(isMobile(page)");
+    expect(test).not.toContain("page.goto(");
+  });
+
   it("never claims conformance, and says what has not been done", () => {
     const tested = TESTED.map((check) => `${check.title} ${check.text}`).join(" ");
     expect(tested).not.toMatch(/complian|conforms|conformant|accessible to all|fully accessible/i);
