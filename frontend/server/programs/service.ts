@@ -111,7 +111,7 @@ function offeringNames(doc: ProgramLean | null, snapshot: SnapshotProgram | null
 }
 
 /**
- * catalogRows() once per page render (React cache): read paths (names, lists, "Also counts for") share one read;
+ * catalogRows() once per page render (React cache): read paths (names, lists, a course page's program mentions) share one read;
  * outside a render, and in the sync and page loads that write, every call reads.
  */
 export const catalogRowsForRequest = cache(() => catalogRows());
@@ -609,7 +609,7 @@ async function syncOnce(deps: ProgramsDeps, startedMs: number): Promise<ProgramS
   const rows = await catalogRows();
   const names = rows.map((row) => row.name);
   // A page we have never read is always read: the checked-in snapshot holds offering names only, not the course
-  // codes "Also counts for" needs, so comparing against the snapshot's stamp left every page that had not changed
+  // codes a course page's program mentions need, so comparing against the snapshot's stamp left every page that had not changed
   // upstream since the snapshot unread for good. A stored page is re-read when Acalog's stamp moved.
   const changed = rows.filter((row) => {
     if (!row.doc?.detailFetchedAt) return true;

@@ -387,14 +387,20 @@ describe("course cards", () => {
     expect(screen.getByTestId("course-requirements")).toHaveTextContent(
       "Mathematical and Quantitative Thought MQRQ",
     );
-    const programs = screen.getByTestId("also-counts-for");
+    const programs = screen.getByTestId("program-mentions");
     expect(
       within(programs).getByRole("link", { name: /Major in Computer Science/ }),
     ).toHaveAttribute("rel", "noopener noreferrer");
     expect(programs).toHaveTextContent("Course catalog · based on 3 of 52 program pages");
+    // A mention, never "counts for": the catalog text also names prerequisites and excepted courses.
+    expect(programs).toHaveTextContent("Mentioned in the catalog’s requirements for:");
+    expect(screen.getByTestId("program-mentions-caveat")).toHaveTextContent(
+      "A mention only: a program’s text also names prerequisites and courses it excludes. Open the program’s page to see whether this course counts.",
+    );
+    expect(document.body).not.toHaveTextContent(/also counts for/i);
   });
 
-  it("about: makes no negative 'Also counts for' claim until every program page has been read", () => {
+  it("about: makes no negative program claim until every program page has been read", () => {
     const his = course("202601", "HIS 357");
     const { rerender } = render(
       <CourseAboutCard
@@ -404,7 +410,7 @@ describe("course cards", () => {
         disclaimer="d"
       />,
     );
-    const programs = screen.getByTestId("also-counts-for");
+    const programs = screen.getByTestId("program-mentions");
     expect(screen.getByTestId("programs-incomplete")).toHaveTextContent(
       "Not every program page in the catalog has been read yet.",
     );
@@ -418,7 +424,7 @@ describe("course cards", () => {
         disclaimer="d"
       />,
     );
-    expect(screen.getByTestId("also-counts-for")).toHaveTextContent(
+    expect(screen.getByTestId("program-mentions")).toHaveTextContent(
       "No major or minor in the catalog names this course.",
     );
   });
@@ -430,7 +436,7 @@ describe("course cards", () => {
     expect(screen.getByTestId("course-requirements")).toHaveTextContent(
       "No requirement data in the schedule",
     );
-    expect(screen.getByTestId("also-counts-for")).toHaveTextContent("can’t be read right now");
+    expect(screen.getByTestId("program-mentions")).toHaveTextContent("can’t be read right now");
   });
 
   it("other terms: newest first, links offered terms, never a bare Offered for unpublished", () => {
@@ -557,7 +563,7 @@ describe("review fixes: course page parts", () => {
     expect(screen.getByTestId("programs-not-read")).toHaveTextContent(
       "The catalog’s program pages haven’t been read yet.",
     );
-    expect(screen.getByTestId("also-counts-for")).not.toHaveTextContent(/names this course/);
+    expect(screen.getByTestId("program-mentions")).not.toHaveTextContent(/names this course/);
   });
 
   it("chips holding free text wrap instead of overflowing", () => {
