@@ -10,6 +10,7 @@ import { MissingFixtureError } from "@/server/http/fixtures";
 import {
   interleave,
   matchStrength,
+  PROVIDERS,
   search,
   type SearchContext,
   type SearchProvider,
@@ -140,6 +141,24 @@ describe("search aggregator", () => {
     await expect(search("x", 5, ctx(), [["missing", missing]])).rejects.toBeInstanceOf(
       MissingFixtureError,
     );
+  });
+
+  it("has no ratings provider: with RMP off (or on) no result comes from or names RateMyProfessors", async () => {
+    expect(PROVIDERS.map(([name]) => name)).toEqual([
+      "courses",
+      "careers",
+      "pages",
+      "events",
+      "alumni",
+    ]);
+    for (const flags of [{ rmp: false, rmpSummaries: false }, {}]) {
+      for (const q of ["RateMyProfessors", "ratings", "professor", "rate my"]) {
+        for (const found of await search(q, 20, ctx(flags))) {
+          expect(found.source).not.toBe("ratemyprofessors");
+          expect(JSON.stringify(found)).not.toMatch(/ratemyprofessors|rate my professors|\brmp\b/i);
+        }
+      }
+    }
   });
 
   it("returns nothing for a blank query", async () => {

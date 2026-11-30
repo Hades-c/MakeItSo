@@ -207,6 +207,25 @@ describe("hub layout: the source notice", () => {
     expect(page).toBeDefined();
   });
 
+  it("never names RateMyProfessors while ratings are off, even with a failed sync still on record", async () => {
+    vi.stubEnv("RMP_ENABLED", "false");
+    stubs.getSourceStatuses.mockResolvedValue([
+      row({ id: "ratemyprofessors", label: "RateMyProfessors", status: "error", lastSync: null }),
+      row({ id: "course-schedule", label: "Course schedule" }),
+    ]);
+    // No notice at all: the only failing source is one no page shows.
+    expect(childrenOf(await shellProps())).toHaveLength(1);
+    stubs.getSourceStatuses.mockResolvedValue([
+      row({ id: "ratemyprofessors", label: "RateMyProfessors", status: "stale" }),
+      row({ status: "stale" }),
+    ]);
+    const [notice] = childrenOf(await shellProps()) as ReactElement<{
+      problems: { label: string }[];
+    }>[];
+    expect(notice?.props.problems.map((problem) => problem.label)).toEqual(["WildcatSync"]);
+    vi.unstubAllEnvs();
+  });
+
   it("leaves out the feeds of a flagged-off Events, and never fails the shell", async () => {
     vi.stubEnv("FEATURE_EVENTS", "false");
     stubs.getSourceStatuses.mockResolvedValue([row({ status: "stale" })]);

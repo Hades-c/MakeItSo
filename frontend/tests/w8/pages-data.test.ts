@@ -10,6 +10,7 @@ import { parseCoursesQuery } from "@/app/(hub)/courses/_lib/query";
 import { loadSearch, termOptions } from "@/app/(hub)/courses/_lib/search";
 import { loadStudentPlan } from "@/app/(hub)/courses/_lib/student";
 import { UNVERIFIED_AI_ALLOWED_MESSAGE } from "@/lib/types/ai-constants";
+import RmpTeacher from "@/models/RmpTeacher";
 import { now } from "@/server/clock";
 import { resolveTerms } from "@/server/catalog";
 import { addItem } from "@/server/plan";
@@ -225,13 +226,16 @@ describe("/courses/[term]/[code] data", () => {
     expect(locked.aboutUnverifiedMessage).toBe(UNVERIFIED_AI_ALLOWED_MESSAGE);
   });
 
-  it("reads no ratings while RMP is off", async () => {
+  it("reads no ratings while RMP is off: the roster is never queried", async () => {
     vi.stubEnv("RMP_ENABLED", "false");
+    const find = vi.spyOn(RmpTeacher, "find");
     const userId = await insertStudent();
     const page = (await resolveCoursePage({ term: "202602", code: "CSC 221" }))!;
     expect((await loadCoursePage(page, { userId, requestedCrn: null, plan: null })).ratings).toBe(
       null,
     );
+    expect(find).not.toHaveBeenCalled();
+    find.mockRestore();
   });
 });
 
