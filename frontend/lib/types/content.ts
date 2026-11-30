@@ -204,7 +204,6 @@ export function isLinkedInUrl(url: string): boolean {
 
 /** Displayed alumni fields that need their own non-LinkedIn source (LinkedIn User Agreement §8.2). */
 export const ALUMNUS_SOURCED_FIELDS = ["classYear", "majors", "role", "organization"] as const;
-export type AlumnusSourcedField = (typeof ALUMNUS_SOURCED_FIELDS)[number];
 
 /**
  * A verified Davidson alumnus (PLAN §1 "Alumni"). Only: name, classYear, majors, role, organization, roleAsOf,

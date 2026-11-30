@@ -226,5 +226,3 @@ export const routes = {
   profile: () => "/profile",
   syllabi: () => "/syllabi",
 } as const;
-
-export type AppRoutes = typeof routes;

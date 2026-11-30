@@ -186,7 +186,6 @@ export const ManualEntrySchema = z
       });
     }
   });
-export type ManualEntryInput = z.input<typeof ManualEntrySchema>;
 export type ManualEntry = z.output<typeof ManualEntrySchema>;
 
 /** The POST /api/plan/items body for a quick-add entry (always completed). */

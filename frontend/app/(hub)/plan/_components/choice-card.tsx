@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { ArrowDown, ArrowUp, ListChecks, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { SeatBar } from "@/components/domain/seat-bar";
 import { Button } from "@/components/ui/button";

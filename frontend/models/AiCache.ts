@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 import { AI_FEATURES } from "@/lib/types/ai";
 
 /**
@@ -91,7 +86,6 @@ AiCacheSchema.index({ feature: 1, inputHash: 1 });
 AiCacheSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type AiCacheDoc = InferSchemaType<typeof AiCacheSchema>;
-export type AiCacheDocument = HydratedDocument<AiCacheDoc>;
 
 const AiCache: Model<AiCacheDoc> =
   (mongoose.models.AiCache as Model<AiCacheDoc> | undefined) ??

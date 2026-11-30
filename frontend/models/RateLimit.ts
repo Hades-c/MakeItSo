@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 /**
  * Fixed-window rate-limit counters, collection `ratelimits` (PLAN §6.1 W3; owner W3). One document per
@@ -41,7 +36,6 @@ RateLimitSchema.index({ key: 1, windowStart: 1 }, { unique: true });
 RateLimitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type RateLimitDoc = InferSchemaType<typeof RateLimitSchema>;
-export type RateLimitDocument = HydratedDocument<RateLimitDoc>;
 
 const RateLimit: Model<RateLimitDoc> =
   (mongoose.models.RateLimit as Model<RateLimitDoc> | undefined) ??

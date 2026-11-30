@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 import { FEED_SOURCE_IDS } from "@/lib/types/feeds";
 
 /**
@@ -72,7 +67,6 @@ FeedItemSchema.index({ kind: 1, "hours.date": 1 });
 FeedItemSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type FeedItemDoc = InferSchemaType<typeof FeedItemSchema>;
-export type FeedItemDocument = HydratedDocument<FeedItemDoc>;
 
 const FeedItem: Model<FeedItemDoc> =
   (mongoose.models.FeedItem as Model<FeedItemDoc> | undefined) ??

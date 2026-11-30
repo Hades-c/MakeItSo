@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 import { MOODLE_PROBLEMS } from "@/lib/moodle";
 
 /**
@@ -37,7 +32,6 @@ const MoodleConnectionSchema = new Schema(
 MoodleConnectionSchema.index({ userId: 1 }, { unique: true });
 
 export type MoodleConnectionDoc = InferSchemaType<typeof MoodleConnectionSchema>;
-export type MoodleConnectionDocument = HydratedDocument<MoodleConnectionDoc>;
 
 const MoodleConnection: Model<MoodleConnectionDoc> =
   (mongoose.models.MoodleConnection as Model<MoodleConnectionDoc> | undefined) ??

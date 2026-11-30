@@ -1,6 +1,5 @@
 import * as z from "zod";
 import { PROGRAM_SOURCES } from "@/lib/types/content";
-import { PlanDraftSchema } from "@/lib/types/plan";
 import {
   AI_FAILURE_KINDS,
   AI_FAILURE_MESSAGES,
@@ -161,7 +160,6 @@ export const PlanSuggestionsSchema = z.object({
   ),
   notes: z.array(z.string()),
 });
-export type PlanSuggestions = z.infer<typeof PlanSuggestionsSchema>;
 
 /** Career plan. `majors`/`minors` must be official Acalog names (W6 builds the enum at request time). */
 export const CareerPlanSchema = z.object({
@@ -226,10 +224,6 @@ export type ProfessorSummary = z.infer<typeof ProfessorSummarySchema>;
 export const SyllabusDeadlinesSchema = z.object({
   deadlines: z.array(z.object({ title: z.string(), dueAt: IsoDateSchema })),
 });
-export type SyllabusDeadlines = z.infer<typeof SyllabusDeadlinesSchema>;
-
-/** A stored plan draft returned by plan-suggestions / career-plan routes alongside the model output. */
-export const AiPlanDraftResultSchema = aiResultSchema(PlanDraftSchema);
 
 /** The literal placeholder a cold email body must contain. */
 export const STUDENT_NAME_PLACEHOLDER = "{{studentName}}";

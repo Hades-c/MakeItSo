@@ -96,7 +96,6 @@ export const SAMPLE_HELP_TOPICS = [
   "Mock interviews",
   "Grad school advice",
 ] as const;
-export type SampleHelpTopic = (typeof SAMPLE_HELP_TOPICS)[number];
 
 /** The Davidson majors the career content names (official Acalog programs): a sample major must be one of them. */
 const DAVIDSON_MAJORS: ReadonlySet<string> = new Set(

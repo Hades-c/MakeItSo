@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 /**
  * A student's syllabi, one document per (student, course, term), collection `syllabi` (PLAN-UX §3). The pasted
@@ -37,7 +32,6 @@ const SyllabusSchema = new Schema(
 SyllabusSchema.index({ userId: 1, courseCode: 1, termCode: 1 }, { unique: true });
 
 export type SyllabusDoc = InferSchemaType<typeof SyllabusSchema>;
-export type SyllabusDocument = HydratedDocument<SyllabusDoc>;
 
 const Syllabus: Model<SyllabusDoc> =
   (mongoose.models.Syllabus as Model<SyllabusDoc> | undefined) ??

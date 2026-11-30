@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 /**
  * Catalog bookkeeping, collection `catalogmeta` (owner W1). One document per key:
@@ -61,7 +56,6 @@ CatalogMetaSchema.index({ key: 1 }, { unique: true });
 CatalogMetaSchema.index({ kind: 1, termCode: 1 });
 
 export type CatalogMetaDoc = InferSchemaType<typeof CatalogMetaSchema>;
-export type CatalogMetaDocument = HydratedDocument<CatalogMetaDoc>;
 
 const CatalogMeta: Model<CatalogMetaDoc> =
   (mongoose.models.CatalogMeta as Model<CatalogMetaDoc> | undefined) ??

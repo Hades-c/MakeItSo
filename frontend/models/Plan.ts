@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 import { REQ_CODES } from "@/lib/types/catalog";
 import { PLAN_STATUSES } from "@/lib/types/plan";
 
@@ -166,7 +161,6 @@ const PlanSchema = new Schema(
 PlanSchema.index({ userId: 1 }, { unique: true });
 
 export type PlanDoc = InferSchemaType<typeof PlanSchema>;
-export type PlanDocument = HydratedDocument<PlanDoc>;
 
 const Plan: Model<PlanDoc> =
   (mongoose.models.Plan as Model<PlanDoc> | undefined) ??

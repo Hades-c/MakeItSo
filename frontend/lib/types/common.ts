@@ -12,7 +12,6 @@ import { TERM_CODE_PATTERN } from "@/lib/term";
 export const TermCodeSchema = z
   .string()
   .regex(TERM_CODE_PATTERN, "must be a term code such as 202602");
-export type TermCodeValue = z.infer<typeof TermCodeSchema>;
 
 // The course-code rules live in lib/course-code.ts (zod-free, for client islands); re-exported for schema users.
 export { COURSE_CODE_PATTERN, normalizeCourseCode };
@@ -27,7 +26,6 @@ export type CourseCode = z.output<typeof CourseCodeSchema>;
 
 /** Davidson CRN, as a string of digits ("10003"). Upstream sends a number; store and compare strings. */
 export const CrnSchema = z.coerce.string().regex(/^\d{4,6}$/, "must be a CRN such as 20083");
-export type Crn = z.output<typeof CrnSchema>;
 
 /** "YYYY-MM-DD" calendar date (no time zone: meaning depends on the field's documentation). */
 export const IsoDateSchema = z.iso.date();

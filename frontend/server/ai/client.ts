@@ -103,10 +103,6 @@ export const ZERO_USAGE: Readonly<TokenUsage> = Object.freeze({
   cacheCreationTokens: 0,
 });
 
-export function totalTokens(usage: TokenUsage): number {
-  return usage.inputTokens + usage.outputTokens + usage.cacheReadTokens + usage.cacheCreationTokens;
-}
-
 /**
  * Where a failure came from: the model's answer, the API rejecting our request (a deployment problem: 400, 401,
  * 403, 404, 422, SDK usage errors), or a transient condition (timeouts, rate limits, connection, 5xx).

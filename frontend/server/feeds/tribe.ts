@@ -45,7 +45,6 @@ export const TribeEventSchema = z.looseObject({
     .optional()
     .nullable(),
 });
-export type TribeEvent = z.infer<typeof TribeEventSchema>;
 
 /** The page envelope; events are validated one by one so a single odd event is skipped, not fatal. */
 export const TribePageSchema = z.looseObject({

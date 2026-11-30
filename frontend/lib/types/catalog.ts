@@ -370,7 +370,6 @@ export const CATALOG_CRON_STATUSES = [
   "waiting",
   "skipped",
 ] as const;
-export type CatalogCronStatus = (typeof CATALOG_CRON_STATUSES)[number];
 
 /** GET /api/cron/catalog response. `ok` is false when any term failed or was rejected. */
 export const CatalogCronResultSchema = z.object({
@@ -401,7 +400,6 @@ export type ProgramOfferingKind = z.infer<typeof ProgramOfferingKindSchema>;
 
 /** One headed block of Acalog text ("Requirements for the Major", "Honors in Physics"); `text` may be "". */
 export const ProgramTextSectionSchema = z.object({ heading: z.string(), text: z.string() });
-export type ProgramTextSection = z.infer<typeof ProgramTextSectionSchema>;
 
 /**
  * A department/program page from the Acalog catalog (`/widget-api/catalog/{id}/program/{id}`). Official

@@ -1,10 +1,6 @@
 import "server-only";
 import type { TermCode } from "@/lib/term";
-import {
-  CATALOG_CRON_STATUSES,
-  CatalogCronResultSchema,
-  type CatalogCronResult,
-} from "@/lib/types/catalog";
+import type { CatalogCronResult } from "@/lib/types/catalog";
 import { warmFilters } from "@/server/catalog/filters";
 import { listTermMetas } from "@/server/catalog/meta";
 import { isFresh, isRefreshDue, refreshTerm } from "@/server/catalog/refresh";
@@ -24,9 +20,6 @@ import { MissingFixtureError } from "@/server/http/fixtures";
  * Oldest first, the registration term last. Stops starting new terms after `budgetMs` (the rest report "skipped"
  * and go first next time, being older).
  */
-
-// The result contract lives in lib/types/catalog.ts (catalogApi.cronRefresh); re-exported for older imports.
-export { CATALOG_CRON_STATUSES, CatalogCronResultSchema, type CatalogCronResult };
 
 export interface CatalogCronOptions {
   /** Stop starting new terms after this long (real clock). Default 240 s (the route allows 300 s). */
