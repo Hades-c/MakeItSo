@@ -7,6 +7,7 @@ import {
   expectAllAttributed,
   horizontalOverflow,
   isMobile,
+  mediaDrawn,
   newSignedInAccount,
   PASSWORD,
   primaryFills,
@@ -217,6 +218,7 @@ test.describe("with the flag on (the second server)", () => {
     await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
 
     await page.emulateMedia({ media: "print", colorScheme: "dark" });
+    await mediaDrawn(page);
     await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
     await expect(page.getByRole("note", { name: "Proposed, not agreed" })).toBeVisible();
     await expect(page.locator("[data-roadmap-row]:visible")).toHaveCount(6);

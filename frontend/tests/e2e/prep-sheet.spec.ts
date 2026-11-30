@@ -5,6 +5,7 @@ import {
   expectAllAttributed,
   horizontalOverflow,
   isMobile,
+  mediaDrawn,
   newSignedInAccount,
   primaryFills,
   SAME_ORIGIN,
@@ -311,6 +312,8 @@ test("a student with a plan: both versions, light and dark, and one Letter page 
 
     // On paper: only the sheet, without its screen-only parts.
     await page.emulateMedia({ media: "print", colorScheme: "light" });
+    // Reduced motion is still on (setColorScheme): the switch to print is drawn before its styles are read.
+    await mediaDrawn(page);
     await expect(page.getByRole("button", { name: "Print" })).toBeHidden();
     await expect(page.getByRole("link", { name: "Back to My plan" })).toBeHidden();
     await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
@@ -603,6 +606,7 @@ test("paper is black on white for a student who uses the dark theme", async ({
 
   // On paper: dark ink on white, ruled lines included.
   await page.emulateMedia({ media: "print" });
+  await mediaDrawn(page);
   const paper = await inks();
   expect(paper.paper).toBeGreaterThan(0.95);
   expect(paper.lightestText).toBeLessThan(0.1);

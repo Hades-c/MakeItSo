@@ -215,14 +215,13 @@ export function collectErrors(page: Page): string[] {
 }
 
 /**
- * Switch the emulated theme on a loaded page and wait until the page is drawn in it. Colours change over a
- * transition (globals.css), and right after emulateMedia a control still computes the old theme's colours, so axe
- * run at once could report a contrast failure the painted page does not have (it passed on every retry). Reduced
- * motion cuts the transitions to 0.01 ms; two frames and the end of any transition make the new colours the
- * computed ones. Reduced motion stays on for the rest of the page's life.
+ * Wait until a loaded page is drawn in the media just emulated (a theme, or print): two animation frames, then the
+ * end of every CSS transition. Right after emulateMedia an element still computes the old media's styles while a
+ * transition runs, and under reduced motion globals.css gives every property of every element a 0.01 ms one: a
+ * computed style read at once (a colour for axe, the sheet's padding on paper) can be the value from before the
+ * switch.
  */
-export async function setColorScheme(page: Page, colorScheme: "light" | "dark"): Promise<void> {
-  await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+export async function mediaDrawn(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     await frame();
@@ -234,6 +233,19 @@ export async function setColorScheme(page: Page, colorScheme: "light" | "dark"):
         .map((animation) => animation.finished.catch(() => undefined)),
     );
   });
+}
+
+/**
+ * Switch the emulated theme on a loaded page and wait until the page is drawn in it. Colours change over a
+ * transition (globals.css), and right after emulateMedia a control still computes the old theme's colours, so axe
+ * run at once could report a contrast failure the painted page does not have (it passed on every retry). Reduced
+ * motion cuts the transitions to 0.01 ms; mediaDrawn makes the new colours the computed ones. Reduced motion stays
+ * on for the rest of the page's life, so a later switch (to print, say) needs mediaDrawn too before computed
+ * styles are read.
+ */
+export async function setColorScheme(page: Page, colorScheme: "light" | "dark"): Promise<void> {
+  await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+  await mediaDrawn(page);
 }
 
 /**
