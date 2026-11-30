@@ -92,7 +92,7 @@ The frozen interfaces every workstream codes against. They change only through t
   office programs carry `programSourceForOffice(officeSlug)`, and each program is filed under the office that
   runs it (the law school fair and fee grant: the Matthews Center).
 - Links: Handshake is linked only by `HandshakeConfig.baseUrl` plus the deep links a Davidson page publishes
-  (`HANDSHAKE_DOCUMENTED_PATHS`: `/appointments`, from the Matthews Center's career-planning roadmap); no
+  (`HANDSHAKE_DOCUMENTED_PATHS`: `/appointments`, from the Matthews Center's Student Career Advising page); no
   constructed search URLs. No `moodle.davidson.edu` URLs anywhere in content (PLAN §1). Both are enforced by
   `tests/content.test.ts` (e).
 - `ContentDeadline.category`: the calendar row's category (`deadline` | `registration`), null for a program deadline.

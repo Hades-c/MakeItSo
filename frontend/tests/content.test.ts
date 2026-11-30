@@ -598,7 +598,7 @@ const NAMED_PAGES: readonly [name: RegExp, cited: (url: string) => boolean][] = 
     /Matthews Center Internships page/,
     (u) =>
       u ===
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning",
   ],
   [
     /Key Programming page/,
@@ -610,7 +610,7 @@ const NAMED_PAGES: readonly [name: RegExp, cited: (url: string) => boolean][] = 
     /roadmap page/,
     (u) =>
       u ===
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
   ],
   [/WildcatSync profile/, (u) => u.startsWith("https://wildcatsync.davidson.edu/organization/")],
   [

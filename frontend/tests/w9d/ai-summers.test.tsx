@@ -25,7 +25,7 @@ import { deferred, LINKS, okResult, renderFresh, stubFetch } from "./helpers";
 const LOCKE: SummerOption = {
   id: "program:locke-white-jr-internship-fund",
   name: "Locke White Jr. Internship Fund",
-  url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/internships/summer-internship-grants/available-grants",
+  url: "https://www.davidson.edu/offices-and-services/matthews-center-career-development/key-programming/immersive-learning/summer-internship-grants/available-grants",
   audience: "Students pursuing science, technology or medicine careers (preference)",
   timing: null,
   source: "matthews-center",

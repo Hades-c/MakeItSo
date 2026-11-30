@@ -19,8 +19,9 @@ import { defineContent, defineContentObject, latestVerifiedAt } from "@/server/c
  *   articles describe search through the in-app search bar only, and /job-search sits behind a Cloudflare
  *   challenge), so `HANDSHAKE.jobSearchUrlTemplate` is null and handshakeUrl() returns the base URL. The one
  *   other Handshake URL, /appointments (career advising), is the deep link the Matthews Center publishes on its
- *   student-career-planning-roadmap page, not a constructed one (HANDSHAKE_DOCUMENTED_PATHS; orchestrator to
- *   confirm, see the W4b report). The "Davidson Student Login" SAML path is not linked: it embeds an id Davidson
+ *   "Student Career Advising" page (student-career-advising; until the College renamed it in fall 2026,
+ *   student-career-planning-roadmap, which redirects there), not a constructed one (HANDSHAKE_DOCUMENTED_PATHS;
+ *   orchestrator to confirm, see the W4b report). The "Davidson Student Login" SAML path is not linked: it embeds an id Davidson
  *   has not published as a link.
  * - Banner Self-Service and WebTree were verified to their redirects (their :8443 hosts are campus-only);
  *   Degree Works has no URL of its own, so it links Banner.
@@ -34,7 +35,7 @@ import { defineContent, defineContentObject, latestVerifiedAt } from "@/server/c
  */
 export const HANDSHAKE_DOCUMENTED_PATHS: Readonly<Record<string, string>> = Object.freeze({
   "/appointments":
-    "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
+    "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
 });
 
 const LINK_RECORDS = [
@@ -116,7 +117,7 @@ const LINK_RECORDS = [
     category: "career",
     source: "handshake",
     sources: [
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
     ],
     verifiedAt: "2026-09-30",
   },

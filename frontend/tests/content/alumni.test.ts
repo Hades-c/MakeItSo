@@ -108,7 +108,7 @@ describe("alumni", () => {
     // major. His GitHub profile states no major, so it is not a major source.
     expect(charmot.fieldSources.majors).toEqual([
       "https://medium.com/@sebastian.charmot/making-the-most-of-studying-computer-science-at-a-small-liberal-arts-college-9b9077f7d6e7",
-      "https://www.davidson.edu/academic-departments/mathematics-and-computer-science/honors-and-awards",
+      "https://www.davidson.edu/academic-departments/mathematics-and-computer-science/student-involvement/honors-and-awards",
     ]);
     for (const alumnus of ALUMNI) {
       expect(alumnus.fieldSources.majors ?? []).not.toContain(

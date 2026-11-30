@@ -45,7 +45,7 @@ const NEWS_2025_PHI_BETA_KAPPA =
 const WBUR_2020_CATS_STATS =
   "https://www.wbur.org/onlyagame/2020/01/17/davidson-college-cats-stats-advanced-analytics";
 const MATH_CS_HONORS =
-  "https://www.davidson.edu/academic-departments/mathematics-and-computer-science/honors-and-awards";
+  "https://www.davidson.edu/academic-departments/mathematics-and-computer-science/student-involvement/honors-and-awards";
 /**
  * Sebastian Charmot's own Medium post (Dec 27, 2022). Medium answers 403 to scripted fetches; the same text is in
  * his public feed, https://medium.com/feed/@sebastian.charmot (checked 2026-09-30).

@@ -26,7 +26,7 @@ import { getLink } from "@/server/content/links";
  *   mentorship program, post and apply for jobs, and connect with your classmates, fellow alumni, and current
  *   students."
  * - ADVISING_PAGE, "Student Career Advising" (Matthews Center; the older student-career-planning-roadmap address
- *   in links.ts now redirects here): "Students can request an advising appointment with a Matthews Center adviser
+ *   redirects here, and links.ts cites this address too): "Students can request an advising appointment with a Matthews Center adviser
  *   through Handshake (login required)", linking https://davidson.joinhandshake.com/appointments. That URL is not
  *   repeated here: the row takes it from the `handshake-appointments` link in server/content/links.ts.
  * - https://davidsonconnect.com/ answered 200 with the title "Davidson Connect". LinkedIn itself was NOT fetched
