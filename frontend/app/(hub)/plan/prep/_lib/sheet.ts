@@ -37,10 +37,19 @@ export const PREP_QUESTION_LINES = 5;
 /**
  * The scope of the sheet, said at its top in body-size type: that it is unofficial, who typed it, whose project
  * MakeItSo is (in the words every signed-out page uses: never the college's), what the requirement list covers,
- * and which record is the official one.
+ * and where the college's own audit is. Degree Works is described in the Registrar's words ("electronic degree
+ * audit program", davidson.edu/offices-and-services/registrar/student-schedules-grades-adddrop/degreeworks, read
+ * 2026-11-30): MakeItSo does not call it "official", a word that page does not use.
  */
 export const PREP_SCOPE_LINE =
-  "Unofficial. The student typed everything on this sheet into MakeItSo, an independent student project, not a Davidson College service; nothing here comes from college records. The requirement list covers general graduation requirements only. Degree Works is the official audit.";
+  "Unofficial. The student typed everything on this sheet into MakeItSo, an independent student project, not a Davidson College service; nothing here comes from college records. The requirement list covers general graduation requirements only. Degree Works is the college’s degree audit.";
+
+/**
+ * What the requirement list says first, on paper as in My plan (the tracker's own note there is "Unofficial —
+ * verify in Degree Works", components/domain/requirement-slots.tsx): an adviser reading the open items is told
+ * where to check them.
+ */
+export const PREP_UNOFFICIAL = "Unofficial. Verify in Degree Works.";
 
 /** What the unofficial tracker does not look at, said with the requirement list itself. */
 export const PREP_NOT_CHECKED = "Not checked: major, minor, GPA, waivers, substitutions.";

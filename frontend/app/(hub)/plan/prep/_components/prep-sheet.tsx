@@ -8,6 +8,7 @@ import {
   PREP_NOT_CHECKED,
   PREP_QUESTION_LINES,
   PREP_SCOPE_LINE,
+  PREP_UNOFFICIAL,
   type PrepRequirement,
   type PrepSheet,
   type PrepTerm,
@@ -29,11 +30,16 @@ import "./prep.css";
  *
  * Order, top to bottom: the title with the version's name and the day; the scope line in body-size type
  * (unofficial, typed by the student, whose project MakeItSo is, general graduation requirements only, Degree
- * Works is the official audit); who the student is; this term's and next term's courses; the unofficial tracker's
- * open items; the chosen career paths and goals and, for the Matthews Center, the summer plans; the Registrar's
- * upcoming dates with their source; for the Matthews Center, the appointment link the center publishes; then
- * "Questions I want to ask" as blank ruled lines. Lists that are short by nature (the student's facts, the open
- * requirements, the paths and goals) run inline, so a typical student's sheet fits the page.
+ * Works is the college's degree audit); who the student is; this term's and next term's courses; the unofficial
+ * tracker's open items, with "Verify in Degree Works." (the words the tracker itself carries in My plan); the
+ * chosen career paths and goals and, for the Matthews Center, the summer plans; the Registrar's upcoming dates
+ * with their source; for the Matthews Center, the appointment link the center publishes; then "Questions I want
+ * to ask" as blank ruled lines. Lists that are short by nature (the student's facts, the open requirements, the
+ * paths and goals) run inline, so a typical student's sheet fits the page.
+ *
+ * Everything a student typed can be one long unbroken string (a pasted link as a course title, a 100-character
+ * name): the sheet is `wrap-anywhere`, so such text breaks inside the sheet and never widens the page. The
+ * printed appointment address breaks the same way at the narrowest phones.
  *
  * Provenance: the student's own entries are named as such once, by the scope line (they carry no per-row label:
  * the whole sheet is theirs). The Registrar's dates are one single-source list with its SourceLine, and the
@@ -199,7 +205,7 @@ export function PrepSheetView({ sheet }: { sheet: PrepSheet }) {
       data-plan-print
       data-prep-sheet={sheet.audience}
       aria-labelledby="prep-sheet-title"
-      className="mx-auto flex w-full max-w-3xl flex-col gap-4 rounded-xl border border-line bg-surface p-4 text-fg shadow-card md:p-7"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-4 rounded-xl border border-line bg-surface p-4 wrap-anywhere text-fg shadow-card md:p-7"
     >
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -240,7 +246,9 @@ export function PrepSheetView({ sheet }: { sheet: PrepSheet }) {
       </div>
 
       <Section id="prep-requirements" title="General graduation requirements: open items">
-        <p className="text-sm text-fg-2">Unofficial. {PREP_NOT_CHECKED}</p>
+        <p className="text-sm text-fg-2">
+          {PREP_UNOFFICIAL} {PREP_NOT_CHECKED}
+        </p>
         {noOpenItems ? (
           <p className={EMPTY}>
             No open items: a course typed as completed is tagged for each of the{" "}
@@ -368,7 +376,7 @@ export function PrepSheetView({ sheet }: { sheet: PrepSheet }) {
               rel="noopener noreferrer"
               className="link"
             >
-              its career-planning roadmap page <span className="sr-only">(opens in a new tab)</span>
+              its Student Career Advising page <span className="sr-only">(opens in a new tab)</span>
             </a>
             ; MakeItSo checked it on {sheet.appointment.checked}.
           </p>

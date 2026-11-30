@@ -679,13 +679,23 @@ const TIME_RELATIVE =
   /\b(?:is|was) today\b|\balready (?:past|under ?way)\b|\b(?:yesterday|tomorrow)\b/i;
 
 describe("(c) every curated entry has a source URL and verifiedAt", () => {
-  function sourced(entry: { sources: readonly string[]; verifiedAt: string }) {
+  function sourced(
+    entry: { sources: readonly string[]; verifiedAt: string },
+    latest: string = ceiling,
+  ) {
     expect(entry.sources.length).toBeGreaterThan(0);
     for (const url of entry.sources) expect(url).toMatch(/^https:\/\//);
     expect(new Set(entry.sources).size).toBe(entry.sources.length);
     expect(entry.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(entry.verifiedAt <= ceiling).toBe(true);
+    expect(entry.verifiedAt <= latest).toBe(true);
   }
+
+  /**
+   * The last real day a link-out was read again. The fixtures clock stays on 2026-09-30, but a link re-read
+   * later carries the day it was read: `handshake-appointments` on 2026-11-30, when the Matthews Center page that
+   * publishes it had moved from .../student-career-planning-roadmap to .../student-career-advising.
+   */
+  const LINKS_REREAD_ON = "2026-11-30";
 
   it("careers, with BLS pay carrying its own URL and period", () => {
     expect(CAREERS).toHaveLength(24);
@@ -720,8 +730,12 @@ describe("(c) every curated entry has a source URL and verifiedAt", () => {
     }
     for (const link of PORTAL_LINKS) {
       expect(PortalLinkSchema.parse(link)).toEqual(link);
-      sourced(link);
+      sourced(link, LINKS_REREAD_ON);
     }
+    // Only the link that was read again carries the later day.
+    expect(
+      PORTAL_LINKS.filter((link) => link.verifiedAt > ceiling).map((link) => link.slug),
+    ).toEqual(["handshake-appointments"]);
     expect(HandshakeConfigSchema.parse(HANDSHAKE)).toEqual(HANDSHAKE);
     sourced(HANDSHAKE);
     for (const rules of Object.values(GRADUATION_RULES)) sourced(rules);

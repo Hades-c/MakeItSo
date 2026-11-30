@@ -20,7 +20,19 @@ describe("portal links", () => {
     for (const link of PORTAL_LINKS) expect(new URL(link.url).hostname).not.toMatch(/moodle/);
     expect(getLink("handshake")?.url).toBe("https://davidson.joinhandshake.com/");
     expect(getLink("davidsonian")?.url).toBe("https://thedavidsonian.news/");
-    expect(LINKS_VERIFIED_AT).toBe("2026-09-30");
+    // The latest day any link was read: the appointments link, re-read on the page that publishes it today.
+    expect(LINKS_VERIFIED_AT).toBe("2026-11-30");
+    expect(getLink("handshake-appointments")).toMatchObject({
+      verifiedAt: "2026-11-30",
+      sources: [
+        "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
+      ],
+    });
+    // Its description says only what that page says: the hours and where drop-ins are held.
+    const description = getLink("handshake-appointments")!.description;
+    expect(description).toContain("8:30 a.m. to 5 p.m., Monday to Friday");
+    expect(description).toContain("drop-ins are held at the Matthews Center");
+    expect(description).not.toMatch(/lobby|when classes are in session|prelaw|premed/);
   });
 
   it("puts platform tags only on the platforms' own curated links", () => {

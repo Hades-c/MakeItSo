@@ -104,8 +104,8 @@ const CAREER: Partial<PrepSheet> = {
     url: "https://davidson.joinhandshake.com/appointments",
     printedUrl: "davidson.joinhandshake.com/appointments",
     publishedAt:
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
-    checked: "Sep 30, 2026",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
+    checked: "Nov 30, 2026",
   },
 };
 
@@ -219,8 +219,9 @@ describe("the prep sheet for an adviser", () => {
       .getAllByRole("term")
       .map((term) => term.textContent?.replace(/\s+/g, " ").trim());
     // What the tracker does not look at, in the sheet's own text size, right under the heading.
+    // And where to check: the words the tracker itself carries in My plan, for the adviser reading the paper.
     const note = within(section).getByText(
-      "Unofficial. Not checked: major, minor, GPA, waivers, substitutions.",
+      "Unofficial. Verify in Degree Works. Not checked: major, minor, GPA, waivers, substitutions.",
     );
     expect(note).toHaveClass("text-sm");
     expect(within(section).getByRole("heading").nextElementSibling).toBe(note);
@@ -297,7 +298,10 @@ describe("the prep sheet for an adviser", () => {
       expect(text).not.toMatch(/\b(?:met|on track|cleared|satisfied|fulfilled)\b/i);
       expect(text).not.toMatch(/\bgrades?\b|\bGPA \d/i);
       expect(text).not.toMatch(/official (?:Davidson|college) (?:sheet|record|audit)/i);
-      expect(text).toContain("Degree Works is the official audit.");
+      // Degree Works in the Registrar's own words: "official" is not MakeItSo's word to use about it.
+      expect(text).toContain("Degree Works is the college’s degree audit.");
+      expect(text).toContain("Unofficial. Verify in Degree Works.");
+      expect(text).not.toMatch(/\bofficial audit\b/i);
       unmount();
     }
   });
@@ -344,13 +348,13 @@ describe("the prep sheet for the Matthews Center", () => {
       "Book the appointment: career advising appointments with the Matthews Center are booked in Source: Handshake (login required), at davidson.joinhandshake.com/appointments",
     );
     expect(section).toHaveTextContent(
-      "The Matthews Center publishes this link on its career-planning roadmap page (opens in a new tab); MakeItSo checked it on Sep 30, 2026.",
+      "The Matthews Center publishes this link on its Student Career Advising page (opens in a new tab); MakeItSo checked it on Nov 30, 2026.",
     );
     expect(
-      within(section).getByRole("link", { name: /its career-planning roadmap page/ }),
+      within(section).getByRole("link", { name: /its Student Career Advising page/ }),
     ).toHaveAttribute(
       "href",
-      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-planning-roadmap",
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
     );
   });
 

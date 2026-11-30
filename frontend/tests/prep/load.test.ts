@@ -208,8 +208,12 @@ describe("loadPrepSheet: a student with a plan", () => {
       url: link?.url,
       printedUrl: "davidson.joinhandshake.com/appointments",
       publishedAt: link?.sources[0],
-      checked: "Sep 30, 2026",
+      checked: "Nov 30, 2026",
     });
+    // The page that publishes the link today: the address it had in September now redirects there.
+    expect(link?.sources[0]).toBe(
+      "https://www.davidson.edu/offices-and-services/matthews-center-career-development/student-career-advising",
+    );
     // Everything else is the same sheet (with one fewer Registrar date, to leave room).
     const adviser = await load(user);
     expect(sheet.dates).toEqual(adviser.dates.slice(0, PREP_DATES_SHOWN.career));

@@ -69,12 +69,14 @@ describe("lib/prep", () => {
 });
 
 describe("the scope line", () => {
-  it("says unofficial, typed by the student, general requirements only, and names the official audit", () => {
+  it("says unofficial, typed by the student, general requirements only, and names the college's degree audit", () => {
     expect(PREP_SCOPE_LINE).toMatch(/^Unofficial\./);
     expect(PREP_SCOPE_LINE).toContain("The student typed everything on this sheet into MakeItSo");
     expect(PREP_SCOPE_LINE).toContain("nothing here comes from college records");
     expect(PREP_SCOPE_LINE).toContain("general graduation requirements only");
-    expect(PREP_SCOPE_LINE).toMatch(/Degree Works is the official audit\.$/);
+    expect(PREP_SCOPE_LINE).toMatch(/Degree Works is the college’s degree audit\.$/);
+    // The Registrar's page calls it a "degree audit program", never "official": neither does the sheet.
+    expect(PREP_SCOPE_LINE).not.toMatch(/official audit/);
   });
 
   it("names what the tracker does not check, for the line beside the requirement list", () => {

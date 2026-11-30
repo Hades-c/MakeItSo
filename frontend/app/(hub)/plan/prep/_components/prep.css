@@ -12,8 +12,15 @@
  * - The card becomes the paper: no border, padding, radius or shadow, and tighter gaps.
  * - The two terms sit side by side whatever the screen's width was (paper is 7.5in wide between the margins,
  *   right at the screen layout's two-column breakpoint).
- * - A section is never split across pages, the student's facts lose their top rule, and the ruled lines are a
- *   quarter inch apart (narrow ruled).
+ * - Slightly smaller type, as "What Davidson's support would add" prints (app/(hub)/proposed/print.css): every size on the
+ *   sheet is in rem, so a 14px root makes body text 9pt and the scope line 10.5pt. At the screen's 16px the
+ *   Matthews Center version of an ordinary first-year (4 + 4 courses, 12 open requirements, 3 paths, 3 goals, 2
+ *   summer plans) ran 9px past the page and its questions printed alone on a second sheet; a double major with
+ *   two minors ran 70px past. The ruled lines keep their quarter inch.
+ * - A section is never split across pages, except the last: "Questions I want to ask" may be, so a sheet that
+ *   is still too long (5 courses a term with long titles, every goal chosen) puts the lines it has no room for
+ *   on the second page and never the whole section. Its title stays with its first line. The student's facts
+ *   lose their top rule, and the ruled lines are a quarter inch apart (narrow ruled).
  * - Dark theme: paper is black on white. A student who chose the dark theme would otherwise print the dark
  *   theme's light text on white paper. The tokens the sheet uses are set to the system's own paper colours
  *   (Canvas, CanvasText under `color-scheme: light`), so no colour value is written here (app/globals.css stays
@@ -26,6 +33,7 @@
   }
   html:has([data-prep-sheet]) {
     page: prep-sheet;
+    font-size: 14px !important;
   }
 
   [data-prep-sheet] {
@@ -38,6 +46,12 @@
   }
   [data-prep-sheet] section {
     break-inside: avoid;
+  }
+  [data-prep-sheet] section[aria-labelledby="prep-questions"] {
+    break-inside: auto;
+  }
+  [data-prep-sheet] section[aria-labelledby="prep-questions"] h3 {
+    break-after: avoid;
   }
   [data-prep-sheet] [data-prep-facts] {
     border-top-width: 0 !important;
