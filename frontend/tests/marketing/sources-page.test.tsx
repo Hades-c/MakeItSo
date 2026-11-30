@@ -110,6 +110,11 @@ describe("/sources", () => {
     // Moodle is named but never linked; what a student types has no link either.
     expect(within(row("course-site")).queryByRole("link")).toBeNull();
     expect(within(row("my-plan")).queryByRole("link")).toBeNull();
+    // What a plan holds, as the privacy notice and /staff say it: never just "No grades", never a typed deadline.
+    expect(row("my-plan")).toHaveTextContent(
+      "each with a status they set and whether they chose pass/fail, their WebTree list, the deadlines they keep from a syllabus and the summer activities they enter. No letter grades, GPA or transcripts.",
+    );
+    expect(document.body.textContent).not.toMatch(/No grades\.|deadlines and summer activities/);
     // The time the statuses were read is on the page (FIXTURES_NOW, with its zone).
     expect(document.getElementById("sources")!.closest("section")).toHaveTextContent(
       "Sync times were read when this page loaded, Sep 30, 2026, 12:00 PM EDT.",

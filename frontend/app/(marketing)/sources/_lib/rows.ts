@@ -202,7 +202,9 @@ const DESCRIPTIONS = {
   },
   "my-plan": {
     method: "Typed by the student",
-    what: "A student’s own plan: the courses they add, their WebTree list, the deadlines and summer activities they enter. No grades.",
+    // As /privacy and /staff say it: the statuses include failed and withdrawn, and no page has a field to type a
+    // deadline into.
+    what: "A student’s own plan: the courses they add, each with a status they set and whether they chose pass/fail, their WebTree list, the deadlines they keep from a syllabus and the summer activities they enter. No letter grades, GPA or transcripts.",
     how: "Entered by the student in MakeItSo. It does not come from Banner, Degree Works or any other college record.",
     cadence: "Whenever the student changes it.",
   },
