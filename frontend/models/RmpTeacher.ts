@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 import { RMP_TAGS } from "@/lib/types/ratings";
 
 /**
@@ -70,7 +65,6 @@ RmpTeacherSchema.index({ nameTokens: 1 });
 RmpTeacherSchema.index({ tagsFetchedAt: 1, legacyId: 1 });
 
 export type RmpTeacherDoc = InferSchemaType<typeof RmpTeacherSchema>;
-export type RmpTeacherDocument = HydratedDocument<RmpTeacherDoc>;
 
 const RmpTeacher: Model<RmpTeacherDoc> =
   (mongoose.models.RmpTeacher as Model<RmpTeacherDoc> | undefined) ??

@@ -153,10 +153,6 @@ export const REQUIREMENT_CODES: Readonly<Record<ReqCode, RequirementCodeInfo>> =
   ),
 });
 
-export function requirementCodeInfo(code: ReqCode): RequirementCodeInfo {
-  return REQUIREMENT_CODES[code];
-}
-
 /** Official requirement name for a code ("Mathematical and Quantitative Thought"). */
 export function requirementName(code: ReqCode): string {
   return REQUIREMENT_CODES[code].name;

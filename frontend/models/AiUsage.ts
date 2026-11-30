@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 import { AI_FEATURES } from "@/lib/types/ai";
 
 /**
@@ -50,7 +45,6 @@ AiUsageSchema.index({ userId: 1 });
 AiUsageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type AiUsageDoc = InferSchemaType<typeof AiUsageSchema>;
-export type AiUsageDocument = HydratedDocument<AiUsageDoc>;
 
 const AiUsage: Model<AiUsageDoc> =
   (mongoose.models.AiUsage as Model<AiUsageDoc> | undefined) ??

@@ -32,12 +32,6 @@ const DIFFICULTY_SOURCE = String.raw`requires?|required|difficult\w*|easy|easier
 export const DIFFICULTY_PATTERN = new RegExp(`\\b(?:${DIFFICULTY_SOURCE})\\b`, "i");
 const DIFFICULTY_ALL = new RegExp(DIFFICULTY_PATTERN.source, "gi");
 
-/** Talk the UI must never show from a model (prerequisites, eligibility, difficulty, workload, grading). */
-export const FORBIDDEN_CLAIM_PATTERN = new RegExp(
-  `${PREREQUISITE_PATTERN.source}|${DIFFICULTY_PATTERN.source}`,
-  "i",
-);
-
 function normalizedWord(match: string): string {
   return match.toLowerCase().replace(/\s+/g, " ").replace(/-/g, "");
 }

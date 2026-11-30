@@ -166,11 +166,6 @@ export function sectionLabel(section: Pick<Section, "courseCode" | "section">): 
   return `${section.courseCode} ${section.section}`;
 }
 
-/** A course's subject from its code ("CSC 221" → "CSC"). */
-export function subjectOf(code: string): string {
-  return code.trim().split(/\s+/)[0]?.toUpperCase() ?? "";
-}
-
 /**
  * A companion lab section: every meeting is a lab, or an "L"/"L1" section that carries no credit. The letter alone
  * is not enough: WRI 101 L is a 1-credit writing seminar (and BIO 371 L a 1-credit section). Mirrors the catalog's

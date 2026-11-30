@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 /**
  * An Acalog catalog program page (PLAN §6.1 W1b; lib/types/catalog.ts AcademicProgram; owner W1b). Collection
@@ -119,7 +114,6 @@ ProgramSchema.index({ "offerings.kind": 1, "offerings.name": 1 });
 ProgramSchema.index({ catalogId: 1, "elsewhereOfferings.subjectKey": 1 });
 
 export type ProgramDoc = InferSchemaType<typeof ProgramSchema>;
-export type ProgramDocument = HydratedDocument<ProgramDoc>;
 
 const Program: Model<ProgramDoc> =
   (mongoose.models.Program as Model<ProgramDoc> | undefined) ??

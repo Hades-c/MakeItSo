@@ -2,7 +2,6 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import { COURSE_CODE_PATTERN } from "@/lib/course-code";
-import type { StudentDeadline } from "@/lib/types/plan";
 import Plan from "@/models/Plan";
 import { getDb } from "@/server/db";
 import { userObjectId } from "@/server/plan/context";
@@ -187,9 +186,4 @@ export async function endMoodleImportImpl(
     },
   );
   return count;
-}
-
-/** The Moodle deadlines in a list of plan deadlines (what /syllabi shows as imported). */
-export function moodleDeadlinesOf(deadlines: readonly StudentDeadline[]): StudentDeadline[] {
-  return deadlines.filter((deadline) => deadline.origin === "moodle");
 }

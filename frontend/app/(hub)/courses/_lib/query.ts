@@ -1,5 +1,5 @@
 import { routes, type CoursesParams } from "@/lib/routes";
-import { isTermCode, type TermCode } from "@/lib/term";
+import type { TermCode } from "@/lib/term";
 import { CatalogQuerySchema, type CatalogQuery, type MeetingDay } from "@/lib/types/catalog";
 
 /**
@@ -150,10 +150,4 @@ export const TIME_OPTIONS: readonly { value: string; label: string }[] = (() => 
 /** The label of a time value, or the value itself when it is not on the half-hour list. */
 export function timeLabel(value: string): string {
   return TIME_OPTIONS.find((option) => option.value === value)?.label ?? value;
-}
-
-/** A term code from a param, else null. */
-export function termParam(value: string | string[] | undefined): TermCode | null {
-  const first = Array.isArray(value) ? value[0] : value;
-  return first && isTermCode(first) ? first : null;
 }

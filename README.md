@@ -3,52 +3,119 @@
 **A college and career planner for Davidson College students.**
 
 MakeItSo started at hack@DAVIDSON 2026. The goal is one place for what is scattered today across Handshake,
-WildcatSync, Davidson One, RateMyProfessors and email: the course catalog, a four-year plan, careers, verified
-alumni and campus events.
+WildcatSync, Davidson One, RateMyProfessors and email: the course schedule, a four-year plan, careers and campus
+events.
 
-> **Status: being rebuilt.** The hackathon version is being replaced on a tested foundation (Next.js 16, React 19,
-> Mongoose 9, Anthropic Claude for AI features). Right now the app has the landing page, sign-up/sign-in and the
-> signed-in shell with every page in place (Today, Courses, My plan, Careers, Events, Alumni, Profile). Those
-> pages say what they will show; the course catalog, plan, careers, alumni and events data arrive in the next waves.
-> Degree requirement information in the app is a planning aid: always verify in Degree Works and with your advisor.
+> **Status: live** at https://make-it-so.vercel.app; signing up needs an @davidson.edu address. The hackathon
+> version has been replaced by a tested rewrite (Next.js 16, React 19, Mongoose 9, Anthropic Claude for the optional
+> AI features). What each page does, and which parts sit behind a switch, is listed below.
+> MakeItSo is an independent student project, not a Davidson College service: the College does not run, review or
+> endorse it. Degree requirement information in the app is a planning aid: always verify in Degree Works and with
+> your advisor.
+
+---
+
+## What it does today
+
+Signed-in pages:
+
+- **Today**: the day's classes from the student's plan, "Due for you" (their own deadlines and the Registrar's
+  dates, downloadable as a one-off calendar file, `.ics`), this week's campus events (while Events is on), upcoming
+  office programs and quick links.
+- **Courses**: search of Davidson's course schedule by department, requirement, meeting time and open seats; a page
+  per course and term with its sections, seats and the requirements it fills.
+- **My plan**: next semester's WebTree list (ranked choices and alternates, time conflicts, a week grid, a print
+  view), a four-year plan with a requirement tracker, summers, and a printable appointment prep sheet
+  (`/plan/prep`) in a version for an advisor and one for the Matthews Center. The tracker counts credits and
+  Davidson's general graduation requirements only; majors, minors and GPA are not checked, and it is not a degree
+  audit.
+- **Syllabi**: class deadlines for the plan, from a pasted syllabus (AI finds the dates and the student reviews
+  them; the pasted text is not stored) or from the student's own Moodle calendar link (`MOODLE_IMPORT_ENABLED`).
+- **Careers** (`FEATURE_CAREERS`): curated career paths with the Davidson courses, programs and office resources
+  connected to each; the paths a student chose come first, under "Your paths".
+- **Events** (`FEATURE_EVENTS`): the campus calendars in one list.
+- **Profile**: account, academics, interests, AI consent, and "your data" (download or delete everything stored).
+
+Behind a switch (the defaults are in the environment table below; a deployment may set them differently):
+
+- **Alumni** (`FEATURE_ALUMNI`, with Careers on): a directory compiled from public sources, each fact with its
+  source, shown only to accounts with a verified @davidson.edu mailbox. While the switch is off the directory
+  answers 404 and career pages carry "Find Davidson alumni" instead: plain links to Davidson's own alumni
+  channels, with no person listed.
+- **Davidson Connect preview** (`FEATURE_ALUMNI_PREVIEW`, `/alumni/preview`): fictional sample profiles, marked
+  "Sample" on every card. MakeItSo has no Davidson Connect data and no connection to it.
+- **RateMyProfessors ratings** (`RMP_ENABLED`): beside an instructor matched by full name: the rating, the number
+  of ratings, difficulty, "would take again", tag counts and a link to the profile. No review text is stored or
+  shown. While the switch is off nothing is read from RateMyProfessors and no rating is shown. AI summaries of
+  reviews are a separate switch (`RMP_SUMMARIES_ENABLED`, default off).
+- **AI features** (`AI_ENABLED`): a course's "About" summary, plan suggestions, career plans and summer picks,
+  syllabus deadlines, and cold-email drafts to a listed alumnus (only while Alumni is on). Off for each student
+  until they turn it on in Profile and confirm they are 18 or older, and limited to verified @davidson.edu
+  accounts (see `AI_ALLOW_UNVERIFIED` below); every output is marked "AI · verify with your advisor".
+- **"With Davidson's support"** (`FEATURE_ROADMAP`, `/proposed`, default off): one page of words that sets what is
+  live beside what is proposed. Nothing on its "proposed" side is built or agreed.
+
+Public pages: the landing page, `/privacy`, `/sources` (every source, how and when it is read, and each Davidson
+office's listing) and `/staff` (for Davidson faculty and staff, with the accessibility statement).
+
+## Data sources
+
+The app's own account of this is the `/sources` page (`frontend/app/(marketing)/sources`), which follows the same
+switches. In short:
+
+| Source                                                        | How it is read                                                              |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Course schedule                                               | Davidson's public course API (api.davidson.edu), no sign-in, kept as a copy |
+| Majors and minors                                             | The public data interface of Davidson's online catalog (Acalog)             |
+| Campus events (WildcatSync, Hurt Hub, Library, Events Digest) | Each one's public calendar or archive feed                                  |
+| The Davidsonian and davidson.edu news                         | Public news feeds: read and stored, but no page shows them yet              |
+| Academic calendar, graduation requirements, office programs   | Typed in by hand from Davidson's public pages, each entry with its page     |
+| RateMyProfessors                                              | One search of its website (it publishes no API); see the switch above       |
+| Moodle                                                        | Only a student's own calendar link, stored encrypted; never a password      |
+| Handshake, Davidson One, Athletics                            | Links only; nothing is read from them                                       |
+| The plan                                                      | Typed by the student; nothing comes from Banner or Degree Works; no grades  |
+| AI text                                                       | Written on request by Anthropic's Claude; not information from Davidson     |
 
 ---
 
 ## Tech stack
 
-| Layer         | Technology                                                                              |
-| ------------- | --------------------------------------------------------------------------------------- |
-| App           | Next.js 16 (App Router, Turbopack) · React 19 · TypeScript 5.9 (strict)                 |
-| UI            | Tailwind CSS 4 (design tokens) · Radix UI primitives · lucide-react · sonner            |
-| Auth          | NextAuth.js v4 (email + password credentials, JWT sessions)                             |
-| Data          | MongoDB + Mongoose 9                                                                    |
-| AI            | Anthropic Claude via `@anthropic-ai/sdk` (being wired up; `AI_PROVIDER=mock` for tests) |
-| External data | Davidson College public course API, RateMyProfessors                                    |
-| Tests         | Vitest + Testing Library · mongodb-memory-server · Playwright                           |
-| Hosting       | Vercel (Root Directory = `frontend`)                                                    |
+| Layer         | Technology                                                                      |
+| ------------- | ------------------------------------------------------------------------------- |
+| App           | Next.js 16 (App Router, Turbopack) · React 19 · TypeScript 5.9 (strict)         |
+| UI            | Tailwind CSS 4 (design tokens) · Radix UI primitives · lucide-react · sonner    |
+| Auth          | NextAuth.js v4 (email + password credentials, JWT sessions)                     |
+| Data          | MongoDB + Mongoose 9                                                            |
+| AI            | Anthropic Claude via `@anthropic-ai/sdk` (`AI_PROVIDER=mock` for tests and e2e) |
+| External data | See "Data sources" above; every outside call goes through `fetchExternal`       |
+| Tests         | Vitest + Testing Library · mongodb-memory-server · Playwright                   |
+| Hosting       | Vercel (Root Directory = `frontend`)                                            |
 
 ## Project structure
 
 ```
 MakeItSo/
-├── .github/workflows/ci.yml   CI: npm ci → typecheck → lint → format → test → build → CSS and JS checks → e2e,
+├── .github/workflows/ci.yml   CI: npm ci → typecheck → lint → format → test → build → CSS check → JS check → e2e,
 │                              and the production dependency audit as a job of its own
 ├── .nvmrc                     Node 24
 └── frontend/                  the Next.js app
     ├── proxy.ts               request proxy: passes the requested path to layouts, so a signed-out deep link
     │                          goes to /login?callbackUrl=<path> and back
     ├── app/
-    │   ├── page.tsx           landing page
     │   ├── (auth)/            /login, /register, /verify (mailbox code), /forgot-password
-    │   ├── (marketing)/       public information pages: /privacy, /sources (every source, how and when it
-    │   │                      is read; each Davidson office's listing at /sources/<office>), /staff (for
-    │   │                      Davidson faculty and staff)
+    │   ├── (marketing)/       the landing page (page.tsx) and the public information pages: /privacy,
+    │   │                      /sources (every source, how and when it is read; each Davidson office's
+    │   │                      listing at /sources/<office>), /staff (for Davidson faculty and staff)
+    │   ├── onboarding/        /onboarding: "Set up your account", the first run after sign-up
     │   ├── (hub)/             signed-in pages in the AppShell (layout requires a session): /today,
     │   │                      /courses, /courses/[term]/[code], /plan, /plan/prep (the appointment prep
-    │   │                      sheet), /careers, /careers/[slug], /events, /alumni, /profile, /proposed
-    │   │                      ("With Davidson's support", behind FEATURE_ROADMAP)
+    │   │                      sheet), /syllabi, /careers, /careers/[slug], /events, /alumni,
+    │   │                      /alumni/preview (sample data, behind FEATURE_ALUMNI_PREVIEW), /profile,
+    │   │                      /proposed ("With Davidson's support", behind FEATURE_ROADMAP)
+    │   ├── design/            /design: the component reference (404 in production builds)
     │   ├── globals.css        design tokens (the only place raw colours live)
-    │   └── api/               route handlers, all built with defineRoute (auth, register, profile, search)
+    │   └── api/               route handlers, all built with defineRoute: account, ai, auth, catalog, cron,
+    │                          events, me, moodle, plan, profile, programs, ratings, search, syllabi
     ├── server/                server-only modules
     │   ├── env.ts             zod-validated environment, read lazily, with production checks
     │   ├── db.ts              lazy MongoDB connection (getDb), sanitizeFilter on
@@ -62,7 +129,14 @@ MakeItSo/
     │   ├── account/           per-user data registry for export and account deletion (incl. the student's
     │   │                      own rows in the hackathon-era collections)
     │   ├── catalog/ programs/ rmp/ feeds/ content/   the live course catalog, Acalog majors and minors,
-    │   │                      ratings, campus feeds and curated content; plan/ is a typed stub until it lands
+    │   │                      ratings, campus feeds and curated content
+    │   ├── plan/              the plan service: items, the requirement tracker, conflicts, the WebTree list,
+    │   │                      deadlines, summers
+    │   ├── syllabi/ moodle/   deadlines from a pasted syllabus; the Moodle calendar import
+    │   ├── today/             what the Today page shows
+    │   ├── calendar-file/     the .ics download (GET /api/plan/calendar)
+    │   ├── ai/                the AI layer: access and consent, quotas and the daily budget, the shared
+    │   │                      cache, prompts, output checks, the mock provider
     │   └── search/            global search over pluggable providers
     ├── components/ui/         UI primitives (Button, Card, SourceNote, CourseCode, Dialog, ...)
     ├── components/app/        AppShell: TopBar, Sidebar, source notice, BottomTabs, theme, user menu
@@ -151,7 +225,19 @@ cp .env.example .env.local   # then fill in the values below
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and create an account.
+Open [http://localhost:3000](http://localhost:3000) and create an account: sign-up takes an @davidson.edu address,
+and with the development default `MAIL_PROVIDER=console` the verification code is printed in the server log.
+
+**First data.** A new database fills as pages are opened: a term's course schedule on its first read, the campus
+feeds when Today or Events is opened, and majors and minors from a checked-in snapshot. Two things arrive only with
+the scheduled jobs (see "Deploying to Vercel"): the RateMyProfessors roster, and the backfill of past terms that
+"Other terms" on a course page reads.
+Locally, set `CRON_SECRET` in `.env.local` and call them once by hand:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/rmp
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/catalog
+```
 
 ### Environment variables
 
@@ -221,18 +307,33 @@ server log naming the variable; it never fails the build.
 
 ### Scripts (run in `frontend/`)
 
-| Command             | What it does                                                                     |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `npm run dev`       | Development server on port 3000                                                  |
-| `npm run build`     | Production build (needs no environment variables)                                |
-| `npm run check:css` | After a build: no font size below 12px, and CSS under 80 KB gzipped              |
-| `npm start`         | Serve the production build                                                       |
-| `npm run typecheck` | Generate Next.js route types, then `tsc --noEmit`                                |
-| `npm run lint`      | ESLint 9 (flat config: `eslint.config.mjs`)                                      |
-| `npm run format`    | Prettier (with the Tailwind class sorter); `npm run format:check` to verify only |
-| `npm test`          | Vitest unit + integration tests (`tests/**/*.test.ts[x]`)                        |
-| `npm run test:e2e`  | Playwright end-to-end tests against `next build && next start -p 3210`           |
-| `npm run test:ux`   | Only the UI budgets (`tests/e2e/ux`): target-versus-actual tables, axe, overflow |
+| Command              | What it does                                                                     |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`        | Development server on port 3000                                                  |
+| `npm run build`      | Production build (needs no environment variables)                                |
+| `npm run check:css`  | After a build: no font size below 12px, and CSS under 80 KB gzipped              |
+| `npm run check:js`   | After a build: first-load JS of the key pages under 200 KB gzipped (see below)   |
+| `npm start`          | Serve the production build                                                       |
+| `npm run typecheck`  | Generate Next.js route types, then `tsc --noEmit`                                |
+| `npm run lint`       | ESLint 9 (flat config: `eslint.config.mjs`)                                      |
+| `npm run format`     | Prettier (with the Tailwind class sorter); `npm run format:check` to verify only |
+| `npm test`           | Vitest unit + integration tests (`tests/**/*.test.ts[x]`)                        |
+| `npm run test:watch` | The same tests in watch mode                                                     |
+| `npm run test:e2e`   | Playwright end-to-end tests against `next build && next start -p 3210`           |
+| `npm run test:ux`    | Only the UI budgets (`tests/e2e/ux`): target-versus-actual tables, axe, overflow |
+
+**JS budget.** `npm run check:js` (`scripts/check-built-js.mjs`) reads the build's own bundle statistics and fails
+when the first-load JavaScript of /today, /courses, /courses/[term]/[code] or /plan is over 200 KB gzipped. /plan has
+a temporary ceiling of 201 KB in that script and sits just under it: code that /plan loads up front has no room to
+grow until the ceiling is removed.
+
+**Operations scripts** (in `frontend/scripts`, run by hand by the owners, never by CI; each file's header has the
+exact command and what it writes):
+
+- `migrate-plans.ts`: optional bulk conversion of hackathon-era plans; a dry run unless `--apply` is given.
+- `flag-legacy-accounts.ts`: marks accounts created before a cutoff date as legacy; a dry run unless `--apply`.
+- `ai-smoke.ts`: one real request per AI feature against the Claude API (costs tokens; `--dry-run` sends nothing).
+- `rmp-tags-smoke.ts`: a few read-only requests to RateMyProfessors to check its tag list; stores nothing.
 
 ### Tests
 
@@ -256,9 +357,10 @@ server log naming the variable; it never fails the build.
   mismatch.
 
 CI (`.github/workflows/ci.yml`) runs all of the above on every pull request, on pushes to `main` and once a day on
-`main` (so a failure that needs no commit, such as a fixture date the calendar has passed, shows within a day).
-`npm audit --omit=dev --audit-level=high` runs beside it as a job of its own: a new advisory fails that check
-alone, and the tests still run. It needs no secrets.
+`main` (so a failure that needs no commit, such as a fixture date the calendar has passed, shows within a day):
+typecheck, lint, the format check, the unit tests, the build, `check:css`, `check:js` and then the end-to-end
+tests. `npm audit --omit=dev --audit-level=high` runs beside it as a job of its own: a new high or critical
+advisory in a production dependency fails that check alone, and the tests still run. It needs no secrets.
 
 **Known dev-only advisories.** The production audit (`npm audit --omit=dev`) reports nothing. A full `npm audit`
 (dev dependencies included, last read 2026-11-30) reports two packages that never ship to users and never see request input:
@@ -295,5 +397,10 @@ stale data in the background, so the jobs only keep data warm. On the Pro plan y
 
 The current and registration terms also refresh in the background on reads (every 15 minutes), so the catalog job
 matters most for past terms: "Other terms" availability and the first ingest of a new deployment.
+
+Two more cron routes exist and are **not scheduled**: `/api/cron/ai` (fills the shared course "About" summaries of
+the registration term) and `/api/cron/ai/professor-summaries` (the review summaries behind `RMP_SUMMARIES_ENABLED`).
+They run only when someone calls them with the cron bearer. Until `/api/cron/ai` has run, the first student to open
+a course's "About" panel generates it, which counts against that student's daily AI allowance.
 
 Production: https://make-it-so.vercel.app

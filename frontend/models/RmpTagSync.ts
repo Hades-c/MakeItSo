@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 /**
  * The last run of the RateMyProfessors tag counts (server/rmp/tags.ts), collection `rmptagsyncs`, one document
@@ -36,7 +31,6 @@ const RmpTagSyncSchema = new Schema(
 RmpTagSyncSchema.index({ key: 1 }, { unique: true });
 
 export type RmpTagSyncDoc = InferSchemaType<typeof RmpTagSyncSchema>;
-export type RmpTagSyncDocument = HydratedDocument<RmpTagSyncDoc>;
 
 const RmpTagSync: Model<RmpTagSyncDoc> =
   (mongoose.models.RmpTagSync as Model<RmpTagSyncDoc> | undefined) ??

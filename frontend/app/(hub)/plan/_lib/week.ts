@@ -1,6 +1,6 @@
 import type { WeekGridBlock } from "@/components/domain/week-grid";
 import { clockLabel, parseClock } from "@/components/domain/time-geometry";
-import { DAY_NAMES, joinDayNames, type WeekDay } from "@/components/domain/week-days";
+import { joinDayNames, type WeekDay } from "@/components/domain/week-days";
 import type { Meeting } from "@/lib/types/catalog";
 import type { ScheduleConflict, WebTreeList } from "@/lib/types/plan";
 
@@ -176,9 +176,4 @@ function lowerFirst(text: string): string {
   return /^(Choice|Alternate)\b/.test(text)
     ? `${text.charAt(0).toLowerCase()}${text.slice(1)}`
     : text;
-}
-
-/** "Monday" for a day letter (screen-reader text). */
-export function dayName(day: WeekDay): string {
-  return DAY_NAMES[day].long;
 }

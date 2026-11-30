@@ -181,7 +181,6 @@ export type SummerActivity = z.infer<typeof SummerActivitySchema>;
  * (/syllabi), or imported from their Moodle calendar feed (server/moodle; source tag "course-site", "Moodle").
  */
 export const DeadlineOriginSchema = z.enum(["manual", "syllabus", "moodle"]);
-export type DeadlineOrigin = z.infer<typeof DeadlineOriginSchema>;
 
 /** A student-entered deadline (Due soon on Today). */
 export const StudentDeadlineSchema = z.object({

@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 import { MEETING_DAYS, REQ_CODES } from "@/lib/types/catalog";
 
 /**
@@ -110,7 +105,6 @@ CatalogSectionSchema.index({ courseCode: 1, termCode: 1 });
 CatalogSectionSchema.index({ canonicalCode: 1, termCode: 1 });
 
 export type CatalogSectionDoc = InferSchemaType<typeof CatalogSectionSchema>;
-export type CatalogSectionDocument = HydratedDocument<CatalogSectionDoc>;
 
 const CatalogSection: Model<CatalogSectionDoc> =
   (mongoose.models.CatalogSection as Model<CatalogSectionDoc> | undefined) ??

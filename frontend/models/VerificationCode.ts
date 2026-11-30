@@ -1,9 +1,4 @@
-import mongoose, {
-  type HydratedDocument,
-  type InferSchemaType,
-  type Model,
-  Schema,
-} from "mongoose";
+import mongoose, { type InferSchemaType, type Model, Schema } from "mongoose";
 
 /**
  * One-time e-mail codes, collection `verificationcodes` (PLAN §1, §6.1 W3; owner W3). The 6-digit code is stored
@@ -57,7 +52,6 @@ VerificationCodeSchema.index({ userId: 1, purpose: 1 }, { unique: true });
 VerificationCodeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type VerificationCodeDoc = InferSchemaType<typeof VerificationCodeSchema>;
-export type VerificationCodeDocument = HydratedDocument<VerificationCodeDoc>;
 
 const VerificationCode: Model<VerificationCodeDoc> =
   (mongoose.models.VerificationCode as Model<VerificationCodeDoc> | undefined) ??
