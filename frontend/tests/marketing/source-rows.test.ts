@@ -87,6 +87,7 @@ describe("sourceRows", () => {
       moodle: false,
       rmp: false,
       rmpSummaries: false,
+      roadmap: false,
     };
     expect(ids(everythingOff)).toEqual([
       "course-schedule",
