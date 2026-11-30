@@ -34,7 +34,8 @@ import { GRADUATION_RULES } from "@/server/content/requirements";
  *   (c) every salary, program, calendar, office and link entry has a source URL and verifiedAt, and cites the
  *       pages its text names;
  *   (d) no "best professor", difficulty or rating fields anywhere;
- *   (e) link rules: Handshake only at its base URL or a path a Davidson page publishes; no Moodle URLs.
+ *   (e) link rules: Handshake only at its base URL or a path a Davidson page publishes (its help center may be
+ *       cited as a source); no Moodle URLs.
  * Each rule is a pure check run on the real content (no problems) and on broken copies (the problem is found).
  */
 
@@ -828,11 +829,16 @@ describe("(d) no invented ratings", () => {
 
 const URL_IN_TEXT = /https:\/\/[^\s"'<>()]+[^\s"'<>().,;:]/g;
 
+const HANDSHAKE_HELP_HOST = "support.joinhandshake.com";
+
 function linkProblems(texts: readonly (readonly [path: string, text: string])[]): string[] {
   const problems: string[] = [];
   for (const [path, text] of texts) {
     for (const [raw] of text.matchAll(URL_IN_TEXT)) {
       const url = new URL(raw);
+      // Handshake's public help center is documentation, cited as a source (server/content/roadmap.ts), not a way
+      // into Handshake: the rule below is about links a student follows into the app.
+      if (url.hostname === HANDSHAKE_HELP_HOST) continue;
       if (/(^|\.)joinhandshake\.com$/.test(url.hostname)) {
         const documented = url.pathname in HANDSHAKE_DOCUMENTED_PATHS;
         if (
@@ -868,6 +874,20 @@ describe("(e) link rules", () => {
       "Handshake URL not documented by Davidson: https://davidson.joinhandshake.com/job-search?query=data at a",
       "Handshake URL with a query: https://davidson.joinhandshake.com/?q=x at b",
       "Moodle URL (out of scope, PLAN §1): https://moodle.davidson.edu/course/view.php?id=11404 at c",
+    ]);
+  });
+
+  it("lets a text cite Handshake's help center, and nothing else on a Handshake host", () => {
+    expect(
+      linkProblems([
+        [
+          "a",
+          "https://support.joinhandshake.com/hc/en-us/articles/222083748-School-Settings-External-Feeds",
+        ],
+        ["b", "https://app.joinhandshake.com/appointments"],
+      ]),
+    ).toEqual([
+      "Handshake URL not documented by Davidson: https://app.joinhandshake.com/appointments at b",
     ]);
   });
 });
