@@ -42,7 +42,7 @@
     "html-entities": "^2.6.0",
     "ical.js": "^2.2.1",
     "lucide-react": "^1.49.0",
-    "mongoose": "^9.10.3",
+    "mongoose": "^9.11.4",
     "next": "16.4.2",
     "next-auth": "4.24.15",
     "react": "~19.3.0",
