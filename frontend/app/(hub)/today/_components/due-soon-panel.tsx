@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { AlarmClock, ExternalLink, TriangleAlert } from "lucide-react";
+import { AlarmClock, Download, ExternalLink, TriangleAlert } from "lucide-react";
 import { AiChip } from "@/components/ui/ai-chip";
 import { CourseCode } from "@/components/ui/course-code";
 import { SectionCard } from "@/components/ui/section-card";
 import { runHeads, SourceNote, viaLabel } from "@/components/ui/source-tag";
+import { calendarFileApi } from "@/lib/api/calendar-file";
 import { routes } from "@/lib/routes";
 import { SOURCES } from "@/lib/sources";
 import { cn } from "@/lib/utils";
+import { CALENDAR_FILE_DAYS } from "@/server/calendar-file";
 import { loadFlags } from "@/server/features";
 import {
   buildDueSoon,
@@ -56,6 +58,11 @@ export const DUE_SOON_TITLE = "Due for you";
  *
  * A student with classes this term and no syllabus or Moodle connection gets one quiet line at the end pointing to
  * /syllabi (wantsSyllabiPointer).
+ *
+ * The card ends with "Download as calendar (.ics)": a plain download link (no script) to the calendar file
+ * (server/calendar-file, GET /api/plan/calendar: the student's own deadlines and the Registrar's dates for the
+ * next CALENDAR_FILE_DAYS days), with one line saying what is in it. Left out while the plan cannot load, since
+ * the file is made from it.
  */
 export async function DueSoonPanel({ userId, now }: { userId: string; now: Date }) {
   const [plan, profile, terms] = await Promise.all([
@@ -120,6 +127,25 @@ export async function DueSoonPanel({ userId, now }: { userId: string; now: Date 
             deadlines here
           </Link>
         </p>
+      ) : null}
+      {plan.ok ? (
+        <div
+          className={cn("text-sm", pointer ? "mt-1" : "mt-3 border-t border-line pt-1 md:pt-3")}
+          data-testid="calendar-file"
+        >
+          <a
+            href={calendarFileApi.download.path}
+            download
+            className="inline-flex min-h-11 items-center gap-1.5 font-medium link md:min-h-0"
+          >
+            <Download aria-hidden className="size-4" />
+            Download as calendar (.ics)
+          </a>
+          <p className="text-sm text-fg-2 md:mt-1">
+            Your deadlines and the Registrar’s dates for the next {CALENDAR_FILE_DAYS} days, to add
+            to your own calendar. No class times.
+          </p>
+        </div>
       ) : null}
     </SectionCard>
   );
