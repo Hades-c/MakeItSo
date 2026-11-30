@@ -33,7 +33,8 @@ export const metadata: Metadata = {
  * - A feature behind a flag is described only while it is on (ratings, the Moodle import, AI, the alumni
  *   directory, events); the page is rendered per request for that. Two things are still said while their switch
  *   is off, as the privacy notice says them: with the alumni directory off, that no directory, list or profile
- *   is shown and that career pages link the alumni channels Davidson's own pages point to; with the Moodle import
+ *   is shown, that career pages link the alumni channels Davidson's own pages point to, and that the list an
+ *   earlier version showed is still in the public source code; with the Moodle import
  *   off, that a calendar link saved earlier is still stored until the student disconnects. "No review text" is
  *   said only as far as it is true: with RMP_SUMMARIES_ENABLED (and AI) on, review text is read for one AI
  *   request, and the ratings item and the AI section say so (reviewSummariesOn, ../sources/_lib/rows.ts).
@@ -151,9 +152,16 @@ export default async function StaffPage() {
             </li>
           ) : careersOn ? (
             <li data-testid="staff-alumni-off">
-              <b>Alumni.</b> MakeItSo shows no alumni directory, no list of alumni and no alumni
-              profiles. Its career pages link to the alumni channels Davidson’s own pages point to
-              instead.
+              <p>
+                <b>Alumni.</b> MakeItSo shows no alumni directory, no list of alumni and no alumni
+                profiles. Its career pages link to the alumni channels Davidson’s own pages point to
+                instead. The list an earlier version showed is still part of MakeItSo’s public
+                source code; the{" "}
+                <Link href={`${routes.privacy()}#alumni`} className="font-semibold link">
+                  privacy notice
+                </Link>{" "}
+                says how to have an entry removed.
+              </p>
             </li>
           ) : null}
         </ul>

@@ -56,8 +56,8 @@ const LAST_UPDATED = "November 30, 2026";
  *     cold-email drafts use. Off, the section says that no alumni directory, list or profile is shown (never
  *     "no information about any graduate": program and fund names shown to students carry graduates' names and
  *     class years, as their offices publish them) and that career pages only link the channels Davidson's own
- *     pages point to (server/content/alumni-channels.ts), and still says how a person listed earlier asks for
- *     removal;
+ *     pages point to (server/content/alumni-channels.ts), and still says that the list an earlier version showed
+ *     is in the public source code (it is, whatever the switch) and how a person on it asks for removal;
  *   - MOODLE_IMPORT_ENABLED: on, how the import works, in the present tense; off, that it is not available, what
  *     an earlier connection still holds, and how to remove it. The "what we store" and retention rows about the
  *     saved link stay in both states, because a link saved earlier is still stored until the student disconnects;
@@ -452,8 +452,10 @@ export default async function PrivacyPage() {
                 {careersOn
                   ? "It shows no list of alumni and no alumni profiles. Its career pages link to the alumni channels Davidson’s own pages point to instead. "
                   : "It shows no list of alumni and no alumni profiles. "}
-                If an earlier version of MakeItSo listed you and you have a question or want
-                something removed, contact us (below).
+                The list an earlier version of MakeItSo showed, compiled from public sources, is
+                still part of MakeItSo&apos;s source code, which is public on GitHub. If you are on
+                that list and have a question or want your entry removed or corrected, contact us
+                (below) and we will remove or fix it.
               </p>
             )}
             {alumniPreviewOn ? (

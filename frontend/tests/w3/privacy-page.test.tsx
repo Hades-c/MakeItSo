@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PrivacyPage from "@/app/(marketing)/privacy/page";
@@ -232,8 +234,10 @@ describe("/privacy", () => {
     render(await PrivacyPage());
     const alumni = document.getElementById("alumni")!.closest("section")!;
     expect(screen.getByTestId("privacy-alumni-off")).toHaveTextContent(
-      "MakeItSo shows no alumni directory. It shows no list of alumni and no alumni profiles. Its career pages link to the alumni channels Davidson’s own pages point to instead. If an earlier version of MakeItSo listed you and you have a question or want something removed, contact us (below).",
+      "MakeItSo shows no alumni directory. It shows no list of alumni and no alumni profiles. Its career pages link to the alumni channels Davidson’s own pages point to instead. The list an earlier version of MakeItSo showed, compiled from public sources, is still part of MakeItSo's source code, which is public on GitHub. If you are on that list and have a question or want your entry removed or corrected, contact us (below) and we will remove or fix it.",
     );
+    // Switched off on the site is not removed from the repository: the list is still a file of it.
+    expect(existsSync(path.join(process.cwd(), "server/content/alumni.ts"))).toBe(true);
     // Never the absolute: program and fund names shown to students carry graduates' names and class years.
     expect(document.body.textContent).not.toMatch(/no information about any graduate/i);
     expect(alumni).not.toHaveTextContent(
@@ -264,7 +268,7 @@ describe("/privacy", () => {
     expect(ai).toMatch(/class year and career interests ;|class year and career interests;/);
     expect(ai).not.toMatch(/career plans|summer picks|cold-email/);
     expect(screen.getByTestId("privacy-alumni-off")).toHaveTextContent(
-      "MakeItSo shows no alumni directory. It shows no list of alumni and no alumni profiles. If an earlier version",
+      "MakeItSo shows no alumni directory. It shows no list of alumni and no alumni profiles. The list an earlier version",
     );
     expect(screen.queryByTestId("privacy-alumni-preview")).toBeNull();
   });
@@ -409,10 +413,10 @@ describe("/privacy", () => {
         // /sources and /staff. Internal, Restricted and Confidential college data. What the code stores and
         // sends, said as it is (every plan status and no letter grades, deadlines from a syllabus, the 30-day
         // sign-in record, AI use counts and reports, what deletion leaves, the alumnus fields of a cold-email
-        // draft, the alumni list in the public source code, hosting on
+        // draft, the alumni list in the public source code in either state of the directory, hosting on
         // Vercel) and the footer's "not a Davidson College service". One notice date, so one line.
         date: "November 30, 2026",
-        sha256: "5510b306e57cb84eddd42daa8803b78dfb61eee960ab8a9d95ede39574b11179",
+        sha256: "bf6a1fe3a0cf3b8bd237cec756134949bc7468d43933fd54ab69875bc645cce0",
       },
     ];
     expect(new Set(WORDINGS.map((w) => w.date)).size).toBe(WORDINGS.length);

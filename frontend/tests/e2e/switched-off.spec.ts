@@ -86,6 +86,10 @@ test("the privacy notice describes only what is switched on", async ({ page }) =
   await expect(page.getByTestId("privacy-alumni-off")).toContainText(
     "MakeItSo shows no alumni directory. It shows no list of alumni and no alumni profiles.",
   );
+  // Off on the site, still a file of the public repository: the notice says so, and how to be removed.
+  await expect(page.getByTestId("privacy-alumni-off")).toContainText(
+    "is still part of MakeItSo's source code, which is public on GitHub.",
+  );
   await expect(body).not.toContainText("no information about any graduate");
   // No mail provider here: every sentence about email says that none is sent, none describes it as current
   // or as about to be turned on.
@@ -209,6 +213,9 @@ test("the information pages send corrections to the published address and descri
   await expect(page.getByTestId("staff-ratings")).toHaveCount(0);
   await expect(page.getByTestId("staff-alumni-off")).toContainText(
     "MakeItSo shows no alumni directory, no list of alumni and no alumni profiles.",
+  );
+  await expect(page.getByTestId("staff-alumni-off")).toContainText(
+    "The list an earlier version showed is still part of MakeItSo’s public source code",
   );
   await expect(page.getByTestId("staff-moodle-off")).toContainText(
     "the import is switched off, so nobody can connect a Moodle calendar and MakeItSo reads none.",

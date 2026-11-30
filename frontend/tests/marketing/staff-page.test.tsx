@@ -198,8 +198,12 @@ describe("/staff", () => {
     render(await StaffPage());
     expect(screen.queryByTestId("staff-alumni")).toBeNull();
     expect(screen.getByTestId("staff-alumni-off")).toHaveTextContent(
-      "Alumni. MakeItSo shows no alumni directory, no list of alumni and no alumni profiles. Its career pages link to the alumni channels Davidson’s own pages point to instead.",
+      "Alumni. MakeItSo shows no alumni directory, no list of alumni and no alumni profiles. Its career pages link to the alumni channels Davidson’s own pages point to instead. The list an earlier version showed is still part of MakeItSo’s public source code; the privacy notice says how to have an entry removed.",
     );
+    // Off on the site is not gone from the repository (server/content/alumni.ts): said, with the way to removal.
+    expect(
+      within(screen.getByTestId("staff-alumni-off")).getByRole("link", { name: "privacy notice" }),
+    ).toHaveAttribute("href", "/privacy#alumni");
     // Not the absolute: program and fund names shown to students name graduates with their class years.
     expect(document.body.textContent).not.toMatch(/no information about any graduate/i);
     expect(PROGRAMS.some((program) => /’\d{2}\b|'\d{2}\b/.test(program.name))).toBe(true);
