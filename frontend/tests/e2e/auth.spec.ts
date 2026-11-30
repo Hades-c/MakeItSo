@@ -167,6 +167,8 @@ test("register, set up straight away, verify with the e-mailed code, sign out, a
   await page.getByRole("button", { name: /Account menu/ }).click();
   await expect(page.getByTestId("hub-user-email")).toHaveText(email);
   await page.keyboard.press("Escape");
+  // Gone before the avatar is pressed again: a press while the menu is still closing does not reopen it.
+  await expect(page.getByRole("menu")).toHaveCount(0);
   await signOutFromMenu(page);
 
   await page.getByLabel("Email").fill(email);
