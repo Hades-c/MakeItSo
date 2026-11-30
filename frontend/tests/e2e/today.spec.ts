@@ -152,7 +152,7 @@ test("today: the headline, timeline, strip and panels for a student with section
     await expect(page.getByTestId("due-for-you-line")).toHaveText(
       "2 due for you in the next two weeks",
     );
-    await expect(page.getByTestId("due-for-you-line")).toHaveAttribute("href", "#due-soon");
+    await expect(page.getByTestId("due-for-you-line")).toHaveAttribute("href", "#due-soon-title");
     // Coursework: the student's course deadline only, with a line saying where the college's are.
     await dueCard.getByRole("tab", { name: /^Coursework/ }).click();
     await expect(dueCard.getByTestId("due-coursework-note")).toBeVisible();
