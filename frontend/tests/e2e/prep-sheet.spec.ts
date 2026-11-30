@@ -9,6 +9,7 @@ import {
   primaryFills,
   SAME_ORIGIN,
   seriousViolations,
+  setColorScheme,
   smallTapTargets,
 } from "./helpers";
 
@@ -293,7 +294,8 @@ test("a student with a plan: both versions, light and dark, and one Letter page 
     expect(text).not.toMatch(/\bgrades?\b/i);
 
     for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ media: "screen", colorScheme });
+      // On the loaded page: the theme has to be drawn before axe reads its colours (helpers.ts).
+      await setColorScheme(page, colorScheme);
       await checkPage(page, `${audience}, ${colorScheme}`);
       await attachScreenshot(page, testInfo, `${audience}-${colorScheme}`);
     }
