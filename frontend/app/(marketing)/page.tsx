@@ -46,8 +46,9 @@ function features(claims: LandingClaims): Feature[] {
       icon: MapIcon,
       title: "My plan",
       // Says exactly what is checked: the tracker covers the general graduation requirements, never a major,
-      // a minor or GPA (components/domain/requirement-slots.tsx REQUIREMENTS_SCOPE).
-      body: "Lay out all eight semesters and track your credits and Davidson’s general graduation requirements. Majors, minors and GPA are not checked: Degree Works is the official audit.",
+      // a minor or GPA (components/domain/requirement-slots.tsx REQUIREMENTS_SCOPE, whose words about Degree
+      // Works these are).
+      body: "Lay out all eight semesters and track your credits and Davidson’s general graduation requirements. Majors, minors and GPA are not checked: Degree Works is the college’s degree audit.",
     },
     ...(claims.careers
       ? [
@@ -193,8 +194,8 @@ export default async function HomePage() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-fg-3 md:flex-row md:justify-between md:px-6">
           <span>
-            An independent student project, not an official Davidson College service. Started at
-            hack@DAVIDSON 2026.
+            An independent student project, not a Davidson College service. Started at hack@DAVIDSON
+            2026.
           </span>
           <span>Always confirm requirements with your advisor and in Degree Works.</span>
         </div>

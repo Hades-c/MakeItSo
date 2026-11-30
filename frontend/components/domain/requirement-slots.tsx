@@ -12,10 +12,15 @@ export type RequirementStatus = "done" | "this-term" | "planned" | "open";
  * Cultural Diversity, JEC, writing, language, PE) from the Academic Regulations of the verified catalog years
  * (server/content/requirements.ts CATALOG_YEARS; the tracker's own note names the edition used), and nothing
  * about a major or minor, grades or GPA (MakeItSo stores no grades), waivers or substitutions.
+ *
+ * Degree Works is named in the Registrar's own words ("DegreeWorks is a web-based advising tool and electronic
+ * degree audit program", davidson.edu/offices-and-services/registrar/student-schedules-grades-adddrop/degreeworks,
+ * read 2026-11-30). MakeItSo does not call it "official": that page does not, and the word is the Registrar's to
+ * use.
  */
 export const REQUIREMENTS_SCOPE = {
   lead: "Not a degree audit.",
-  body: "MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the official audit.",
+  body: "MakeItSo checks Davidson’s general graduation requirements only, not your major or minor, GPA, waivers or substitutions. Degree Works is the college’s degree audit.",
 } as const;
 
 export interface RequirementSlot {
