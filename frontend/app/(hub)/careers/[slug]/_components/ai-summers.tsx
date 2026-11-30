@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Info, Sparkles } from "lucide-react";
 import { AiChip } from "@/components/ui/ai-chip";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { callApi } from "@/lib/api/client";
 import { aiEndpoints } from "@/lib/api/endpoints";
@@ -18,8 +19,8 @@ import { aiFailureCopy, AiNotice, REGENERATION_HINT, type AiStepLinks } from "./
  * through callApi. The AI only chose options by id and wrote the outlook, each pick's "why" and its next step:
  * those are the AI's words and carry the AI chip. Everything else a pick shows (its name and page, who runs it,
  * who it is for, its timing or deadlines, when MakeItSo checked it) is the content's, attached by the server
- * (server/ai/summer-catalog.ts), and is said as the Summers card says it: the row's "via" note (once per run) and
- * the "For" / "Timing" lines. No picks means the AI found nothing that fits: the panel says so, with the outlook
+ * (server/ai/summer-catalog.ts), and is said as the Summers card says it: the row's "via" note (once per run), the
+ * "For" / "Timing" lines and the "Passed" beside deadlines that are behind us. No picks means the AI found nothing that fits: the panel says so, with the outlook
  * and a pointer to the Matthews Center, instead of a padded list.
  *
  * Every failure kind gets its words and next step (ai-result.tsx); a gate failure known when the page rendered
@@ -179,7 +180,18 @@ function PicksView({
                   {pick.option.timing ? (
                     <>
                       <dt className="font-semibold text-fg">{pick.option.timing.label}</dt>
-                      <dd className="min-w-0 text-fg-2">{pick.option.timing.text}</dd>
+                      <dd className="min-w-0 text-fg-2">
+                        {pick.option.timing.text}
+                        {pick.option.deadlinePassed ? (
+                          // As the Summers card above says it (career-activities.tsx).
+                          <>
+                            {" "}
+                            <Badge variant="neutral" data-testid="deadline-passed">
+                              Passed
+                            </Badge>
+                          </>
+                        ) : null}
+                      </dd>
                     </>
                   ) : null}
                 </dl>

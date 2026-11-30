@@ -43,8 +43,9 @@ import { programNames } from "@/server/programs";
  * Grounding (binding, docs/CONTRACTS.md "AI wire format"): the model may only name options of the sourced catalog
  * (server/ai/summer-catalog.ts) by id. A pick with an unknown id, a repeated id or no usable "why" is dropped;
  * more than 30% dropped makes the answer invalid (one retry, never cached). The answer stores only ids and the
- * model's text; every fact the student sees about an option (name, page, who it is for, timing, source) is
- * attached from the CURRENT content when the answer is served, and an id the content no longer has is left out.
+ * model's text; every fact the student sees about an option (name, page, who it is for, timing, whether its
+ * deadlines have passed, source) is attached from the CURRENT content when the answer is served, and an id the
+ * content no longer has is left out.
  * No picks is an answer ("nothing fits well"), as long as the outlook survived the checks.
  *
  * The model's text (outlook, why, next step) is cleaned like the career plan's: links and Markdown removed, and
@@ -216,8 +217,10 @@ export async function generateCareerSummers(
   if (!career) throw new ApiError(404, "not_found", "There is no such career path.");
 
   const [profile, names] = await Promise.all([getProfile(userId), programNames()]);
-  const catalog = summerCatalog(career);
   const today = aiDay(now());
+  // With the day: an option whose deadlines are behind it says "Passed", as the Summers card does. The flag is
+  // attached when the answer is served, never stored, and is not part of what the model reads or of the hash.
+  const catalog = summerCatalog(career, undefined, today);
   const data: CareerSummersData = {
     catalog: { today, career: careerPayload(career), options: optionPayloads(catalog) },
     profile: careerSummersProfilePayload(profile, names, today),

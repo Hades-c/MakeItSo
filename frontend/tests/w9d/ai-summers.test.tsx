@@ -155,6 +155,44 @@ describe("AiSummersPanel", () => {
     });
   });
 
+  it('says "Passed" beside a pick\'s deadlines when they are behind us, as the Summers card does', async () => {
+    const DIW: SummerOption = {
+      ...BUTNER,
+      id: "program:davidson-in-washington-diw",
+      name: "Davidson in Washington (DIW)",
+      timing: { label: "Deadlines", text: "Friday, November 6, 2026 by 5 p.m." },
+      deadlinePassed: true,
+    };
+    const OPEN: SummerOption = {
+      ...BUTNER,
+      timing: { label: "Deadlines", text: "Friday, March 5, 2027" },
+      deadlinePassed: false,
+    };
+    stubFetch((url) =>
+      url.pathname === "/api/ai/career-summers"
+        ? ok({
+            outlook: SUMMERS.outlook,
+            picks: [
+              { option: DIW, why: "It pairs an internship with a seminar.", nextStep: null },
+              { option: OPEN, why: "It funds an internship in any field.", nextStep: null },
+              { option: REU, why: "Research builds skills.", nextStep: null },
+            ],
+          })
+        : undefined,
+    );
+    panel();
+    await userEvent.click(screen.getByRole("button", { name: "Suggest summers for me" }));
+    const picks = within(await screen.findByTestId("ai-summers-result")).getAllByTestId(
+      "ai-summer-pick",
+    );
+    const facts = within(picks[0]!).getByTestId("ai-summer-facts");
+    expect(facts).toHaveTextContent("Friday, November 6, 2026 by 5 p.m. Passed");
+    expect(within(facts).getByTestId("deadline-passed")).toHaveTextContent("Passed");
+    // A deadline still ahead, and an option that carries no flag at all, say nothing.
+    expect(within(picks[1]!).queryByTestId("deadline-passed")).toBeNull();
+    expect(within(picks[2]!).queryByTestId("deadline-passed")).toBeNull();
+  });
+
   it("says when nothing fits, with the outlook and the Matthews Center, instead of a list", async () => {
     stubFetch((url) =>
       url.pathname === "/api/ai/career-summers"

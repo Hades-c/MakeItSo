@@ -190,6 +190,11 @@ export const SummerOptionSchema = z.object({
   runBy: z.string(),
   verifiedAt: IsoDateSchema,
   onThisPage: z.boolean(),
+  /**
+   * An office program whose pinned deadline days are all before the Davidson day the answer was served on (the
+   * Summers card's "Passed", careers/_lib/activities.ts); left out or false otherwise.
+   */
+  deadlinePassed: z.boolean().optional(),
 });
 export type SummerOption = z.infer<typeof SummerOptionSchema>;
 

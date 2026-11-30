@@ -184,6 +184,37 @@ describe("POST /api/ai/career-summers", () => {
     expect(mockAiRequests()).toHaveLength(1);
   });
 
+  it("marks a pick whose deadlines have passed on the day it is served, from the cache too", async () => {
+    await signIn();
+    const DIW = "program:davidson-in-washington-diw";
+    const passedOf = (body: Awaited<ReturnType<typeof okBody>>) =>
+      Object.fromEntries(
+        body.data.summers.picks.map((p) => [p.option.id, p.option.deadlinePassed]),
+      );
+
+    // Before its deadline (Friday, November 6, 2026): nothing is marked.
+    vi.stubEnv("FIXTURES_NOW", "2026-11-05T12:00:00-05:00");
+    const before = await okBody(await post({ careerSlug: "law" }));
+    expect(before.cached).toBe(false);
+    expect(passedOf(before)[DIW]).toBe(false);
+
+    // The same stored answer on the demo day: the flag is attached when it is served, like every other fact.
+    vi.stubEnv("FIXTURES_NOW", "2026-12-03T12:00:00-05:00");
+    const after = await okBody(await post({ careerSlug: "law" }));
+    expect(after.cached).toBe(true);
+    expect(mockAiRequests()).toHaveLength(1);
+    expect(passedOf(after)[DIW]).toBe(true);
+    // Exactly what the Summers card says about the same programs on the same day.
+    const law = getCareer("law")!;
+    const card = new Map(
+      resolveSummers(law.summer, PROGRAMS, OFFICES, "2026-12-03").map((v) => [v.key, v]),
+    );
+    for (const pick of after.data.summers.picks) {
+      const view = card.get(pick.option.id);
+      if (view) expect(pick.option.deadlinePassed, pick.option.id).toBe(view.deadlinePassed);
+    }
+  });
+
   it("treats profile text as data: injection text in interests, majors and goals never reaches the model", async () => {
     await signIn({
       raw: {
