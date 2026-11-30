@@ -52,6 +52,10 @@ describe("loadNextSemester", () => {
       "calendar:f26-schedules-available",
       "calendar:f26-adddrop-november",
       "calendar:f26-adddrop-ends",
+      "calendar:s27-adddrop-opens",
+      "calendar:s27-adddrop-week1",
+      "calendar:s27-adddrop-week2",
+      "calendar:s27-drop-deadline",
     ]);
     expect(data.deadlines.every((d) => d.source === "registrar")).toBe(true);
     // The plan's own section, from the schedule: "From your plan" adds it in one press.
