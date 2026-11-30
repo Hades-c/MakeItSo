@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { prepHref } from "@/lib/prep";
 import { routes } from "@/lib/routes";
 import * as barrel from "@/server/content";
 import { ROADMAP, ROADMAP_VERIFIED_AT, RoadmapRowSchema } from "@/server/content/roadmap";
@@ -12,6 +13,8 @@ const texts = (row: (typeof ROADMAP)[number]) => [
   row.topic,
   row.live.text,
   row.live.offText ?? "",
+  row.live.alumniOffText ?? "",
+  row.live.prepSheet?.text ?? "",
   row.proposed,
   row.ask,
   row.office,
@@ -61,6 +64,39 @@ describe("the six rows", () => {
       `${routes.profile()}#account`,
     ]);
     for (const row of ROADMAP) expect(pages.has(row.live.href), row.slug).toBe(true);
+  });
+
+  it("add the appointment prep sheet, in the office's own version, to the two rows an appointment is part of", () => {
+    expect(
+      ROADMAP.filter((row) => row.live.prepSheet !== null).map((row) => [
+        row.slug,
+        row.live.prepSheet!.audience,
+        prepHref(row.live.prepSheet!.audience),
+      ]),
+    ).toEqual([
+      ["handshake-feeds", "career", "/plan/prep?for=career"],
+      ["degree-works", "adviser", "/plan/prep"],
+    ]);
+    // What the sheet is called everywhere, and nothing about a degree audit.
+    for (const row of ROADMAP) {
+      if (row.live.prepSheet === null) continue;
+      expect(row.live.prepSheet.text, row.slug).toMatch(/^The appointment prep sheet /);
+      expect(row.live.prepSheet.text, row.slug).not.toMatch(/\b(met|on track|cleared|audit)\b/i);
+    }
+  });
+
+  it("say what career pages show for alumni in both states of the alumni directory", () => {
+    const withAlumniText = ROADMAP.filter((row) => row.live.alumniOffText !== null);
+    expect(withAlumniText.map((row) => row.slug)).toEqual(["davidson-connect"]);
+    const live = withAlumniText[0]!.live;
+    // On: MakeItSo's own directory, from public sources. Off: the card of Davidson's own channels, by its name.
+    expect(live.text).toMatch(/confirmed from public sources/);
+    expect(live.alumniOffText).toMatch(/^MakeItSo lists no alumni\./);
+    expect(live.alumniOffText).toContain("“Find Davidson alumni”");
+    // Every state says it: none of Davidson Connect's data.
+    for (const text of [live.text, live.offText, live.alumniOffText]) {
+      expect(text).toMatch(/none of Davidson Connect’s data/);
+    }
   });
 
   it("say what the live column says while the feature is off, exactly when a flag can switch it off", () => {

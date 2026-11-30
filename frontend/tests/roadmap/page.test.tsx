@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ROADMAP } from "@/server/content/roadmap";
 
@@ -96,20 +96,54 @@ describe("/proposed", () => {
     expect(screen.getAllByText("Long term, not today’s ask")).toHaveLength(1);
   });
 
-  it("links every “Live today” line to the real feature", async () => {
+  it("links every “Live today” line to the real feature, the appointment prep sheet among them", async () => {
     await open();
-    const links = rows().map((section) => {
-      const link = within(within(section).getByTestId("roadmap-live")).getByRole("link");
-      return [link.textContent, link.getAttribute("href")];
-    });
+    const links = rows().map((section) =>
+      within(within(section).getByTestId("roadmap-live"))
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    );
     expect(links).toEqual([
-      ["Open Events", "/events"],
-      ["Open Careers", "/careers"],
-      ["Open Careers", "/careers"],
-      ["Open Profile", "/profile#account"],
-      ["Open Syllabi", "/syllabi"],
-      ["Open My plan", "/plan?tab=four-year"],
+      [
+        ["Open Events", "/events"],
+        ["Prepare for an appointment (for the matthews center)", "/plan/prep?for=career"],
+      ],
+      [["Open Careers", "/careers"]],
+      [["Open Careers", "/careers"]],
+      [["Open Profile", "/profile#account"]],
+      [["Open Syllabi", "/syllabi"]],
+      [
+        ["Open My plan", "/plan?tab=four-year"],
+        ["Prepare for an appointment (for your advisor)", "/plan/prep"],
+      ],
     ]);
+    const prep = within(row("Requirements and Degree Works")).getByTestId("roadmap-prep");
+    expect(prep).toHaveTextContent(
+      "The appointment prep sheet lists the requirements not yet finished",
+    );
+  });
+
+  it("says what career pages show for alumni: the directory while it is on, Davidson’s own channels while it is off", async () => {
+    await open();
+    const on = within(row("Alumni")).getByTestId("roadmap-live");
+    expect(on).toHaveTextContent("Career pages list alumni MakeItSo confirmed from public sources");
+    expect(on).toHaveTextContent("none of Davidson Connect’s data");
+    cleanup();
+    await open({ FEATURE_ALUMNI: "false" });
+    const off = within(row("Alumni")).getByTestId("roadmap-live");
+    expect(off).toHaveTextContent(
+      "MakeItSo lists no alumni. Each career page has “Find Davidson alumni”",
+    );
+    expect(off).not.toHaveTextContent("confirmed from public sources");
+    expect(within(off).getByRole("link")).toHaveAttribute("href", "/careers");
+    cleanup();
+    // Careers off: neither, and no link.
+    await open({ FEATURE_ALUMNI: "false", FEATURE_CAREERS: "false" });
+    const none = within(row("Alumni")).getByTestId("roadmap-live");
+    expect(none).toHaveTextContent(
+      /^Live todayMakeItSo has none of Davidson Connect’s data and no connection to it\.$/,
+    );
+    expect(within(none).queryByRole("link")).toBeNull();
   });
 
   it("says a feature is switched off, and drops its link, while its flag is off", async () => {
@@ -122,7 +156,12 @@ describe("/proposed", () => {
       "roadmap-live",
     );
     expect(events).toHaveTextContent("The Events page is switched off right now.");
-    expect(within(events).queryByRole("link")).toBeNull();
+    // The prep sheet is behind no flag: its line and link stay.
+    expect(
+      within(events)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/plan/prep?for=career"]);
     // The others are untouched.
     expect(
       within(within(row("Davidson sign-in")).getByTestId("roadmap-live")).getByRole("link"),

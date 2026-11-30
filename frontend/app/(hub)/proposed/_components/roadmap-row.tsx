@@ -3,7 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { ExternalLink } from "@/app/(hub)/careers/_components/external-link";
 import { formatContentDate } from "@/app/(hub)/careers/_lib/format";
 import { Badge } from "@/components/ui/badge";
+import type { Flags } from "@/lib/flags";
+import { PREP_AUDIENCE_LABELS, PREP_LINK_LABEL, prepHref, type PrepAudience } from "@/lib/prep";
 import type { RoadmapRow as Row } from "@/server/content/roadmap";
+import { featureEnabled } from "@/server/features";
 import { ROADMAP_TITLE } from "./roadmap-notice";
 
 /** The three column names, the same words on every row (a phone stacks the columns, so each row repeats them). */
@@ -21,6 +24,33 @@ export function proposedPrefix(horizon: Row["horizon"]): string {
 /** Under every proposed line, so a row read on its own (a screenshot, a torn page) cannot pass for a feature. */
 export const NOT_BUILT = "Not connected. Not built.";
 
+/**
+ * What a row's "Live today" column says with these flags, and whether its link is shown:
+ * - the line's own feature off (a hub section through featureEnabled, the Moodle import by its own flag): the
+ *   row's `offText`, no link;
+ * - on, with MakeItSo's alumni directory off and a line written for that state: `alumniOffText` (career pages
+ *   then show "Find Davidson alumni");
+ * - otherwise `text`.
+ */
+export function liveLine(live: Row["live"], flags: Flags): { text: string; linked: boolean } {
+  const on =
+    live.needs === null ||
+    (live.needs === "moodle" ? flags.moodle : featureEnabled(flags, live.needs));
+  if (!on) return { text: live.offText ?? live.text, linked: false };
+  if (live.alumniOffText !== null && !featureEnabled(flags, "alumni")) {
+    return { text: live.alumniOffText, linked: true };
+  }
+  return { text: live.text, linked: true };
+}
+
+/** The prep sheet's link in a row: the name every entry point uses, and which version it opens. */
+export function prepSheetLinkLabel(audience: PrepAudience): string {
+  return `${PREP_LINK_LABEL} (${PREP_AUDIENCE_LABELS[audience].toLowerCase()})`;
+}
+
+const LIVE_LINK =
+  "inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold link md:mt-1 md:min-h-0";
+
 function ColumnLabel({ children }: { children: React.ReactNode }) {
   return (
     <dt className="mb-1 text-xs font-medium tracking-label text-fg-3 uppercase">{children}</dt>
@@ -31,13 +61,15 @@ function ColumnLabel({ children }: { children: React.ReactNode }) {
  * One row: the topic as its heading, then the three columns as a description list (side by side from 900px,
  * stacked below, always with their labels: nothing depends on hover or on a header row out of sight).
  *
- * - Live today: the content's line and a link to the real feature. While the feature's flag is off (`liveOn`
- *   false) the row says so instead and shows no link, so the column is true in both states.
+ * - Live today: the line for the current switches and a link to the real feature (`live`, from liveLine above).
+ *   While the feature's flag is off the row says so instead and shows no link, so the column is true in every
+ *   state. A row an appointment is part of adds a second line about the appointment prep sheet, with its link.
  * - With Davidson's support: always "Proposed" first, and "Not connected. Not built." under it.
  * - The ask: the request, then the office it would go to.
  * - Last, quietly: the vendor's or college's page the row rests on, and the day it was checked.
  */
-export function RoadmapRow({ row, liveOn }: { row: Row; liveOn: boolean }) {
+export function RoadmapRow({ row, live }: { row: Row; live: { text: string; linked: boolean } }) {
+  const prep = row.live.prepSheet;
   const headingId = `roadmap-${row.slug}`;
   return (
     <section
@@ -58,15 +90,21 @@ export function RoadmapRow({ row, liveOn }: { row: Row; liveOn: boolean }) {
         <div className="min-w-0" data-testid="roadmap-live">
           <ColumnLabel>{ROADMAP_COLUMNS.live}</ColumnLabel>
           <dd className="text-fg">
-            <p>{liveOn ? row.live.text : row.live.offText}</p>
-            {liveOn ? (
-              <Link
-                href={row.live.href}
-                className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold link md:mt-1 md:min-h-0"
-              >
+            <p>{live.text}</p>
+            {live.linked ? (
+              <Link href={row.live.href} className={LIVE_LINK}>
                 Open {row.live.linkLabel}
                 <ArrowRight aria-hidden className="size-3.5 print:hidden" />
               </Link>
+            ) : null}
+            {prep ? (
+              <div data-testid="roadmap-prep">
+                <p className="md:mt-2">{prep.text}</p>
+                <Link href={prepHref(prep.audience)} className={LIVE_LINK}>
+                  {prepSheetLinkLabel(prep.audience)}
+                  <ArrowRight aria-hidden className="size-3.5 print:hidden" />
+                </Link>
+              </div>
             ) : null}
           </dd>
         </div>

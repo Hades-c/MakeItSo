@@ -1,5 +1,6 @@
 import "server-only";
 import * as z from "zod";
+import { PREP_AUDIENCES } from "@/lib/prep";
 import { AppPathSchema, HttpsUrlSchema, IsoDateSchema, SlugSchema } from "@/lib/types/common";
 import { defineContent, latestVerifiedAt } from "@/server/content/define";
 
@@ -22,6 +23,13 @@ import { defineContent, latestVerifiedAt } from "@/server/content/define";
  *   mechanism is named for it.
  * - `live.offText` is what the live column says while the feature's flag is off (the owners may switch the Moodle
  *   import off before T&I answers): the line stays true in both states, and the link is shown only while it works.
+ * - `live.alumniOffText` is what the live column says while MakeItSo's own alumni directory is switched off
+ *   (FEATURE_ALUMNI=false) and the line's feature is on: career pages then show "Find Davidson alumni", links to
+ *   the college's own channels (server/content/alumni-channels.ts), and the Alumni row has to say so. `text` is
+ *   the line while the directory is on.
+ * - `live.prepSheet` is a second live line for the rows an appointment is part of: the appointment prep sheet
+ *   (/plan/prep, lib/prep.ts) in the version for that row's office, linked by the name every entry point uses.
+ *   It is behind no flag, so the line and its link stay whatever is switched off.
  * - One name per thing, as the app already says it: Degree Works (the Registrar's page writes "DegreeWorks"),
  *   WildcatSync, Davidson Connect, Technology & Innovation (T&I), Matthews Center.
  *
@@ -57,6 +65,13 @@ export const RoadmapRowSchema = z
         needs: z.enum(ROADMAP_LIVE_NEEDS).nullable(),
         /** Said instead of `text` (and without the link) while `needs` is off. Required with `needs`. */
         offText: z.string().min(1).max(240).nullable(),
+        /** Said instead of `text` while the alumni directory is off and `needs` is on. null: `text` in both. */
+        alumniOffText: z.string().min(1).max(240).nullable(),
+        /** A second line, about the appointment prep sheet in this version, with its link. null: none. */
+        prepSheet: z
+          .object({ text: z.string().min(1).max(160), audience: z.enum(PREP_AUDIENCES) })
+          .strict()
+          .nullable(),
       })
       .strict()
       .refine((live) => (live.needs === null) === (live.offText === null), {
@@ -90,6 +105,13 @@ export const ROADMAP: readonly RoadmapRow[] = defineContent(
         needs: "events",
         offText:
           "The Events page is switched off right now. Handshake is a link out, nothing more.",
+        alumniOffText: null,
+        // app/(hub)/plan/prep: the Matthews Center version closes on the `handshake-appointments` link
+        // (server/content/links.ts), the address the center's own advising page gives.
+        prepSheet: {
+          text: "The appointment prep sheet for the Matthews Center carries the Handshake appointments link the center publishes.",
+          audience: "career",
+        },
       },
       proposed:
         "Matthews Center events and career fairs appear on Events, read from External Feeds the office publishes in Handshake.",
@@ -111,11 +133,17 @@ export const ROADMAP: readonly RoadmapRow[] = defineContent(
       slug: "davidson-connect",
       topic: "Alumni",
       live: {
-        text: "MakeItSo has none of Davidson Connect’s data and no connection to it. Career pages are where a student starts.",
+        // While MakeItSo's own alumni directory is on (FEATURE_ALUMNI): the people on career pages come from
+        // public sources (server/content/alumni.ts), shown to verified @davidson.edu accounts only.
+        text: "Career pages list alumni MakeItSo confirmed from public sources, for accounts with a verified Davidson email address. MakeItSo has none of Davidson Connect’s data and no connection to it.",
         href: "/careers",
         linkLabel: "Careers",
         needs: "careers",
         offText: "MakeItSo has none of Davidson Connect’s data and no connection to it.",
+        // The directory off: career-alumni-channels.tsx, "Find Davidson alumni".
+        alumniOffText:
+          "MakeItSo lists no alumni. Each career page has “Find Davidson alumni”: links to Davidson Connect and the college’s other alumni channels, as Davidson publishes them. MakeItSo has none of Davidson Connect’s data.",
+        prepSheet: null,
       },
       proposed:
         "Each career page sends students to Davidson Connect in the way the Office of Alumni and Family Engagement approves. Whether anything more is possible is to be confirmed with that office.",
@@ -142,6 +170,8 @@ export const ROADMAP: readonly RoadmapRow[] = defineContent(
         linkLabel: "Careers",
         needs: "careers",
         offText: "The Careers pages, which list student organizations, are switched off right now.",
+        alumniOffText: null,
+        prepSheet: null,
       },
       proposed:
         "Every student organization listed on WildcatSync, with its events, read with a key that can only read.",
@@ -174,6 +204,8 @@ export const ROADMAP: readonly RoadmapRow[] = defineContent(
         linkLabel: "Profile",
         needs: null,
         offText: null,
+        alumniOffText: null,
+        prepSheet: null,
       },
       proposed:
         "Students sign in on Davidson’s own sign-in page, through the college’s single sign-on. MakeItSo still never sees a Davidson password.",
@@ -201,6 +233,8 @@ export const ROADMAP: readonly RoadmapRow[] = defineContent(
         linkLabel: "Syllabi",
         needs: "moodle",
         offText: "The Moodle calendar import is built and switched off. T&I has not reviewed it.",
+        alumniOffText: null,
+        prepSheet: null,
       },
       proposed:
         "The import runs only with T&I’s approval. Any closer connection to Moodle is to be confirmed with T&I.",
@@ -231,6 +265,12 @@ export const ROADMAP: readonly RoadmapRow[] = defineContent(
         linkLabel: "My plan",
         needs: null,
         offText: null,
+        alumniOffText: null,
+        // app/(hub)/plan/prep/_lib/sheet.ts: the sheet lists only what is not finished and counts the rest.
+        prepSheet: {
+          text: "The appointment prep sheet lists the requirements not yet finished, for a student to take to their advisor.",
+          audience: "adviser",
+        },
       },
       proposed:
         "The plan’s requirement checks agree with Degree Works, the official degree audit. How is to be confirmed with the Registrar’s Office.",

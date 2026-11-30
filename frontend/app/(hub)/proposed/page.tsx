@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { PrintButton } from "@/app/(hub)/plan/_components/print-button";
 import { PageHeader } from "@/components/ui/page-header";
-import type { Flags } from "@/lib/flags";
 import { requireUser } from "@/server/auth/session";
-import { ROADMAP, type RoadmapLiveNeed } from "@/server/content/roadmap";
-import { featureEnabled, featureMetadata, loadFlags, requireFeature } from "@/server/features";
+import { ROADMAP } from "@/server/content/roadmap";
+import { featureMetadata, loadFlags, requireFeature } from "@/server/features";
 import { ROADMAP_TITLE, RoadmapNotice } from "./_components/roadmap-notice";
-import { RoadmapRow } from "./_components/roadmap-row";
+import { liveLine, RoadmapRow } from "./_components/roadmap-row";
 import "./print.css";
 
 /**
@@ -22,17 +21,14 @@ import "./print.css";
  *   connected. Not built."; an office is named as the one to ask, never as having agreed. Nothing here may say or
  *   imply that Davidson College runs, reviewed or endorses MakeItSo.
  * - "Live today" links to the real feature, and only while that feature is switched on: with its flag off the row
- *   says so instead (liveOn below), so the page stays true whatever the owners switch off before presenting it.
+ *   says so instead (liveLine, ./_components/roadmap-row.tsx), so the page stays true whatever the owners switch
+ *   off before presenting it. The Alumni row also follows the alumni directory's switch: off, it names the "Find
+ *   Davidson alumni" card career pages then show. Two rows add the appointment prep sheet (/plan/prep), which is
+ *   live for every student: the Matthews Center's version on its row, the advisor's on the requirements row.
  * - Prints on one or two pages (./print.css): the shell is left out, the notice and all six rows stay.
  */
 export async function generateMetadata(): Promise<Metadata> {
   return featureMetadata("roadmap", { title: ROADMAP_TITLE });
-}
-
-/** Whether a live line's feature is on: a hub section through featureEnabled, the Moodle import by its own flag. */
-function liveOn(flags: Flags, needs: RoadmapLiveNeed | null): boolean {
-  if (needs === null) return true;
-  return needs === "moodle" ? flags.moodle : featureEnabled(flags, needs);
 }
 
 export default async function RoadmapPage() {
@@ -55,7 +51,7 @@ export default async function RoadmapPage() {
       <RoadmapNotice className="mb-5" />
       <div className="flex flex-col gap-4">
         {ROADMAP.map((row) => (
-          <RoadmapRow key={row.slug} row={row} liveOn={liveOn(flags, row.live.needs)} />
+          <RoadmapRow key={row.slug} row={row} live={liveLine(row.live, flags)} />
         ))}
       </div>
     </div>
