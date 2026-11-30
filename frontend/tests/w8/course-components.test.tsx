@@ -14,7 +14,7 @@ import {
   OtherTermsCard,
 } from "@/app/(hub)/courses/_components/course-cards";
 import { CourseRow } from "@/app/(hub)/courses/_components/course-row";
-import { CourseFilters } from "@/app/(hub)/courses/_components/course-filters";
+import { CourseFilters, optionLabel } from "@/app/(hub)/courses/_components/course-filters";
 import { parseCoursesQuery } from "@/app/(hub)/courses/_lib/query";
 import { ratingsLookup } from "@/app/(hub)/courses/_lib/ratings";
 import { weekView } from "@/app/(hub)/courses/_lib/week";
@@ -702,10 +702,26 @@ describe("/courses parts", () => {
           departments: [
             { code: "CSC", name: "Computer Science" },
             { code: "MAT", name: "Mathematics" },
+            // As the schedule names it: the code is already in the name.
+            { code: "XPL", name: "Experiential Learning (XPL)" },
           ],
           requirements: [{ code: "MQRQ", name: "Math & Quantitative Thought" }],
         }}
       />,
+    );
+    // Each option reads "Name (CODE)", the code once.
+    expect(
+      within(screen.getByLabelText("Department"))
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual([
+      "All departments",
+      "Computer Science (CSC)",
+      "Mathematics (MAT)",
+      "Experiential Learning (XPL)",
+    ]);
+    expect(optionLabel({ code: "MQRQ", name: "Math & Quantitative Thought" })).toBe(
+      "Math & Quantitative Thought (MQRQ)",
     );
     const form = screen.getByRole("form", { name: "Course search" });
     expect(form).toHaveAttribute("method", "get");

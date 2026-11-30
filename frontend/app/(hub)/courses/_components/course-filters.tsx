@@ -36,6 +36,14 @@ const CHECK =
 const CHECK_LABEL =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-sm text-fg md:min-h-9";
 
+/**
+ * "Computer Science (CSC)" for a department or requirement option. A name the schedule already ends with its
+ * code ("Experiential Learning (XPL)") is printed as it is, not with the code twice (pure; exported for tests).
+ */
+export function optionLabel(option: { code: string; name: string }): string {
+  return option.name.endsWith(`(${option.code})`) ? option.name : `${option.name} (${option.code})`;
+}
+
 export interface ActiveFilter {
   key: string;
   label: string;
@@ -179,7 +187,7 @@ export function CourseFilters({
                 <option value="">All departments</option>
                 {(filters?.departments ?? []).map((option) => (
                   <option key={option.code} value={option.code}>
-                    {option.name} ({option.code})
+                    {optionLabel(option)}
                   </option>
                 ))}
               </select>
@@ -199,7 +207,7 @@ export function CourseFilters({
                 <option value="">Any requirement</option>
                 {(filters?.requirements ?? []).map((option) => (
                   <option key={option.code} value={option.code}>
-                    {option.name} ({option.code})
+                    {optionLabel(option)}
                   </option>
                 ))}
               </select>
