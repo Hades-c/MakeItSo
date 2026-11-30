@@ -145,7 +145,7 @@ describe("the prep sheet for an adviser", () => {
   it("is one labelled article that the print rules single out", () => {
     render(<PrepSheetView sheet={sheet()} />);
     const article = screen.getByRole("article", {
-      name: "Appointment prep sheet · For your adviser",
+      name: "Appointment prep sheet · For your advisor",
     });
     expect(article).toHaveAttribute("data-plan-print");
     expect(article).toHaveAttribute("data-prep-sheet", "adviser");

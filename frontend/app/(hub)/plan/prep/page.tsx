@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: PREP_LINK_LABEL };
 
 /**
  * /plan/prep ("Prepare for an appointment"): the appointment prep sheet, a printable one-page summary a student
- * brings to a meeting, in two versions chosen in the URL (lib/prep.ts): "For your adviser" (the default) and "For
+ * brings to a meeting, in two versions chosen in the URL (lib/prep.ts): "For your advisor" (the default) and "For
  * the Matthews Center" (?for=career), which adds the summer plans and ends with the appointment link the Matthews
  * Center publishes. Reached from a quiet link on My plan and on each career page.
  *

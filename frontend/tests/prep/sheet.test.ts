@@ -41,7 +41,7 @@ describe("lib/prep", () => {
     expect(PREP_AUDIENCES).toEqual(["adviser", "career"]);
     expect(DEFAULT_PREP_AUDIENCE).toBe("adviser");
     expect(PREP_AUDIENCE_LABELS).toEqual({
-      adviser: "For your adviser",
+      adviser: "For your advisor",
       career: "For the Matthews Center",
     });
     expect(PREP_LINK_LABEL).toBe("Prepare for an appointment");

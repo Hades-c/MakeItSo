@@ -75,7 +75,7 @@ describe("/plan/prep", () => {
     expect(requireUser).toHaveBeenCalledTimes(1);
     expect(loadPrepSheet).toHaveBeenCalledWith(USER, "adviser");
     expect(
-      screen.getByRole("article", { name: "Appointment prep sheet · For your adviser" }),
+      screen.getByRole("article", { name: "Appointment prep sheet · For your advisor" }),
     ).toBeInTheDocument();
   });
 
@@ -110,7 +110,7 @@ describe("/plan/prep", () => {
     await renderPage({ for: "career" });
     const versions = screen.getByRole("list", { name: "Version of the sheet" });
     const [adviser, career] = within(versions).getAllByRole("link");
-    expect(adviser).toHaveTextContent("For your adviser");
+    expect(adviser).toHaveTextContent("For your advisor");
     expect(adviser).toHaveAttribute("href", "/plan/prep");
     expect(adviser).not.toHaveAttribute("aria-current");
     expect(career).toHaveTextContent("For the Matthews Center");

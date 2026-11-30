@@ -164,7 +164,7 @@ test("a new account: from My plan to a sheet that reads well, in both versions",
   }
 
   const article = sheet(page);
-  await expect(article).toHaveAccessibleName("Appointment prep sheet · For your adviser");
+  await expect(article).toHaveAccessibleName("Appointment prep sheet · For your advisor");
   // The scope line, first and in body-size type (15px), not small print.
   const scope = article.getByTestId("prep-scope");
   await expect(scope).toContainText("Unofficial. The student typed everything on this sheet");
@@ -246,7 +246,7 @@ test("a student with a plan: both versions, light and dark, and one Letter page 
   await seedStudent(page);
 
   for (const [audience, path, title] of [
-    ["adviser", "/plan/prep", "Appointment prep sheet · For your adviser"],
+    ["adviser", "/plan/prep", "Appointment prep sheet · For your advisor"],
     ["career", "/plan/prep?for=career", "Appointment prep sheet · For the Matthews Center"],
   ] as const) {
     await page.emulateMedia({ media: "screen", colorScheme: "light" });
